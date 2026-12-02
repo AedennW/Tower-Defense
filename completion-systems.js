@@ -194,7 +194,7 @@ createGame=function(mode,mapId){
  const c=g.challenge;if(c){g.targetWaves=c.waves||g.targetWaves;if(c.startCoins)g.coins=c.startCoins;if(c.enemyScale)g.enemyScale=c.enemyScale;
  if(c.weather)g.weather=c.weather;if(c.maxTowers)g.maxTowers=c.maxTowers;if(c.noUpgrades)g.noUpgrades=true;if(c.noAbilities)g.noAbilities=true;
  if(c.randomTowers)g.randomTowers=true;if(c.bossRush)g.bossRush=true;if(c.economy)g.economyChallenge=true;
- if(c.doublePath){g.map.paths=[g.map.path,[[0,75],[160,75],[160,490],[420,490],[420,65],[705,65],[705,480],[900,480]]];}
+ if(c.doublePath){g.map={...g.map,paths:[g.map.path,[[0,75],[160,75],[160,490],[420,490],[420,65],[705,65],[705,480],[900,480]]]};}
  }
  g.coreShield=(meta.tech?.defense_shield_1||0)*2;
  return g;
@@ -418,6 +418,7 @@ ULT.applyCommanderBonus=function(stats,tower){
  }
  return stats;
 };
+ULT.base.killEnemy=killEnemy;
 const ULT_PREV_GET=getTowerStats;
 getTowerStats=function(t){return ULT.applyCommanderBonus(ULT_PREV_GET(t),t);};
 ULT.buyTechnology=function(id){
@@ -484,7 +485,48 @@ ULT.loadCustomMaps=function(){
  try{const arr=JSON.parse(localStorage.getItem('tdu-custom-maps-v1')||'[]');if(Array.isArray(arr))arr.forEach(m=>{if(m?.id&&Array.isArray(m.path)&&!MAPS.some(x=>x.id===m.id))MAPS.push(m);});}catch(e){console.warn(e);}
 };
 ULT.loadCustomMaps();
-ULT.base.renderMenu=function(){ULT.base.renderMenu();};
 document.addEventListener('click',e=>{
  const brand=e.target.closest('.brand');if(brand){ULT.secretTaps++;if(ULT.secretTaps>=7){ULT.secretTaps=0;ULT.unlockSecret();}}
 });
+
+/* Follow-up hooks for career tracking, commander effects and secret discovery. */
+const ULT_BASE_KILL=ULT.base.killEnemy;
+killEnemy=function(enemy){
+ if(!enemy||enemy.hp>0||enemy._ultimateKillCounted)return;
+ enemy._ultimateKillCounted=true;
+ if(game)game.runWaveKills=(game.runWaveKills||0)+1;
+ if(ENEMIES[enemy.type]?.flying)meta.stats.airKills=(meta.stats.airKills||0)+1;
+ if(['juggernaut','wraith','siege','voidbeast','titan','swarmqueen','healerelite','shieldedelite','flyerelite','splitterelite','frostguard','mechguard','saboteur_elite'].includes(enemy.type))meta.stats.eliteKills=(meta.stats.eliteKills||0)+1;
+ ULT_BASE_KILL(enemy);
+};
+const ULT_BASE_PLACE=placeTower;
+placeTower=function(type,x,y){
+ const d=getTower(type),cost=d?.cost||0,discount=game?.commanderBuffType==='engineer'&&game.commanderBuff>0?.25:0;
+ if(discount)d.cost=Math.max(1,Math.floor(cost*(1-discount)));
+ const before=game?.towers.length||0;
+ try{ULT_BASE_PLACE(type,x,y);}finally{if(d)d.cost=cost;}
+ if(game&&game.towers.length>before){
+  const t=game.towers.at(-1);game.towerUsesThisRun[type]=(game.towerUsesThisRun[type]||0)+1;
+  meta.stats.towerUses[type]=(meta.stats.towerUses[type]||0)+1;
+  meta.stats.mostUsedTower=Object.entries(meta.stats.towerUses).sort((a,b)=>b[1]-a[1])[0]?.[0]||type;
+  meta.stats.favoriteTowerCategory=d.category;
+ }
+};
+const ULT_BASE_SPAWN=spawnEnemy;
+spawnEnemy=function(type){
+ const before=game?.enemies.length||0;ULT_BASE_SPAWN(type);
+ if(game&&game.enemies.length>before){
+  const e=game.enemies.at(-1);
+  if(game.commanderBuffType==='industrial'&&game.commanderBuff>0)e.reward=Math.round(e.reward*1.35);
+  if(game.challenge?.economyChallenge)e.reward=Math.round(e.reward*1.2);
+ }
+};
+const ULT_BASE_UPDATE=updateGame;
+updateGame=function(dt){
+ const energy=game?.energy||0;ULT_BASE_UPDATE(dt);
+ if(!game||game.status!=='playing')return;
+ if(game.commanderBuffType==='scientist'&&game.commanderBuff>0)game.energy=Math.min(game.maxEnergy,game.energy+dt*5.2*(game.speed||1));
+ if(game.coreShield<0)game.coreShield=0;
+ if(game.weather&&meta.settings.weatherEffects===false)game.weatherVisualDisabled=true;
+};
+ULT.base.startGame=ULT.base.startGame||startGame;
