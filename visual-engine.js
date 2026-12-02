@@ -586,7 +586,7 @@ renderTowerList=function(){
  const list=document.getElementById('tower-list');if(!list)return;
  list.querySelectorAll('.tower-option').forEach(button=>{const d=getTower(button.dataset.tower);if(!d)return;const icon=button.querySelector('.mini-icon');if(icon){icon.style.color=d.color;icon.style.background='linear-gradient(145deg,'+d.color+'2d,rgba(9,27,44,.9))';icon.style.border='1px solid '+d.color+'66';icon.textContent=d.icon;}});
 };
-renderCommandPanel=function(){VFX_BASE_COMMAND();const panel=document.querySelector('.command-panel');if(panel&&matchMedia('(max-width:760px)').matches)panel.classList.toggle('mobile-expanded',!!(game&&(game.selectedTowerUid||game.selectedEnemyUid)));};
+renderCommandPanel=function(){VFX_BASE_COMMAND();const panel=document.querySelector('.command-panel');if(panel&&document.body.classList.contains('visual-mobile'))panel.classList.toggle('mobile-expanded',!!(game&&(game.selectedTowerUid||game.selectedEnemyUid)));};
 renderMenu=function(){VFX_BASE_MENU();VFX.enhanceMapCards();};
 renderShop=function(){VFX_BASE_SHOP();VFX.enhanceTowerCards();};
 renderCollection=function(){VFX_BASE_COLLECTION();VFX.enhanceTowerCards();};
