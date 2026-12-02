@@ -34,7 +34,7 @@ app.addEventListener('click',event=>{
   const button=event.target.closest('[data-action]');if(!button)return;
   const action=button.dataset.action;
   if(action==='menu'){navigate('menu');return;}
-  if(action==='start'){startGame(selectedMode,selectedMapId);return;}
+  if(action==='start'){advDeploymentScreen();return;}
   if(action==='continue'){selectedMode='campaign';const nextMap=MAPS.find(m=>!meta.mapsWon.includes(m.id))||MAPS[0];selectedMapId=nextMap.id;startGame('campaign',nextMap.id);return;}
   if(action==='mode'){selectedMode=button.dataset.mode;renderMenu();return;}
   if(action==='map'){selectedMapId=button.dataset.map;renderMenu();return;}
