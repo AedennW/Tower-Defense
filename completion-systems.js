@@ -10,7 +10,7 @@ ULT.base = {
   advApplyCosmetics, drawEnemy, getRefundRate
 };
 ULT.initProfile = function(){
-  meta.towerPrestige ||= {}; meta.commandersUnlocked ||= ['engineer']; meta.commandersUnlocked.push('engineer');
+  meta.towerPrestige ||= {}; meta.commandersUnlocked ||= ['engineer']; meta.commandersUnlocked=[...new Set([...meta.commandersUnlocked,'engineer'])];
   meta.campaignCleared ||= []; meta.challengeCleared ||= []; meta.endlessRuns ||= []; meta.secretFound ||= [];
   meta.materials ||= 0; meta.energyCells ||= 0; meta.tech ||= {};
   const s=meta.stats;
@@ -279,6 +279,7 @@ getTowerStats=function(t){
 };
 applyDamage=function(e,amount,type,tower=null){
  if(!e||e.hp<=0)return;const d=ENEMIES[e.type]||{},res=e.resistances||d.resistances||{};let value=amount;
+ if(tower&&['gravity','blackhole','singularity'].includes(tower.type))e.gravityMarked=true;
  if(type!=='true'&&res[type]!==undefined)value*=Math.max(0,1-res[type]);
  if(tower){const st=getTowerStats(tower);let critical=Math.random()<st.critChance;if(critical)value*=st.critDamage;
   const armor=e.armor;e.armor=Math.max(0,(e.armor||0)-st.armorPen);
@@ -303,7 +304,10 @@ function ultPrestige(t){
 ULT.prestige=ultPrestige;
 ULT.originalFire=fireTower;
 fireTower=function(t,dt){
- const d=getTower(t.type);if(t.jammed>0){t.jammed=Math.max(0,t.jammed-dt);return;}
+ const d=getTower(t.type),projectileSkin=ADV_COSMETICS.find(c=>c.id===advCosmetics.equipped?.projectile),oldColor=d.color;
+ if(projectileSkin)d.color=projectileSkin.value;
+ try{
+ if(t.jammed>0){t.jammed=Math.max(0,t.jammed-dt);return;}
  if(['emp','sonic','burn','pierce','ghost'].includes(d.role)){
   t.cooldown-=dt;if(t.cooldown>0)return;const target=chooseTarget(t,getTowerStats(t).range);if(!target)return;
   const st=getTowerStats(t);t.cooldown=1/Math.max(.08,st.rate);t.rotation=Math.atan2(target.y-t.y,target.x-t.x);
@@ -315,6 +319,7 @@ fireTower=function(t,dt){
  }
  if(d.role==='shield'&&d.rate===0)return;
  ULT.base.fireTower(t,dt);
+ }finally{d.color=oldColor;}
 };
 placeTower=function(type,x,y){
  if(game?.maxTowers&&game.towers.length>=game.maxTowers){toast('This challenge allows only '+game.maxTowers+' tower(s).','bad');return;}
@@ -529,6 +534,7 @@ placeTower=function(type,x,y){
   meta.stats.towerUses[type]=(meta.stats.towerUses[type]||0)+1;
   meta.stats.mostUsedTower=Object.entries(meta.stats.towerUses).sort((a,b)=>b[1]-a[1])[0]?.[0]||type;
   meta.stats.favoriteTowerCategory=d.category;
+  meta.stats.mostPowerfulTower=game.towers.slice().sort((a,b)=>b.invested-a.invested)[0]?.type||type;
  }
 };
 const ULT_BASE_SPAWN=spawnEnemy;
