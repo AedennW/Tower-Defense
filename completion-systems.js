@@ -47,7 +47,12 @@ const ULT_RESISTANCES={
  mirror_king:{energy:.15,physical:.15},hive_mother:{poison:.25,fire:-.1}
 };
 Object.entries(ULT_RESISTANCES).forEach(([id,r])=>{if(ENEMIES[id])ENEMIES[id].resistances=r;});
-Object.values(ENEMIES).forEach(e=>{e.resistances||={};});
+Object.values(ENEMIES).forEach(e=>{
+ const r={physical:0,explosive:0,energy:0,fire:0,ice:0,electric:0,poison:0};
+ if(e.armor>=8)r.physical=.16;if(e.shield)r.energy=.12;if(e.mechanical){r.poison=.65;r.electric=-.12;}
+ if(e.fireResist)r.fire=.55;if(e.boss){r.physical=Math.max(r.physical,.12);r.explosive=Math.max(r.explosive,.08);}
+ e.resistances={...r,...(e.resistances||{})};
+});
 
 ULT.bosses=[
 {id:'iron_colossus',name:'Iron Colossus',special:'Armored surge',hp:2600},{id:'swarm_queen',name:'The Swarm Queen',special:'Swarm deployment',hp:2200},
@@ -403,8 +408,6 @@ startWave=function(){
  ULT.base.startWave();if(quick&&game?.waveActive){const bonus=15+game.wave*2;game.coins+=bonus;game.lastWaveReward+=bonus;game.floating.push({x:450,y:75,text:'QUICK DEPLOY +'+bonus,color:'#8af0b3',life:1.2,max:1.2,size:13});}
  if(game?.challenge?.bossRush){game.spawnQueue=game.spawnQueue.filter(x=>x!=='boss');game.spawnQueue.splice(Math.floor(game.spawnQueue.length*.5),0,'boss');}
  if(ULT.secretBossNext&&meta.secretBossUnlocked){game.spawnQueue.unshift('secret_boss');ULT.secretBossNext=false;}else if(game.mode==='endless'&&meta.secretBossUnlocked&&game.wave>=20&&game.wave%10===0)game.spawnQueue.push('secret_boss');
- if(ULT.secretBossNext&&meta.secretBossUnlocked){game.spawnQueue.unshift('secret_boss');ULT.secretBossNext=false;}
- else if(game.mode==='endless'&&meta.secretBossUnlocked&&game.wave>=20&&game.wave%10===0)game.spawnQueue.push('secret_boss');
  if(game?.randomTowers){game.allowedTowers=meta.unlocked.filter(id=>getTower(id)).sort(()=>Math.random()-.5).slice(0,6);renderTowerList();}
 };
 endGame=function(won){
@@ -505,6 +508,7 @@ document.addEventListener('click',e=>{
 });
 
 /* Follow-up hooks for career tracking, commander effects and secret discovery. */
+if(!ACHIEVEMENTS.some(a=>a.id==='all_campaign'))ACHIEVEMENTS.push({id:'all_campaign',name:'Conqueror of Worlds',desc:'Complete all 24 regional campaign missions.',reward:750});
 const ULT_BASE_KILL=ULT.base.killEnemy;
 killEnemy=function(enemy){
  if(!enemy||enemy.hp>0||enemy._ultimateKillCounted)return;
