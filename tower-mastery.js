@@ -91,6 +91,7 @@ getTowerStats=function(t){
  const s=oldStats(t),e=treeEffects(t);
  s.damage*=e.damage;s.rate*=e.rate;s.range*=e.range;
  s.critChance=Math.min(.75,(s.critChance||.04)+e.critChance);
+ s.armorPen=(s.armorPen||0)+e.armorPen;
  s.customTree=e;
  const allies=game?.towers?.filter(o=>o.uid!==t.uid&&Math.hypot(o.x-t.x,o.y-t.y)<165)||[];
  const aura=allies.reduce((best,o)=>Math.max(best,treeEffects(o).aura||0),0);
@@ -148,7 +149,6 @@ fireTower=function(t,dt){
  if(e.chain){const second=game.enemies.filter(x=>x.uid!==target.uid&&x.hp>0&&Math.hypot(x.x-target.x,x.y-target.y)<110).sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y))[0];if(second)applyDamage(second,getTowerStats(t).damage*.32,'electric',t);}
  if(e.multi){const second=game.enemies.filter(x=>x.uid!==target.uid&&x.hp>0&&Math.hypot(x.x-t.x,x.y-t.y)<=getTowerStats(t).range).sort((a,b)=>b.progress-a.progress)[0];if(second)applyDamage(second,getTowerStats(t).damage*.38,def.damageType,t);}
  if(e.pierce){const hits=game.enemies.filter(x=>x.uid!==target.uid&&x.hp>0&&pointSegmentDistance(x.x,x.y,t.x,t.y,target.x,target.y)<Math.max(12,x.radius)).slice(0,e.pierce);hits.forEach(x=>applyDamage(x,getTowerStats(t).damage*.45,def.damageType,t));}
- if(e.armorPen){target.armor=Math.max(0,target.armor-e.armorPen);}
  if(t.evolved&&t.masteryAbility&&t._masteryCooldown<=0){t._masteryCooldown=8;applyDamage(target,getTowerStats(t).damage*.75,def.damageType,t);if(VFX?.burst)VFX.burst(t.x,t.y,def.color,true);}
 };
 const oldRenderCommand=renderCommandPanel;
