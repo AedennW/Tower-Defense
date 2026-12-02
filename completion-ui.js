@@ -227,6 +227,7 @@ ULT.renderOverlay=function(){
  if(!game)return;
  const card=document.querySelector('.overlay-card');if(!card)return;
  if(game.status==='won'){
+  const victorySkin=ADV_COSMETICS.find(c=>c.id===advCosmetics.equipped?.victory);if(victorySkin){card.style.borderColor=victorySkin.value;card.style.boxShadow='0 0 32px '+victorySkin.value+'55, '+getComputedStyle(card).boxShadow;}
   const star=game.missionStars||((game.lives>=game.maxLives)?3:game.lives>=game.maxLives*.5?2:1);
   const results=game.optionalResults||[];
   const section=document.createElement('section');section.className='ultimate-result-details';
@@ -298,12 +299,6 @@ document.addEventListener('change',e=>{
 ULT.applyCosmetics=ULT.applyCosmetics.bind(ULT);
 ULT.renderMenu();
 
-/* Apply mixer values to all generated effects, without bypassing the browser autoplay gate. */
-const ULT_MIXER_PLAY=playTone;
-playTone=function(freq=440,duration=.08,wave='sine',volume=.035){
- const s=meta.settings;if(!s.sound)return;
- return ULT_MIXER_PLAY(freq,duration,wave,volume*(s.masterVolume??.65)*(s.sfxVolume??.7));
-};
 
 /* Small state indicators and visual accessibility styling. */
 ULT.updateGameUi();
