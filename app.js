@@ -67,7 +67,7 @@ window.addEventListener('keydown',event=>{
   if(screen!=='game'||!game)return;
   if(event.code==='Space'){event.preventDefault();if(game.status==='playing'){game.status='paused';renderOverlay();}else if(game.status==='paused'){game.status='playing';renderOverlay();}}
   if(event.key==='Escape'){if(game.status==='playing'){game.status='paused';renderOverlay();}else if(game.status==='paused'){game.status='playing';renderOverlay();}else if(game.selectedBuild){game.selectedBuild=null;renderTowerList();}}
-  if(['1','2','3'].includes(event.key)){game.speed=Number(event.key);document.querySelectorAll('.speed-select button').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===game.speed));}
+  if(['1','2','3','5'].includes(event.key)){game.speed=Number(event.key);document.querySelectorAll('.speed-select button').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===game.speed));}
 });
 renderMenu();
 requestAnimationFrame(loop);
