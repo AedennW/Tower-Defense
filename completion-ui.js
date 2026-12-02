@@ -193,7 +193,14 @@ document.addEventListener('pointerdown',()=>{
 ULT.renderCommandPanel=function(){
  ULT.base.renderCommandPanel();
  const body=document.getElementById('command-body');if(!body||!game)return;
- const t=game.towers.find(x=>x.uid===game.selectedTowerUid);if(!t)return;
+ const t=game.towers.find(x=>x.uid===game.selectedTowerUid);
+ if(!t){
+  const enemy=game.enemies.find(x=>x.uid===game.selectedEnemyUid);
+  if(enemy){const res=enemy.resistances||ENEMIES[enemy.type]?.resistances||{},rows=Object.entries(res).map(([k,v])=>'<div class="stat-row"><span>'+k+' resistance</span><b>'+(v>=0?'-':' +')+Math.round(Math.abs(v)*100)+'%</b></div>').join('');
+   body.insertAdjacentHTML('beforeend','<section class="ultimate-tower-tools"><div class="command-section-title">Damage resistance profile</div>'+(rows||'<p class="editor-help">No special damage resistances recorded.</p>')+(enemy.boss?'<div class="stat-row"><span>Boss phase</span><b>'+ (enemy.phase||1) +' / 3</b></div>':'')+'</section>');
+  }
+  return;
+ }
  const branches=ULT.branchMap[t.type];
  body.querySelectorAll('.upgrade-choice').forEach(el=>{
   const button=el.querySelector('[data-branch]');if(!button)return;const branch=button.dataset.branch,level=t.upgrades[branch]||0,def=branches?.[branch];
@@ -253,6 +260,16 @@ renderMenu=ULT.renderMenu;
 ULT.updateGameUi=function(){
  if(screen==='game'&&game){ULT.updateBossHud();ULT.renderCommanderSkill();const btn=document.getElementById('ultimate-commander-skill');if(btn){const remain=Math.ceil(game.commanderCooldown||0);btn.textContent=ULT.commanderActive[advSelectedCommander].name+(remain?' · '+remain+'s':' · READY');btn.disabled=remain>0||game.challenge?.noAbilities;}}
 };
+const ULT_PREV_ACTION=ULT.handleAction;
+ULT.handleAction=function(action,button){
+ if(action==='ultimate-music-toggle'){meta.settings.musicEnabled=!meta.settings.musicEnabled;ULT.updateAudio();ultSave();ULT.renderSettings();return true;}
+ if(action==='ultimate-summon-secret'){if(!meta.secretBossUnlocked){toast('Decrypt the archive first.','bad');return true;}ULT.secretBossNext=true;toast('Eclipse Sovereign queued for your next deployment.','good');ULT.renderSecrets();return true;}
+ if(action==='ultimate-use-cell'){
+  if(!game||meta.energyCells<1){toast('No energy cells available.','bad');return true;}
+  meta.energyCells--;game.energy=Math.min(game.maxEnergy,game.energy+35);meta.stats.abilitiesUsed++;ultSave();syncHud();toast('Energy cell used: +35 energy.','good');return true;
+ }
+ return ULT_PREV_ACTION(action,button);
+};
 const ULT_PREV_GAME_UPDATE=updateGame;
 updateGame=function(dt){ULT_PREV_GAME_UPDATE(dt);ULT.updateGameUi();};
 const ULT_PREV_START=startGame;
@@ -287,3 +304,6 @@ playTone=function(freq=440,duration=.08,wave='sine',volume=.035){
  const s=meta.settings;if(!s.sound)return;
  return ULT_MIXER_PLAY(freq,duration,wave,volume*(s.masterVolume??.65)*(s.sfxVolume??.7));
 };
+
+/* Small state indicators and visual accessibility styling. */
+ULT.updateGameUi();
