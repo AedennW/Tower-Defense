@@ -437,7 +437,7 @@ advLoadMaps();meta.tech||={};meta.relics||=[];meta.dailyStreak||=0;meta.stats.ai
 renderMenu();
 
 function advWeatherOverlay(){
- if(!ctx||!game||!game.weather||game.weather==='Clear')return;
+ if(!ctx||!game||!game.weather||game.weather==='Clear'||meta.settings.weatherEffects===false||meta.settings.particles===false)return;
  const c=ctx,w=WORLD.width,h=WORLD.height;c.save();
  if(game.weather==='Rain'||game.weather==='Thunderstorm'){
   c.strokeStyle='rgba(160,220,255,.26)';c.lineWidth=1;
