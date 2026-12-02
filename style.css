@@ -394,3 +394,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
  .visual-mobile .battle-controls{position:absolute;z-index:30;top:60px;right:12px;bottom:auto;display:flex;flex-direction:column;align-items:flex-end;background:transparent;border:0;padding:0}
  .visual-mobile .ability-row{position:absolute;z-index:28;top:110px;left:12px;right:auto;display:flex;max-width:40vw;overflow-x:auto;background:rgba(4,17,31,.7);backdrop-filter:blur(10px)}
 }
+
+/* Replace the legacy universal upgrade buttons with each tower's actual mastery tree. */
+.command-body:has(.mastery-tree) .upgrade-list{display:none}
+.command-body:has(.mastery-tree) .command-actions [data-action="evolve"]{display:none}
