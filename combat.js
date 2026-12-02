@@ -37,7 +37,7 @@ function updateProjectiles(dt) {
       } else if(target){
         applyDamage(target,p.damage,p.damageType,game.towers.find(t=>t.uid===p.from));
         if(p.pierce>0){const second=game.enemies.filter(e=>e.uid!==target.uid&&e.hp>0&&Math.hypot(e.x-impactX,e.y-impactY)<34).sort((a,b)=>Math.hypot(a.x-impactX,a.y-impactY)-Math.hypot(b.x-impactX,b.y-impactY))[0];if(second)applyDamage(second,p.damage*.55,p.damageType,game.towers.find(t=>t.uid===p.from));}
-        if(p.slow&&target.hp>0){target.slow=Math.max(target.slow,1.8);target.baseSpeed??=target.speed;target.speed=Math.max(12,target.baseSpeed*.53);}
+        if(p.slow&&target.hp>0){target.slow=Math.max(target.slow,p.slow||1.8);target.baseSpeed??=target.speed;target.speed=Math.max(12,target.baseSpeed*.53);}
         if(p.poison&&target.hp>0){target.poison=3;target.poisonDps=p.poison;}
       }
       game.projectiles.splice(i,1);continue;
