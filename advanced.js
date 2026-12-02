@@ -191,6 +191,7 @@ getTowerStats=function(t){
  s.damage*=comm.damage*(game?.rogueBuffs?.damage||1)*(1+(tech.weapon1||0)*.03);
  s.rate*=(game?.rogueBuffs?.rate||1)*(1+(tech.weapon3||0)*.02);
  s.range*=comm.range||1;s.range*=(game?.rogueBuffs?.range||1)*(1+(tech.weapon2||0)*.02);
+ if(d.damageType==='explosive'&&game?.modifiers?.includes('overclock'))s.damage*=1.12;
  if(game?.weather==='Fog')s.range*=.86;if(game?.weather==='Sandstorm')s.range*=.92;
  if(game?.weather==='Rain'&&d.damageType==='electric')s.damage*=1.15;
  if(game?.weather==='Thunderstorm'&&d.damageType==='electric')s.damage*=1.3;
@@ -222,7 +223,7 @@ applyDamage=function(e,a,type,t){
  if(game?.weather==='Rain'&&type==='electric')a*=1.08;
  if(e.slow>0&&type==='explosive')a*=1.25;
  if(e.burn>0&&type==='poison')a*=1.12;
- if(game?.activeRelics?.includes('ember_core')&&type==='fire')a*=1.08;}
+ if((meta.tech?.intelligence1||0)>0&&type==='physical')e.armor=Math.max(0,e.armor-(meta.tech.intelligence1||0));if(game?.activeRelics?.includes('ember_core')&&type==='fire')a*=1.08;}
  advOriginalApplyDamage(e,a,type,t);
  if(e&&e.hp>0&&getTower(t?.type)?.role==='debuff')e.armorShred=Math.max(e.armorShred||0,.14);
 };
@@ -241,15 +242,14 @@ spawnEnemy=function(type){
  if(type==='boss'){const i=Math.max(0,Math.floor((game.wave||5)/5)-1)%ADV_BOSSES.length;type=ADV_BOSSES[i].id;}
  advOriginalSpawnEnemy(type);
  const e=game.enemies[game.enemies.length-1];if(!e)return;
- e.speed*=(game.enemyScale||1)*(game.rogueBuffs?.enemySpeed||1);e.reward=Math.round(e.reward*(game.rewardScale||1)*(advCommander().reward||1));
+ e.speed*=(game.enemyScale||1)*(game.rogueBuffs?.enemySpeed||1)*(game.activeRelics?.includes('chrono_shard')?.92:1);e.reward=Math.round(e.reward*(game.rewardScale||1)*(advCommander().reward||1)*(game.activeRelics?.includes('golden_compass')?1.15:1));
  if(e.boss&&game.bossScale){e.hp=Math.round(e.hp*game.bossScale);e.maxHp=e.hp;}
 };
 startWave=function(){
  advOriginalStartWave();
  if(game?.status==='playing'){
-  if(game.modifiers?.includes('dense')){game.spawnQueue.push(...game.spawnQueue.slice(0,Math.ceil(game.spawnQueue.length*.3)));}
   if(game.modifiers?.includes('elite')){game.spawnQueue.splice(Math.floor(game.spawnQueue.length*.7),0,'juggernaut','healerelite','flyerelite');}
-  if(game.modifiers?.includes('dense'))game.spawnQueue.push(...game.spawnQueue.slice(0,Math.ceil(game.spawnQueue.length*.2)));
+  if(game.modifiers?.includes('dense'))game.spawnQueue.push(...game.spawnQueue.slice(0,Math.ceil(game.spawnQueue.length*.3)));
   const pool=game.wave>=8?['invisible','teleporter','generator','explosive','phase','burrower','parasite','mimic','juggernaut','wraith','siege','voidbeast','titan','swarmqueen','healerelite','shieldedelite','flyerelite','splitterelite','frostguard','mechguard']:game.wave>=4?['invisible','teleporter','explosive','phase','burrower','parasite','flyerelite','healerelite']:[];
   if(pool.length)game.spawnQueue=game.spawnQueue.map((type,i)=>i%5===4?pool[(i+game.wave)%pool.length]:type);
   if(game.mode==='roguelite'&&game.wave===12&&!game.spawnQueue.includes('boss'))game.spawnQueue.push('boss');
@@ -271,7 +271,8 @@ updateEnemies=function(dt){
 };
 updateGame=function(dt){
  if(!game)return;const active=game.waveActive,wave=game.wave,speed=game.speed||1;advOriginalUpdateGame(dt);if(!game||game.status!=='playing')return;
- const extraEnergy=2.6*dt*speed*((advCommander().energy||1)-1+(game.rogueBuffs?.energy||1)-1-(game.modifiers?.includes('lowenergy')?.35:0));game.energy=Math.max(0,Math.min(game.maxEnergy,game.energy+extraEnergy));
+ const pulse=game.activeRelics?.includes('pulse_cell')?1.2:1;
+ const extraEnergy=2.6*dt*speed*((advCommander().energy||1)*pulse*(game.rogueBuffs?.energy||1)-1-(game.modifiers?.includes('lowenergy')?.35:0))+(meta.tech?.energy1||0)*.05*2.6*dt*speed;game.energy=Math.max(0,Math.min(game.maxEnergy,game.energy+extraEnergy));
  (game.mines||[]).forEach((m,i)=>{m.life-=dt;const hit=game.enemies.find(e=>e.hp>0&&Math.hypot(e.x-m.x,e.y-m.y)<23);if(hit||m.life<=0){game.enemies.forEach(e=>{const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<m.splash)applyDamage(e,m.damage*(1-d/m.splash*.25),'explosive');});game.effects.push({type:'burst',x:m.x,y:m.y,life:.35,max:.35,color:m.color});game.mines.splice(i,1);}});
  if(!game.waveActive&&active&&wave>0&&advWaveHandled!==wave){advWaveHandled=wave;if(wave%4===0)advRandomEvent();if(game.mode==='roguelite'&&wave%3===0)advRogueReward();if(game.activeRelics?.includes('research_cache'))meta.research+=5;}
 };
@@ -311,7 +312,9 @@ endGame=function(won){
  if(won&&game?.towers?.some(t=>t.evolved))unlockAchievement('tower_evolve');
  if(won&&game?.mode==='roguelite')unlockAchievement('rogue_win');
  if(won&&meta.mapsWon?.length>=3)unlockAchievement('all_maps');
+ if(won&&meta.mapsWon?.length>=8)unlockAchievement('all_biomes');
  advOriginalEndGame(won);
+ if(won&&meta.wins?.includes('campaign')&&meta.wins?.includes('endless')&&meta.wins?.includes('challenge'))unlockAchievement('all_modes');
 };
 function advOriginalButton(action,attrs,label,cls){return '<button class="button '+(cls||'secondary')+'" data-action="'+action+'" '+(attrs||'')+'>'+label+'</button>';}
 function advPage(title,eyebrow,desc,body){app.innerHTML=headerMarkup(true)+'<main class="page-wrap"><div class="page-header"><div><div class="eyebrow">'+eyebrow+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'+advOriginalButton('menu','','← Main menu')+'</div>'+body+'</main>';}
@@ -427,3 +430,25 @@ ADV_TOWERS.forEach(t=>{if(!SHOP_ITEMS.some(x=>x.reward===t.id))SHOP_ITEMS.push({
 /* Display local profile progression and keep the Continue action conditional. */
 advLoadMaps();meta.tech||={};meta.relics||=[];meta.dailyStreak||=0;meta.stats.airKills||=0;meta.stats.eliteKills||=0;advApplyCosmetics();
 renderMenu();
+
+function advWeatherOverlay(){
+ if(!ctx||!game||!game.weather||game.weather==='Clear')return;
+ const c=ctx,w=WORLD.width,h=WORLD.height;c.save();
+ if(game.weather==='Rain'||game.weather==='Thunderstorm'){
+  c.strokeStyle='rgba(160,220,255,.26)';c.lineWidth=1;
+  for(let i=0;i<85;i++){const x=(i*73+game.time*180)%w,y=(i*97+game.time*310)%h;c.beginPath();c.moveTo(x,y);c.lineTo(x-5,y+16);c.stroke();}
+  if(game.weather==='Thunderstorm'&&Math.sin(game.time*1.7)>0.985){c.fillStyle='rgba(196,224,255,.12)';c.fillRect(0,0,w,h);}
+ }else if(game.weather==='Snow'){
+  c.fillStyle='rgba(226,246,255,.7)';for(let i=0;i<55;i++){const x=(i*79+Math.sin(game.time+i)*13)%w,y=(i*53+game.time*24)%h;c.beginPath();c.arc(x,y,1+(i%3)*.55,0,Math.PI*2);c.fill();}
+ }else if(game.weather==='Sandstorm'){
+  c.fillStyle='rgba(231,177,103,.08)';c.fillRect(0,0,w,h);c.strokeStyle='rgba(241,204,151,.2)';for(let i=0;i<22;i++){const x=(i*91+game.time*75)%w,y=(i*41)%h;c.beginPath();c.moveTo(x,y);c.lineTo(x+32,y-4);c.stroke();}
+ }else if(game.weather==='Fog'){
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(205,222,228,.05)');g.addColorStop(.55,'rgba(195,213,220,.16)');g.addColorStop(1,'rgba(170,197,213,.04)');c.fillStyle=g;c.fillRect(0,0,w,h);
+ }else if(game.weather==='Solar Storm'){
+  c.fillStyle='rgba(179,113,255,.055)';c.fillRect(0,0,w,h);
+ }
+ c.restore();
+}
+drawBattlefield=function(){advOriginalDrawBattlefield();advWeatherOverlay();};
+const advOriginalSellTower=sellTower;
+sellTower=function(){if(game)game.runSold=(game.runSold||0)+1;advOriginalSellTower();};
