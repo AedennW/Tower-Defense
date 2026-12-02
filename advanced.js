@@ -310,6 +310,7 @@ endGame=function(won){
  if(won&&game?.mode==='endless'&&game.wave>=20)unlockAchievement('wave_20');
  if(won&&game?.mode==='endless'&&game.wave>=30)unlockAchievement('wave_30');
  if(won&&game?.towers?.some(t=>t.evolved))unlockAchievement('tower_evolve');
+ if(won&&game?.runSold===0&&game?.towers?.length)unlockAchievement('no_sell');
  if(won&&game?.mode==='roguelite')unlockAchievement('rogue_win');
  if(won&&meta.mapsWon?.length>=3)unlockAchievement('all_maps');
  if(won&&meta.mapsWon?.length>=8)unlockAchievement('all_biomes');
