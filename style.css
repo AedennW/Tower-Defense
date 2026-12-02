@@ -398,3 +398,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 /* Replace the legacy universal upgrade buttons with each tower's actual mastery tree. */
 .command-body:has(.mastery-tree) .upgrade-list{display:none}
 .command-body:has(.mastery-tree) .command-actions [data-action="evolve"]{display:none}
+
+.mobile-build-toggle{display:none}
+.visual-mobile .mobile-build-toggle{display:inline-flex}
