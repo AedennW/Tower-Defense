@@ -38,6 +38,17 @@ ULT.extraEnemies=[
 {id:'micro_interceptor',name:'Micro Interceptor',hp:55,speed:92,armor:0,reward:8,color:'#d7c5ff',radius:7,flying:true,description:'A fragile airborne unit deployed in groups.'}
 ];
 ULT.extraEnemies.forEach(e=>{if(!ENEMIES[e.id])ENEMIES[e.id]=e;});
+const ULT_RESISTANCES={
+ brute:{physical:.25},shield:{energy:.28},saboteur:{energy:.2},saboteur_elite:{energy:.22},flyer:{explosive:-.08},
+ frostguard:{ice:.65,fire:.25},mechguard:{physical:.2,poison:.8,electric:-.18},juggernaut:{physical:.3,explosive:.12},
+ wraith:{physical:.18,energy:-.12},siege:{physical:.3,fire:.12},voidbeast:{energy:.2,poison:.25},titan:{physical:.2,explosive:.1},
+ shieldedelite:{energy:.12},flyerelite:{physical:.1},frost_titan:{ice:.7,fire:.2},inferno_dragon:{fire:.7,ice:-.15},
+ cyber_overlord:{electric:.65,poison:.8},ancient_guardian:{physical:.25,energy:.18},eclipse:{energy:.3,fire:.2,poison:.4},
+ mirror_king:{energy:.15,physical:.15},hive_mother:{poison:.25,fire:-.1}
+};
+Object.entries(ULT_RESISTANCES).forEach(([id,r])=>{if(ENEMIES[id])ENEMIES[id].resistances=r;});
+Object.values(ENEMIES).forEach(e=>{e.resistances||={};});
+
 ULT.bosses=[
 {id:'iron_colossus',name:'Iron Colossus',special:'Armored surge',hp:2600},{id:'swarm_queen',name:'The Swarm Queen',special:'Swarm deployment',hp:2200},
 {id:'frost_titan',name:'Frost Titan',special:'Cryogenic pulse',hp:2900},{id:'void_destroyer',name:'Void Destroyer',special:'Phase jump',hp:2800},
@@ -390,6 +401,8 @@ startWave=function(){
  if(!game)return;const quick=game.waveClearedAt&&Date.now()-game.waveClearedAt<9000;
  ULT.base.startWave();if(quick&&game?.waveActive){const bonus=15+game.wave*2;game.coins+=bonus;game.lastWaveReward+=bonus;game.floating.push({x:450,y:75,text:'QUICK DEPLOY +'+bonus,color:'#8af0b3',life:1.2,max:1.2,size:13});}
  if(game?.challenge?.bossRush){game.spawnQueue=game.spawnQueue.filter(x=>x!=='boss');game.spawnQueue.splice(Math.floor(game.spawnQueue.length*.5),0,'boss');}
+ if(ULT.secretBossNext&&meta.secretBossUnlocked){game.spawnQueue.unshift('secret_boss');ULT.secretBossNext=false;}
+ else if(game.mode==='endless'&&meta.secretBossUnlocked&&game.wave>=20&&game.wave%10===0)game.spawnQueue.push('secret_boss');
  if(game?.randomTowers){game.allowedTowers=meta.unlocked.filter(id=>getTower(id)).sort(()=>Math.random()-.5).slice(0,6);renderTowerList();}
 };
 endGame=function(won){
@@ -530,3 +543,13 @@ updateGame=function(dt){
  if(game.weather&&meta.settings.weatherEffects===false)game.weatherVisualDisabled=true;
 };
 ULT.base.startGame=ULT.base.startGame||startGame;
+
+const ULT_BASE_ACTIVATE_ABILITY=activateAbility;
+activateAbility=function(id,x=null,y=null){
+ if(game?.challenge?.noAbilities){toast('Special abilities are disabled in this challenge.','bad');return;}
+ if(game?.commanderBuffType==='scientist'&&game.commanderBuff>0&&id==='freeze')game.energy=Math.min(game.maxEnergy,game.energy+8);
+ const before=game?.energy||0;ULT_BASE_ACTIVATE_ABILITY(id,x,y);
+ if(game&&before>game.energy)meta.stats.abilitiesUsed=(meta.stats.abilitiesUsed||0)+1;
+};
+const ULT_BASE_RANDOM_EVENT=advRandomEvent;
+advRandomEvent=function(){ULT_BASE_RANDOM_EVENT();meta.stats.events=(meta.stats.events||0)+1;ultSave();};
