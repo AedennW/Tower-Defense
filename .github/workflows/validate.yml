@@ -44,7 +44,7 @@ jobs:
             throw new Error('tower-mastery.js must load after visual-ui.js');
           }
           const mastery = fs.readFileSync('tower-mastery.js', 'utf8');
-          if (!mastery.includes('TOWER_PROFILES') || !mastery.includes('tower-tree-upgrade') || !mastery.includes('mastery-evolution')) {
+          if (!mastery.includes('TREE_PROFILES') || !mastery.includes('tower-tree-upgrade') || !mastery.includes('mastery-evolution')) {
             throw new Error('Individual tower mastery systems are missing');
           }
           const baseTowers = fs.readFileSync('data.js', 'utf8').match(/const TOWERS = \[([\s\S]*?)\n\];/)[1];
