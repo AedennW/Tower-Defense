@@ -508,7 +508,7 @@ const VFX={
   if(!this.qualityScale[q])return;this.quality=q;meta.settings.graphicsQuality=q;this.cache.clear();ultSave();toast('Graphics quality set to '+q.toUpperCase()+'.','good');this.updateDeviceClass();
  },
  updateDeviceClass(){
-  if(this.settings.autoQuality&&matchMedia('(max-width:760px)').matches&&(navigator.deviceMemory||4)<=4&&this.quality==='ultra')this.quality='high';
+  if(this.settings.autoQuality&&(matchMedia('(max-width:760px)').matches||(navigator.maxTouchPoints||0)>0)&&(navigator.deviceMemory||4)<=4&&this.quality==='ultra')this.quality='medium';
   document.body.dataset.graphics=this.quality;
   document.body.classList.toggle('visual-mobile',matchMedia('(max-width: 760px)').matches||navigator.maxTouchPoints>0);
  },
