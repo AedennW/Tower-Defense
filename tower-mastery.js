@@ -217,6 +217,22 @@ if(typeof VFX!=='undefined'){
   }else if(['invisible','stalker','phase'].includes(e.type)){
    c.globalAlpha=.7;c.strokeStyle='#d8c8ff';c.setLineDash([3,2]);c.beginPath();c.ellipse(0,0,r*1.35,r*.95,0,0,Math.PI*2);c.stroke();c.setLineDash([]);c.fillStyle='rgba(214,197,255,.24)';c.beginPath();c.arc(0,0,r*.45,0,Math.PI*2);c.fill();
   }
+  /* Per-type animated silhouette details: each enemy ID produces its own crest and appendage layout. */
+  const signature=String(e.type||'grunt').split('').reduce((n,ch)=>n+ch.charCodeAt(0),0);
+  const count=2+signature%4,spin=phase*.12+(signature%9)*.2;
+  c.strokeStyle=color;c.fillStyle=color;c.lineWidth=Math.max(1.3,r*.13);
+  for(let i=0;i<count;i++){
+   const a=spin+i*Math.PI*2/count,reach=r*(.85+(i%3)*.18),x=Math.cos(a)*reach,y=Math.sin(a)*reach;
+   c.globalAlpha=.82;c.beginPath();c.moveTo(Math.cos(a)*r*.42,Math.sin(a)*r*.42);c.lineTo(x,y);c.stroke();
+   c.globalAlpha=.92;c.beginPath();
+   if((signature+i)%3===0){c.moveTo(x,y-r*.12);c.lineTo(x+r*.2,y+r*.18);c.lineTo(x-r*.2,y+r*.18);c.closePath();c.fill();}
+   else if((signature+i)%3===1){c.arc(x,y,r*.12,0,Math.PI*2);c.fill();}
+   else{c.rect(x-r*.13,y-r*.13,r*.26,r*.26);c.fill();}
+  }
+  c.globalAlpha=.9;c.fillStyle='#f3fbff';c.beginPath();
+  for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5,rr=k%2?r*.16:r*.32;if(k===0)c.moveTo(Math.cos(a)*rr,-r*.28+Math.sin(a)*rr);else c.lineTo(Math.cos(a)*rr,-r*.28+Math.sin(a)*rr);}
+  c.closePath();c.fill();
+  if(e.masteryMark>0){c.globalAlpha=.8;c.strokeStyle='#ffe08a';c.lineWidth=2;c.setLineDash([2,3]);c.beginPath();c.arc(0,0,r+8+Math.sin(this.time*8)*2,0,Math.PI*2);c.stroke();c.setLineDash([]);}
   c.restore();
  };
 }
