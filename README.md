@@ -24,11 +24,11 @@ No package installation or build command is needed.
 ## Game systems
 
 - **Four modes:** Campaign, Endless Survival, Challenge Operations, and Roguelite.
-- **45 tower platforms:** starter defenses, high-damage platforms, crowd control, support, economy, air defense, and elite towers.
-- **40+ enemy types and 10 bosses:** armor, shields, stealth, phasing, burrowing, teleporting, regeneration, spawning, and boss encounters.
+- **47 tower platforms:** starter defenses, high-damage platforms, crowd control, support, economy, air defense, and elite towers.
+- **42 enemy types including 10 bosses:** armor, shields, stealth, phasing, burrowing, teleporting, regeneration, spawning, and boss encounters.
 - **Eight official battlefields** with different routes and biomes, plus a custom map editor that saves routes in browser storage.
 - **Combat systems:** tower placement validation, projectiles, area damage, chain attacks, damage-over-time, slow effects, proximity mines, economy towers, repair platforms, targeting modes, upgrade branches, and tower evolution.
-- **Progression:** commander levels, six commanders, research tree, 50 achievements, daily and weekly objectives, persistent shop unlocks, loadouts, relics, and roguelite reward choices.
+- **Progression:** commander levels, six commanders, research tree, 51 achievements, daily and weekly objectives, persistent shop unlocks, loadouts, relics, and roguelite reward choices.
 - **Customization:** interface themes, projectile cosmetics, weather selection, difficulty options, and optional challenge modifiers.
 - **Local profile management:** automatic saving, JSON save export/import, and a reset option that clears the local profile and custom game data.
 
