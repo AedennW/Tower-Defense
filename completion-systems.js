@@ -306,6 +306,8 @@ applyDamage=function(e,amount,type,tower=null){
   if(type==='electric'&&game.map.terrain?.some(h=>h.type==='water'&&Math.hypot(h.x+25-tower.x,h.y+25-tower.y)<90))value*=1.2;
   if((type==='fire'||type==='poison')&&e.burn>0&&e.poison>0)value*=1.16;
   if(type==='explosive'&&e.gravityMarked)value*=1.2;
+  if(type==='physical'&&tower.type==='sniper'&&e.slow>0&&game.towers.some(x=>x.type==='chrono'))value*=1.12;
+  if(type==='energy'&&tower.type==='laser'&&game.towers.some(x=>getTower(x.type)?.role==='shield'&&Math.hypot(x.x-tower.x,x.y-tower.y)<165))value*=1.1;
   ULT.base.applyDamage(e,value,type,tower);e.armor=armor;
   if(critical&&game?.floating)game.floating.push({x:e.x,y:e.y-28,text:'CRITICAL!',color:'#ffe18a',life:.75,max:.75,size:13});
  }else ULT.base.applyDamage(e,value,type,tower);
@@ -329,7 +331,7 @@ fireTower=function(t,dt){
  d.range=st.range;d.rate=st.rate;d.damage=st.damage/Math.max(.01,1+(t.upgrades.damage||0)*.28);
  d.splash=st.splashRadius||d.splash;d.chain=st.chainTargets;d.pierce=st.pierceTargets;
  d.burn=st.burnDps||d.burn;d.poison=st.poisonDps||d.poison;d.income=st.incomePerPulse||d.income;d.heal=st.healPerPulse||d.heal;
- d.slow=st.slowDuration;
+ d.slow=(old.slow||['gravity','auraSlow'].includes(d.role))?st.slowDuration:old.slow;
  try{
  if(t.jammed>0){t.jammed=Math.max(0,t.jammed-dt);return;}
  if(['emp','sonic','burn','pierce','ghost'].includes(d.role)){
