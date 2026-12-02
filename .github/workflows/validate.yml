@@ -1,0 +1,36 @@
+name: Validate static game
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: |
+          for file in *.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Verify website entry and local assets
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
+          const styles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
+          const missing = [...scripts, ...styles].filter(path => !fs.existsSync(path));
+          if (!scripts.includes('advanced.js')) throw new Error('advanced.js is not loaded by index.html');
+          if (missing.length) throw new Error('Missing local assets: ' + missing.join(', '));
+          console.log('Entry point references all local assets.');
+          NODE
