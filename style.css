@@ -36,3 +36,41 @@
 .compare-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
 .compare-row .adv-select{max-width:250px;width:auto;flex:1}
 [hidden]{display:none!important}
+
+
+/* Completion systems UI */
+.campaign-overview,.resource-wallet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.resource-wallet{grid-template-columns:repeat(4,minmax(0,1fr))}
+.campaign-region-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.campaign-region h2{margin:4px 0;font-size:1.15rem}
+.campaign-missions{display:grid;gap:8px;margin-top:12px}
+.campaign-mission{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(7,22,39,.55)}
+.campaign-mission b{display:block;font-size:.75rem}
+.campaign-mission small{display:block;color:var(--muted);font-size:.64rem;line-height:1.45;margin:4px 0}
+.mission-locked{opacity:.55}
+.editor-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.editor-toolbar .button{text-transform:capitalize}
+.ultimate-tower-tools{margin-top:14px;padding:12px;border:1px solid rgba(135,181,215,.18);border-radius:11px;background:rgba(7,22,39,.55)}
+.ultimate-boss-hud{padding:9px 14px;border-bottom:1px solid rgba(255,102,126,.25);background:rgba(65,18,34,.7)}
+.boss-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;font-size:.72rem}
+.boss-name{color:#ffd4dc;letter-spacing:.06em}
+.boss-health-label{color:#f4bdc8;font-variant-numeric:tabular-nums}
+.boss-health-track{height:8px;border-radius:20px;background:rgba(255,255,255,.12);overflow:hidden}
+.boss-health-fill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#ff526f,#ffa16c);box-shadow:0 0 14px rgba(255,82,111,.3)}
+.star-rating{display:flex;justify-content:center;gap:12px;margin:12px 0;font-size:2rem;color:#506174}
+.star-rating .earned{color:#ffd16b;text-shadow:0 0 16px rgba(255,209,107,.28)}
+.ultimate-result-details{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);text-align:left}
+.ultimate-table{width:100%;border-collapse:collapse;font-size:.72rem;white-space:nowrap}
+.ultimate-table th,.ultimate-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+.ultimate-table th{color:var(--cyan);font-size:.63rem;text-transform:uppercase;letter-spacing:.08em}
+.table-scroll{overflow-x:auto}
+.stat-large{font-size:1.7rem;margin:8px 0}
+.high-contrast{--line:rgba(230,246,255,.35);--muted:#c0d2e2}
+.high-contrast .content-card,.high-contrast .game-panel{border-color:rgba(230,246,255,.35)}
+.colorblind .pill.locked{border-style:dashed}
+.large-text{font-size:1.08rem}
+.large-text .hud-label,.large-text .eyebrow,.large-text .pill{font-size:.78rem}
+#ultimate-commander-tag{color:#a9d9ed;font-size:.63rem;letter-spacing:.08em;text-transform:uppercase}
+#ultimate-commander-skill{white-space:nowrap}
+@media(max-width:900px){.campaign-region-grid{grid-template-columns:1fr}.campaign-overview{grid-template-columns:1fr}.resource-wallet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.campaign-mission{grid-template-columns:1fr}.campaign-mission .button{justify-self:start}.resource-wallet{grid-template-columns:repeat(2,minmax(0,1fr))}.ultimate-table{font-size:.64rem}.ultimate-boss-hud{padding:8px}}
