@@ -91,8 +91,19 @@ getTowerStats=function(t){
  const s=oldStats(t),e=treeEffects(t);
  s.damage*=e.damage;s.rate*=e.rate;s.range*=e.range;
  s.critChance=Math.min(.75,(s.critChance||.04)+e.critChance);
- s.customTree=e;return s;
+ s.customTree=e;
+ const allies=game?.towers?.filter(o=>o.uid!==t.uid&&Math.hypot(o.x-t.x,o.y-t.y)<165)||[];
+ const aura=allies.reduce((best,o)=>Math.max(best,treeEffects(o).aura||0),0);
+ if(aura){s.damage*=1+aura;s.rate*=1+aura;}
+ return s;
 };
+const oldDamage=applyDamage;
+applyDamage=function(enemy,amount,type,tower=null){
+ if(enemy?.masteryMark>0&&tower)amount*=1+(enemy.masteryMarkPower||0);
+ oldDamage(enemy,amount,type,tower);
+};
+const oldUpdateEnemies=updateEnemies;
+updateEnemies=function(dt){oldUpdateEnemies(dt);if(game)game.enemies.forEach(e=>{if(e.masteryMark>0){e.masteryMark=Math.max(0,e.masteryMark-dt);if(e.masteryMark===0)e.masteryMarkPower=0;}});};
 const oldUpgrade=upgradeTower;
 upgradeTower=function(branch){
  const t=game?.towers.find(x=>x.uid===game.selectedTowerUid);
@@ -125,8 +136,9 @@ fireTower=function(t,dt){
  if(t.evolved&&t.masteryAbility&&!t._masteryCooldown){t._masteryCooldown=0;}
  if(t._masteryCooldown>0)t._masteryCooldown-=dt;
  if(e.income&&game&&(!t._treeIncomeTimer||t._treeIncomeTimer<=0)){t._treeIncomeTimer=4;game.coins+=e.income;game.floating.push({x:t.x,y:t.y-20,text:'+'+e.income,color:'#ffd16b',life:.8,max:.8,size:12});}else if(t._treeIncomeTimer)t._treeIncomeTimer-=dt;
- if(!game||before>0||t.cooldown<=0||t._treeShotCooldown===t.cooldown)return;
- t._treeShotCooldown=t.cooldown;
+ if(e.heal&&game&&(!t._treeHealTimer||t._treeHealTimer<=0)){t._treeHealTimer=6;game.lives=Math.min(game.maxLives,game.lives+e.heal);syncHud();}else if(t._treeHealTimer)t._treeHealTimer-=dt;
+ if(!game||before>0||t.cooldown<=0||t._treeShotTime===game.time)return;
+ t._treeShotTime=game.time;
  const target=chooseTarget(t,getTowerStats(t).range);if(!target)return;
  if(e.mark){target.masteryMark=Math.max(target.masteryMark||0,3);target.masteryMarkPower=Math.max(target.masteryMarkPower||0,.08*e.mark);}
  if(e.slow){target.slow=Math.max(target.slow,1.2+e.slow);target.baseSpeed??=target.speed;target.speed=Math.max(10,target.baseSpeed*(1-Math.min(.7,e.slow)));}
@@ -134,7 +146,7 @@ fireTower=function(t,dt){
  if(e.poison){target.poison=Math.max(target.poison||0,3);target.poisonDps=Math.max(target.poisonDps||0,e.poison);}
  if(e.splash){game.enemies.filter(x=>x.uid!==target.uid&&x.hp>0&&Math.hypot(x.x-target.x,x.y-target.y)<e.splash).forEach(x=>applyDamage(x,getTowerStats(t).damage*.35,'explosive',t));}
  if(e.chain){const second=game.enemies.filter(x=>x.uid!==target.uid&&x.hp>0&&Math.hypot(x.x-target.x,x.y-target.y)<110).sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y))[0];if(second)applyDamage(second,getTowerStats(t).damage*.32,'electric',t);}
- if(e.multi){const second=chooseTarget(t,getTowerStats(t).range);if(second&&second.uid!==target.uid)applyDamage(second,getTowerStats(t).damage*.38,def.damageType,t);}
+ if(e.multi){const second=game.enemies.filter(x=>x.uid!==target.uid&&x.hp>0&&Math.hypot(x.x-t.x,x.y-t.y)<=getTowerStats(t).range).sort((a,b)=>b.progress-a.progress)[0];if(second)applyDamage(second,getTowerStats(t).damage*.38,def.damageType,t);}
  if(e.pierce){const hits=game.enemies.filter(x=>x.uid!==target.uid&&x.hp>0&&pointSegmentDistance(x.x,x.y,t.x,t.y,target.x,target.y)<Math.max(12,x.radius)).slice(0,e.pierce);hits.forEach(x=>applyDamage(x,getTowerStats(t).damage*.45,def.damageType,t));}
  if(e.armorPen){target.armor=Math.max(0,target.armor-e.armorPen);}
  if(t.evolved&&t.masteryAbility&&t._masteryCooldown<=0){t._masteryCooldown=8;applyDamage(target,getTowerStats(t).damage*.75,def.damageType,t);if(VFX?.burst)VFX.burst(t.x,t.y,def.color,true);}
@@ -186,5 +198,26 @@ if(typeof VFX!=='undefined'){
   c.restore();
  };
 }
+/* Rank pips and evolved hardware make purchased mastery visible on the battlefield. */
+if(typeof VFX!=='undefined'){
+ const drawTowerBase=VFX.drawTower.bind(VFX);
+ VFX.drawTower=function(c,t){
+  drawTowerBase(c,t);const ranks=treeRank(t),total=Object.values(ranks).reduce((a,b)=>a+b,0),d=getTower(t.type);
+  c.save();c.translate(t.x,t.y);
+  if(total){
+   for(let i=0;i<3;i++){const rank=ranks['path'+i]||0,a=-Math.PI/2+i*Math.PI*2/3;
+    c.fillStyle=rank?d.color:'rgba(132,177,205,.35)';c.strokeStyle=rank?'#efffff':'rgba(132,177,205,.4)';c.lineWidth=1;
+    c.beginPath();c.arc(Math.cos(a)*22,Math.sin(a)*22,3.3+rank*.5,0,Math.PI*2);c.fill();c.stroke();
+   }
+  }
+  if(t.evolved){
+   c.strokeStyle=d.color;c.lineWidth=2;c.shadowColor=d.color;c.shadowBlur=12;
+   c.beginPath();c.moveTo(-15,-20);c.lineTo(-7,-30);c.lineTo(0,-23);c.lineTo(7,-30);c.lineTo(15,-20);c.stroke();
+   c.fillStyle=d.color;c.beginPath();c.arc(0,-25,3.5,0,Math.PI*2);c.fill();c.shadowBlur=0;
+  }
+  c.restore();
+ };
+}
+
 window.TOWER_MASTERY_TREES=TREE_DATA;
 })();
