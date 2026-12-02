@@ -275,7 +275,26 @@ getTowerStats=function(t){
  s.damage*=b.d*(1+p*(.05+(meta.tech?.engineering_prestige_1||0)*.01));s.rate*=b.r;s.range*=b.range*(1+p*.01);
  s.critChance=Math.min(.7,.04+b.c+(meta.tech?.weapon_crit_1||0)*.02+p*.01);
  s.critDamage=b.cd+(meta.tech?.weapon_crit_2||0)*.1;s.armorPen=b.p+(meta.tech?.weapon_pen_1||0);
- s.specialMultiplier=b.s;s.projectileSpeed=b.ps;return s;
+ s.specialMultiplier=b.s;s.projectileSpeed=b.ps;
+ const def=getTower(t.type),level=t.upgrades?.special||0;
+ s.specialLevel=level;
+ s.splashRadius=(def.splash||0)*(1+level*.13);
+ s.chainTargets=(def.chain||1)+Math.floor(level*.65);
+ s.pierceTargets=(def.pierce||0)+level;
+ s.slowDuration=1.8+level*.42;
+ s.slowStrength=Math.min(.78,(def.slow||.35)+level*.07);
+ s.burnDps=(def.burn||0)*b.s;
+ s.poisonDps=(def.poison||0)*b.s;
+ s.incomePerPulse=(def.income||0)*(1+level*.22);
+ s.healPerPulse=(def.heal||1)+level;
+ s.mineRadius=(def.splash||55)*(1+level*.14);
+ s.empRadius=105+level*14;
+ const nearby=game?.towers?.filter(o=>o.uid!==t.uid&&Math.hypot(o.x-t.x,o.y-t.y)<165)||[];
+ const support=nearby.filter(o=>o.type==='support').sort((a,b)=>(b.upgrades?.special||0)-(a.upgrades?.special||0))[0];
+ if(support)s.rate*=((1.22+(support.upgrades?.special||0)*.06)/1.22);
+ const shield=nearby.filter(o=>getTower(o.type)?.role==='shield').sort((a,b)=>(b.upgrades?.special||0)-(a.upgrades?.special||0))[0];
+ if(shield){const bonus=.06+(shield.upgrades?.special||0)*.035;s.damage*=1+bonus;s.range*=1+(shield.upgrades?.special||0)*.025;}
+ return s;
 };
 applyDamage=function(e,amount,type,tower=null){
  if(!e||e.hp<=0)return;const d=ENEMIES[e.type]||{},res=e.resistances||d.resistances||{};let value=amount;
@@ -304,8 +323,13 @@ function ultPrestige(t){
 ULT.prestige=ultPrestige;
 ULT.originalFire=fireTower;
 fireTower=function(t,dt){
- const d=getTower(t.type),projectileSkin=ADV_COSMETICS.find(c=>c.id===advCosmetics.equipped?.projectile),oldColor=d.color;
+ const d=getTower(t.type),st=getTowerStats(t),projectileSkin=ADV_COSMETICS.find(c=>c.id===advCosmetics.equipped?.projectile);
+ const old={color:d.color,range:d.range,rate:d.rate,damage:d.damage,splash:d.splash,chain:d.chain,pierce:d.pierce,burn:d.burn,poison:d.poison,income:d.income,heal:d.heal,slow:d.slow};
  if(projectileSkin)d.color=projectileSkin.value;
+ d.range=st.range;d.rate=st.rate;d.damage=st.damage/Math.max(.01,1+(t.upgrades.damage||0)*.28);
+ d.splash=st.splashRadius||d.splash;d.chain=st.chainTargets;d.pierce=st.pierceTargets;
+ d.burn=st.burnDps||d.burn;d.poison=st.poisonDps||d.poison;d.income=st.incomePerPulse||d.income;d.heal=st.healPerPulse||d.heal;
+ d.slow=st.slowDuration;
  try{
  if(t.jammed>0){t.jammed=Math.max(0,t.jammed-dt);return;}
  if(['emp','sonic','burn','pierce','ghost'].includes(d.role)){
@@ -319,7 +343,9 @@ fireTower=function(t,dt){
  }
  if(d.role==='shield'&&d.rate===0)return;
  ULT.base.fireTower(t,dt);
- }finally{d.color=oldColor;}
+ }finally{
+  d.color=old.color;d.range=old.range;d.rate=old.rate;d.damage=old.damage;d.splash=old.splash;d.chain=old.chain;d.pierce=old.pierce;d.burn=old.burn;d.poison=old.poison;d.income=old.income;d.heal=old.heal;d.slow=old.slow;
+ }
 };
 placeTower=function(type,x,y){
  if(game?.maxTowers&&game.towers.length>=game.maxTowers){toast('This challenge allows only '+game.maxTowers+' tower(s).','bad');return;}
