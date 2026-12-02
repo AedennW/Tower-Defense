@@ -15,10 +15,11 @@ Then open <http://localhost:8000>.
 ## Publish with GitHub Pages
 
 1. Open the repository's **Settings → Pages**.
-2. Under **Build and deployment**, choose **GitHub Actions** as the source.
-3. The included workflow deploys the root website whenever you push to `main`.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Select branch **main** and folder **/(root)**, then save.
+4. GitHub Pages will publish the root `index.html`. The stylesheet and scripts use relative paths, so they work at the repository's project-site URL.
 
-The site uses relative CSS and JavaScript paths, so it is compatible with the repository's GitHub Pages project-site URL. The first deployment starts after Pages is enabled and the workflow runs.
+No build command or package installation is needed.
 
 ## Included gameplay
 
