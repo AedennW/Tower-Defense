@@ -66,15 +66,28 @@ const VFX={
   }
   this.drawBiomeLandmarks(c,map,rand);
   (map.terrain||[]).forEach(cell=>this.drawTerrainCell(c,cell));
-  if(this.settings.ambient!==false){
+  if(this.settings.ambient!==false&&this.quality!=='low'){
    const ambient=c.createRadialGradient(450,245,20,450,245,620);ambient.addColorStop(0,'rgba(255,255,255,0)');ambient.addColorStop(1,'rgba(2,8,18,.32)');c.fillStyle=ambient;c.fillRect(0,0,900,560);
   }
   this.cache.set(key,canvas);if(this.cache.size>10)this.cache.delete(this.cache.keys().next().value);return canvas;
  },
  drawBiomeLandmarks(c,map,rand){
   const id=map.id||'',biome=(map.biome||'').toLowerCase();
+  if(['meadow','alien','haunted'].includes(id)){
+   c.save();c.lineCap='round';c.lineJoin='round';
+   const path=new Path2D();
+   path.moveTo(-20,475);path.bezierCurveTo(120,430,165,540,300,485);path.bezierCurveTo(430,430,500,535,625,480);path.bezierCurveTo(735,435,810,495,930,445);
+   c.strokeStyle='rgba(4,22,34,.3)';c.lineWidth=31;c.stroke(path);c.strokeStyle=id==='alien'?'#277f83':id==='haunted'?'#304e50':'#245f77';c.lineWidth=25;c.stroke(path);
+   c.strokeStyle='rgba(142,224,232,.36)';c.lineWidth=3;c.setLineDash([18,25]);c.stroke(path);c.setLineDash([]);
+   for(let i=0;i<8;i++){const x=35+i*112,y=464+Math.sin(i*1.5)*24;c.fillStyle='rgba(188,238,240,.2)';c.beginPath();c.ellipse(x,y,18,3,.1,0,Math.PI*2);c.fill();}
+   c.restore();
+  }
+  if(id==='space'){
+   c.save();for(let i=0;i<32;i++){const x=rand()*900,y=rand()*560,r=.5+rand()*1.7;c.fillStyle='rgba(217,237,255,'+(.3+rand()*.6)+')';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
+   c.strokeStyle='rgba(88,173,216,.15)';c.lineWidth=1;for(let i=0;i<4;i++){c.beginPath();c.ellipse(460,285,180+i*45,40+i*15,-.2,0,Math.PI*2);c.stroke();}c.restore();
+  }
   const kind=id==='dunes'?'desert':id==='neon'||id==='space'?'tech':id==='frozen'?'ice':id==='volcanic'?'lava':id==='alien'?'alien':id==='haunted'?'haunted':biome.includes('frozen')?'ice':biome.includes('volcan')?'lava':biome.includes('alien')?'alien':biome.includes('space')?'tech':biome.includes('haunted')?'haunted':'forest';
-  const count=this.quality==='low'?9:this.quality==='medium'?18:this.quality==='ultra'?42:30;
+  const count=this.quality==='low'?8:this.quality==='medium'?16:this.quality==='ultra'?44:28;
   const objects=[];
   for(let i=0;i<count;i++){
    let x=25+rand()*850,y=20+rand()*520;if(this.onPath(x,y,map,86))continue;
@@ -90,7 +103,7 @@ const VFX={
  },
  drawLandmark(c,o){
   const {x,y,s,seed,kind}=o;c.save();c.translate(x,y);c.scale(s,s);
-  if(this.settings.shadows!==false){c.fillStyle='rgba(0,0,0,.23)';c.beginPath();c.ellipse(3,8,20,7,0,0,Math.PI*2);c.fill();}
+  if(this.settings.shadows!==false&&this.quality!=='low'){c.fillStyle='rgba(0,0,0,.23)';c.beginPath();c.ellipse(3,8,20,7,0,0,Math.PI*2);c.fill();}
   if(kind==='forest'||kind==='haunted'){
    const dark=kind==='haunted';c.fillStyle=dark?'#233c35':'#5e4633';c.fillRect(-3,-1,6,17);
    for(let i=0;i<3;i++){c.fillStyle=dark?['#28433b','#35584b','#486b58'][i]:['#235d43','#32764c','#50915a'][i];c.beginPath();c.moveTo(0,-34-i*9);c.lineTo(-20+i*3,-4-i*7);c.lineTo(21-i*3,-4-i*7);c.closePath();c.fill();}
@@ -185,7 +198,7 @@ const VFX={
   c.fillStyle=dark;c.beginPath();c.ellipse(0,-2,13,11,0,0,Math.PI*2);c.fill();
   c.fillStyle='#0b1726';c.beginPath();c.ellipse(0,8,18,7,0,0,Math.PI*2);c.fill();
   c.strokeStyle='rgba(211,239,250,.45)';c.lineWidth=1;c.beginPath();c.ellipse(0,8,18,7,0,Math.PI,Math.PI*2);c.stroke();
-  if(this.settings.glow!==false){
+  if(this.settings.glow!==false&&this.quality!=='low'){
    c.shadowColor=color;c.shadowBlur=(level>=4?17:10)+pulse*5;c.fillStyle=color;c.globalAlpha=.62+.28*pulse;c.beginPath();c.arc(0,-3,6+level*.18,0,Math.PI*2);c.fill();c.globalAlpha=1;c.shadowBlur=0;
   }
   c.fillStyle='#effaff';c.globalAlpha=.82;c.beginPath();c.arc(-1,-4,2.3,0,Math.PI*2);c.fill();c.globalAlpha=1;
@@ -294,7 +307,7 @@ const VFX={
   t._vfx ||= {recoil:0,heat:0,idle:Math.random()*6};
   const v=t._vfx;
   c.save();c.translate(t.x,t.y);
-  if(this.settings.shadows!==false){
+  if(this.settings.shadows!==false&&this.quality!=='low'){
    c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=16;c.shadowOffsetY=9;c.fillStyle='rgba(0,0,0,.46)';c.beginPath();c.ellipse(0,10,25,12,0,0,Math.PI*2);c.fill();c.shadowBlur=0;c.shadowOffsetY=0;
   }
   const foot=c.createLinearGradient(-22,-10,20,14);foot.addColorStop(0,'#526f83');foot.addColorStop(.5,'#1c344a');foot.addColorStop(1,'#071729');
