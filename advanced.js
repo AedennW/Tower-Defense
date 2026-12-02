@@ -150,6 +150,7 @@ function advLoadMaps(){const maps=advSafeRead(ADV_MAPS_KEY,[]);if(Array.isArray(
 function advApplyCosmetics(){const theme=ADV_COSMETICS.find(c=>c.id===advCosmetics.equipped.theme);if(theme)document.documentElement.style.setProperty('--cyan',theme.value);const cur=ADV_COSMETICS.find(c=>c.id===advCosmetics.equipped.cursor);document.documentElement.style.cursor=cur?'crosshair':'';}
 function advInsertMenu(){
  const grid=document.querySelector('.menu-shortcuts');if(grid&&!grid.dataset.adv){grid.dataset.adv='1';grid.insertAdjacentHTML('beforeend',
+ '<button class="shortcut" data-action="adv-tutorial"><b>▤ Training Tutorial</b><span>Replay the interactive battlefield introduction.</span></button>'+ 
  '<button class="shortcut" data-action="adv-loadouts"><b>▣ Loadouts</b><span>Save tower combinations for each operation.</span></button>'+
  '<button class="shortcut" data-action="adv-commanders"><b>♜ Commanders</b><span>Select a battlefield specialist.</span></button>'+
  '<button class="shortcut" data-action="adv-research"><b>⌘ Technology</b><span>Invest research data in permanent bonuses.</span></button>'+
@@ -400,6 +401,9 @@ function advAwardRelic(){
 }
 function advAction(a,b){
  const id=b.dataset.id;
+ if(a==='adv-tutorial'){if(game&&screen==='game'){advTutorial(true);}else{startGame('campaign',selectedMapId);}return true;}
+ if(a==='adv-compare-towers'){advCompareTowers();return true;}
+ if(a==='adv-claim-weekly'){const w=advWeeklyData();if(!w.claimed){meta.credits+=880;meta.stats.creditsEarned+=880;w.claimed=true;localStorage.setItem('tdu-weekly-v1',JSON.stringify(w));advSave();advDailyScreen();toast('Weekly contract completed. +880 credits.','good');}return true;}
  if(a==='adv-loadouts'){advLoadoutScreen();return true;}if(a==='adv-commanders'){advCommanderScreen();return true;}if(a==='adv-research'){advResearchScreen();return true;}if(a==='adv-daily'){advDailyScreen();return true;}if(a==='adv-editor'){advEditorScreen();return true;}if(a==='adv-cosmetics'){advCosmeticScreen();return true;}if(a==='adv-relics'){advRelicScreen();return true;}
  if(a==='adv-launch'){advDeployment.difficulty=document.getElementById('adv-difficulty').value;advDeployment.weather=document.getElementById('adv-weather').value;advSelectedLoadout=document.getElementById('adv-loadout').value;startGame(selectedMode,selectedMapId);return true;}
  if(a==='adv-use-loadout'){advSelectedLoadout=id;advLoadoutScreen();return true;}if(a==='adv-edit-loadout'){advEditLoadout(id);return true;}if(a==='adv-new-loadout'){advEditLoadout();return true;}
@@ -453,3 +457,69 @@ function advWeatherOverlay(){
 drawBattlefield=function(){advOriginalDrawBattlefield();advWeatherOverlay();};
 const advOriginalSellTower=sellTower;
 sellTower=function(){if(game)game.runSold=(game.runSold||0)+1;advOriginalSellTower();};
+
+/* Tutorial, tower comparison, searchable codex, career chart and weekly operations. */
+function advTutorial(replay=false){
+ const steps=[
+  ['Mission objective','Enemies follow the highlighted road toward your command core. Prevent them from reaching the exit.'],
+  ['Choose a platform','Use the Build Menu to select a tower. Its card shows the cost and role.'],
+  ['Place your defense','Move over an open area and click to place the tower. Green means valid; red means blocked.'],
+  ['Start the wave','When your defenses are ready, press Start Wave. Enemies arrive in groups and defeated enemies grant credits.'],
+  ['Upgrade and inspect','Select a placed tower to inspect damage, range, targeting, upgrade branches, and salvage value.'],
+  ['Use special abilities','Meteor needs a target location. Time Lock slows hostiles and Repair restores core health. Energy regenerates over time.']
+ ];
+ let step=0;const layer=document.createElement('div');layer.className='modal-backdrop';layer.id='tdu-tutorial';
+ function draw(){
+  const s=steps[step];layer.innerHTML='<div class="modal"><div class="eyebrow">Commander training · '+(step+1)+' / '+steps.length+'</div><h2>'+s[0]+'</h2><p>'+s[1]+'</p><div class="progress-track"><div class="progress-fill" style="width:'+((step+1)/steps.length*100)+'%"></div></div><div class="modal-actions"><button class="button secondary" data-tutorial="skip">Skip tutorial</button><button class="button primary" data-tutorial="next">'+(step===steps.length-1?'Finish':'Continue')+'</button></div></div>';
+ }
+ draw();document.body.appendChild(layer);
+ layer.addEventListener('click',e=>{if(e.target.closest('[data-tutorial="skip"]'))step=steps.length;if(e.target.closest('[data-tutorial="next"]'))step++;if(step>=steps.length){meta.tutorialComplete=true;advSave();layer.remove();toast('Training complete. Good luck, Commander.','good');return;}draw();});
+}
+const advOldStartGame=startGame;
+startGame=function(mode=selectedMode,mapId=selectedMapId){
+ advOldStartGame(mode,mapId);
+ if(game&&!meta.tutorialComplete&&!game.tutorialShown){game.tutorialShown=true;setTimeout(()=>advTutorial(),80);}
+};
+function advWeekKey(){
+ const d=new Date(),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function advWeeklyData(){
+ const key=advWeekKey();let weekly=advSafeRead('tdu-weekly-v1',null);
+ if(!weekly||weekly.key!==key){weekly={key,claimed:false,start:{kills:meta.stats.kills||0,waves:meta.stats.waves||0,bosses:meta.stats.bosses||0}};localStorage.setItem('tdu-weekly-v1',JSON.stringify(weekly));}
+ return weekly;
+}
+const advOldDailyScreen=advDailyScreen;
+advDailyScreen=function(){
+ advOldDailyScreen();
+ const weekly=advWeeklyData(),targets=[['kills','Defeat 300 enemies',300,250],['waves','Clear 12 waves',12,280],['bosses','Defeat three bosses',3,350]];
+ const section=document.createElement('section');section.className='content-card';section.style.marginTop='16px';
+ section.innerHTML='<div class="eyebrow">Weekly contracts</div><h3>Command objectives</h3><p>Weekly contracts reset each Monday using this device calendar.</p>'+
+ targets.map(t=>{const p=Math.min(t[2],Math.max(0,(meta.stats[t[0]]||0)-(weekly.start[t[0]]||0)));return '<div class="daily-mission"><div><b>'+t[1]+'</b><small>'+p+'/'+t[2]+' · '+t[3]+' credits</small><div class="progress-track"><div class="progress-fill" style="width:'+p/t[2]*100+'%"></div></div></div><span class="pill">'+(p>=t[2]?'Ready':'In progress')+'</span></div>';}).join('')+
+ '<button class="button primary full" data-action="adv-claim-weekly" '+(weekly.claimed||!targets.every(t=>(meta.stats[t[0]]||0)-(weekly.start[t[0]]||0)>=t[2])?'disabled':'')+'>'+(weekly.claimed?'Weekly reward claimed':'Claim weekly reward · 880 credits')+'</button>';
+ document.querySelector('.page-wrap')?.appendChild(section);
+};
+const advOldRenderCollection=renderCollection;
+renderCollection=function(){
+ advOldRenderCollection();
+ const main=document.querySelector('.page-wrap');if(!main)return;
+ const search=document.createElement('input');search.className='adv-input';search.placeholder='Search towers and enemies...';search.setAttribute('aria-label','Search codex');search.style.maxWidth='360px';search.style.width='100%';
+ const heading=main.querySelector('.page-header');heading?.after(search);
+ search.addEventListener('input',()=>{const q=search.value.toLowerCase();main.querySelectorAll('.card-grid .content-card').forEach(card=>{card.hidden=!card.textContent.toLowerCase().includes(q);});});
+ const towerOptions=TOWERS.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');
+ const compare=document.createElement('section');compare.className='content-card';compare.style.marginTop='18px';
+ compare.innerHTML='<div class="eyebrow">Platform analysis</div><h2 style="margin:6px 0 12px">Tower comparison</h2><div class="compare-row"><select id="compare-a" class="adv-select">'+towerOptions+'</select><select id="compare-b" class="adv-select">'+towerOptions+'</select><button class="button primary" data-action="adv-compare-towers">Compare</button></div><div id="compare-result"></div>';
+ main.appendChild(compare);
+};
+const advOldAchievements=renderAchievements;
+renderAchievements=function(){
+ advOldAchievements();
+ const main=document.querySelector('.page-wrap');if(!main)return;
+ const stats=meta.stats,values=[['Enemies',stats.kills||0],['Bosses',stats.bosses||0],['Towers',stats.towersBuilt||0],['Waves',stats.waves||0],['Missions',stats.missions||0],['Research',meta.research||0]];
+ const max=Math.max(1,...values.map(x=>x[1]));const chart=document.createElement('section');chart.className='content-card';chart.style.marginTop='16px';
+ chart.innerHTML='<div class="eyebrow">Career analysis</div><h3>Commander activity</h3><div class="career-bars">'+values.map(x=>'<div class="career-bar"><span>'+x[0]+'</span><div class="progress-track"><div class="progress-fill" style="width:'+(x[1]/max*100)+'%"></div></div><b>'+Number(x[1]).toLocaleString()+'</b></div>').join('')+'</div>';
+ main.appendChild(chart);
+};
+function advCompareTowers(){
+ const a=getTower(document.getElementById('compare-a')?.value),b=getTower(document.getElementById('compare-b')?.value),out=document.getElementById('compare-result');if(!a||!b||!out)return;
+ out.innerHTML='<div class="card-grid" style="margin-top:12px">'+[a,b].map(t=>'<article class="content-card"><div class="card-top"><span class="tower-badge" style="color:'+t.color+'">'+t.icon+'</span><span class="pill">'+t.category+'</span></div><h3>'+t.name+'</h3><div class="stat-row"><span>Cost</span><b>'+t.cost+'</b></div><div class="stat-row"><span>Damage</span><b>'+t.damage+'</b></div><div class="stat-row"><span>Attacks per second</span><b>'+t.rate+'</b></div><div class="stat-row"><span>Range</span><b>'+t.range+'</b></div><div class="stat-row"><span>Damage type</span><b>'+t.damageType+'</b></div><p>'+t.special+'</p></article>').join('')+'</div>';
+}
