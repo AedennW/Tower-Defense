@@ -318,7 +318,7 @@ function ultPrestige(t){
  if(t.level<7||Object.values(t.upgrades).reduce((a,b)=>a+b,0)<6){toast('Prestige requires level 7 and six branch upgrades.','bad');return;}
  if(game.coins<cost){toast('Prestige requires '+money(cost)+' match credits.','bad');return;}
  confirmModal('Prestige '+getTower(t.type).name+'?','This resets this tower to level 1 and removes its branch upgrades/evolution. Future copies gain permanent damage, range, and critical bonuses.',()=>{
-  if(!game||!game.towers.includes(t)||game.coins<cost)return;game.coins-=cost;t.invested=getTower(t.type).cost;t.level=1;t.upgrades={damage:0,speed:0,special:0};t.advancedUpgrades={damage:0,speed:0,special:0};t.evolved=false;
+  if(!game||!game.towers.includes(t)||game.coins<cost)return;game.coins-=cost;t.invested=getTower(t.type).cost;t.level=1;t.upgrades={damage:0,speed:0,special:0};t.advancedUpgrades={damage:0,speed:0,special:0};t.treeRanks={path0:0,path1:0,path2:0};t.masteryAbility=false;t.masteryReady=false;t.evolved=false;
   meta.towerPrestige[t.type]=p+1;meta.stats.towerPrestiges++;ultSave();renderCommandPanel();syncHud();toast('Prestige '+(p+1)+' unlocked for '+getTower(t.type).name+'.','good');
  });
 }
