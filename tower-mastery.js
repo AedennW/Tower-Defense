@@ -164,8 +164,30 @@ renderCommandPanel=function(){
  body.insertAdjacentHTML('beforeend',html);
 };
 const oldRenderList=renderTowerList;
-renderTowerList=function(){oldRenderList();const list=document.getElementById('tower-list');if(!list)return;list.querySelectorAll('.tower-option').forEach(b=>{const d=getTower(b.dataset.tower);if(!d)return;b.title=d.name+' · '+(TREE_DATA[d.id]?.map(p=>p.name).join(' / ')||'Mastery');});};
+renderTowerList=function(){
+ oldRenderList();const list=document.getElementById('tower-list');if(!list)return;
+ list.querySelectorAll('.tower-option').forEach(b=>{
+  const d=getTower(b.dataset.tower);if(!d)return;
+  b.title=d.name+' · '+(TREE_DATA[d.id]?.map(p=>p.name).join(' / ')||'Mastery');
+  const icon=b.querySelector('.mini-icon');
+  if(icon&&typeof VFX!=='undefined'&&!icon.querySelector('canvas')){
+   icon.textContent='';const cv=document.createElement('canvas');cv.width=64;cv.height=64;cv.setAttribute('aria-hidden','true');icon.appendChild(cv);
+   const c=cv.getContext('2d');c.translate(32,31);c.scale(.92,.92);
+   VFX.drawTower(c,{type:d.id,uid:-77,x:0,y:0,level:1,rotation:0,upgrades:{damage:0,speed:0,special:0},treeRanks:{path0:0,path1:0,path2:0}});
+  }
+ });
+};
+const oldRenderGame=renderGame;
+renderGame=function(){
+ oldRenderGame();
+ const group=document.querySelector('.battle-controls .control-group');
+ if(group&&!group.querySelector('[data-action="mobile-build-toggle"]')){
+  const b=document.createElement('button');b.type='button';b.className='button ghost small mobile-build-toggle';b.dataset.action='mobile-build-toggle';b.textContent='▦ Build / Shop';b.setAttribute('aria-expanded','true');group.prepend(b);
+ }
+};
 app.addEventListener('click',e=>{
+ const toggle=e.target.closest('[data-action="mobile-build-toggle"]');
+ if(toggle){e.preventDefault();e.stopImmediatePropagation();const panel=document.querySelector('.game-panel');if(panel){const hidden=panel.classList.toggle('floating-build-hidden');toggle.setAttribute('aria-expanded',String(!hidden));toggle.textContent=hidden?'▦ Show towers':'▦ Build / Shop';}return;}
  const upgrade=e.target.closest('[data-action="tower-tree-upgrade"]');if(upgrade){e.preventDefault();e.stopImmediatePropagation();upgradeTower(upgrade.dataset.treePath);return;}
  const evolve=e.target.closest('[data-action="tower-evolve"]');if(evolve){e.preventDefault();e.stopImmediatePropagation();buyEvolution();return;}
  const build=e.target.closest('[data-action="select-build"]');if(build&&document.body.classList.contains('visual-mobile')){document.querySelector('.game-panel')?.classList.add('floating-build-active');}
