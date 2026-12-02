@@ -47,11 +47,11 @@ jobs:
           if (!mastery.includes('TOWER_PROFILES') || !mastery.includes('tower-tree-upgrade') || !mastery.includes('mastery-evolution')) {
             throw new Error('Individual tower mastery systems are missing');
           }
-          const baseTowers = fs.readFileSync('data.js', 'utf8').match(/const TOWERS = \\[([\\s\\S]*?)\\n\\];/)[1];
-          const advancedTowers = fs.readFileSync('advanced.js', 'utf8').match(/const ADV_TOWERS = \\[([\\s\\S]*?)\\n\\];/)[1];
+          const baseTowers = fs.readFileSync('data.js', 'utf8').match(/const TOWERS = \[([\s\S]*?)\n\];/)[1];
+          const advancedTowers = fs.readFileSync('advanced.js', 'utf8').match(/const ADV_TOWERS = \[([\s\S]*?)\n\];/)[1];
           const towerIds = [...baseTowers.matchAll(/id:'([^']+)'/g), ...advancedTowers.matchAll(/id:'([^']+)'/g)].map(match => match[1]);
-          const profileBlock = mastery.match(/const TREE_PROFILES=\\{([\\s\\S]*?)\\n\\};/)[1];
-          const profileIds = [...profileBlock.matchAll(/^\\s*([a-zA-Z0-9_]+):\\[/gm)].map(match => match[1]);
+          const profileBlock = mastery.match(/const TREE_PROFILES=\{([\s\S]*?)\n\};/)[1];
+          const profileIds = [...profileBlock.matchAll(/^\s*([a-zA-Z0-9_]+):\[/gm)].map(match => match[1]);
           const missingTrees = towerIds.filter(id => !profileIds.includes(id));
           if (missingTrees.length) throw new Error('Missing tower-specific trees: ' + missingTrees.join(', '));
           if (missing.length) throw new Error('Missing local assets: ' + missing.join(', '));
@@ -61,5 +61,5 @@ jobs:
           for (const feature of ['drawUniqueAddon', 'drawEnemy', 'drawProjectile', 'pointerdown', 'pointermove', 'pointerup']) {
             if (!engine.includes(feature)) throw new Error('Visual renderer feature is missing: ' + feature);
           }
-          console.log('Entry point, assets, visual renderer, and mobile styles are present.');
+          console.log('Entry point, assets, mastery coverage, visual renderer, and mobile styles are present.');
           NODE
