@@ -4,7 +4,7 @@ function renderMenu() {
     <main class="page-wrap">
       <section class="hero">
         <div class="hero-copy"><div class="eyebrow">TACTICAL DEFENSE SYSTEM // ONLINE</div><h1>HOLD THE <span>FRONTIER.</span></h1><p>Build an evolving defense network, counter dangerous enemy formations, and push your commander profile toward the edge of the known universe.</p>
-          <div class="hero-actions"><button class="button primary" data-action="start">▶ Launch Mission</button><button class="button secondary" data-action="continue">▣ Continue Campaign</button></div>
+          <div class="hero-actions"><button class="button primary" data-action="start">▶ Launch Mission</button>${(meta.stats.missions>0||meta.stats.waves>0)?'<button class="button secondary" data-action="continue">▣ Continue Campaign</button>':''}</div>
         </div>
         <div class="hero-art" aria-hidden="true"><div class="defense-core"><div class="core-ring"></div><div class="core-ring r2"></div><div class="core-tower"><i class="core-glow"></i></div><i class="orbit-dot one"></i><i class="orbit-dot two"></i></div></div>
       </section>
