@@ -80,10 +80,11 @@ const VUI={
 VUI.bind();
 VFX_BASE_BUY;
 document.addEventListener('click',e=>{
- const close=e.target.closest('.visual-command-close');if(close){e.preventDefault();e.stopPropagation();return;}
+ const close=e.target.closest('.visual-command-close');if(close){e.preventDefault();e.stopPropagation();if(game){game.selectedTowerUid=null;game.selectedEnemyUid=null;renderCommandPanel();}return;}
  if(e.target.closest('[data-action="pause"]'))document.body.classList.add('visual-paused');
  if(e.target.closest('[data-action="resume"]'))document.body.classList.remove('visual-paused');
  if(e.target.closest('[data-action="menu"]'))document.body.classList.remove('visual-paused');
+ if(e.target.closest('[data-action="evolve"]')){const t=game?.towers.find(x=>x.uid===game.selectedTowerUid);if(t)setTimeout(()=>{VFX.burst(t.x,t.y,getTower(t.type).color,true);VFX.rewardBanner('PLATFORM EVOLVED',getTower(t.type).name);},30);}
 },true);
 const VUI_ACTION_HANDLE=app.addEventListener.bind(app,'click');
 app.addEventListener('click',e=>{
