@@ -36,10 +36,20 @@ No package installation or build command is needed.
 - **Hidden content:** an unlockable archive, secret towers, and the Eclipse Sovereign encounter.
 - **Local profile management:** automatic saves, JSON export/import, and a confirmed progression reset.
 
+## Visual and mobile overhaul
+
+The presentation layer uses a procedural Canvas renderer while keeping the existing wave logic, targeting, tower data, upgrades, and save systems. Each tower family has its own layered machine silhouette, animated turret parts, lighting, attack recoil, and impact particles. The eight official biomes have dedicated ground palettes, environmental landmarks, path treatments, and terrain details.
+
+The battlefield supports selected-unit range rings, placement previews, enemy status indicators, and tower synergy links. Touch devices can tap to select or place, drag to pan, and pinch or use the mouse wheel to zoom. Mobile layouts move the battlefield ahead of the build tray and use a slide-up unit panel.
+
+Open **Settings → Graphics engine** to choose Low, Medium, High, or Ultra quality and adjust particle density, shadows, ambient lighting, glow, trails, and background detail. The settings are saved locally.
+
 ## Save data
 
 Progress, custom maps, loadouts, commander unlocks, records, and cosmetic purchases are stored in this browser on this device. Clearing browser data can remove them. Use **Settings → Export commander profile** to keep a backup of the main profile.
 
 ## Validation
 
-GitHub Actions checks JavaScript syntax and verifies that the static entry point references its local assets. These automated checks do not replace full manual gameplay testing across browsers and devices.
+GitHub Actions checks JavaScript syntax, verifies every local asset referenced by the entry point, and checks that the visual engine loads after the existing gameplay/UI systems. The visual renderer was also smoke-tested against a Canvas-context mock across all 50 tower definitions and eight official biome definitions.
+
+These checks do not replace a full manual gameplay and touch-device playthrough across different browsers and phones.
