@@ -30,7 +30,22 @@ jobs:
           const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
           const styles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
           const missing = [...scripts, ...styles].filter(path => !fs.existsSync(path));
-          if (!scripts.includes('advanced.js')) throw new Error('advanced.js is not loaded by index.html');
+          const required = ['advanced.js', 'completion-systems.js', 'completion-ui.js', 'visual-engine.js', 'visual-ui.js'];
+          for (const name of required) {
+            if (!scripts.includes(name)) throw new Error(name + ' is not loaded by index.html');
+          }
+          if (scripts.indexOf('visual-engine.js') <= scripts.indexOf('completion-ui.js')) {
+            throw new Error('visual-engine.js must load after completion-ui.js');
+          }
+          if (scripts.indexOf('visual-ui.js') <= scripts.indexOf('visual-engine.js')) {
+            throw new Error('visual-ui.js must load after visual-engine.js');
+          }
           if (missing.length) throw new Error('Missing local assets: ' + missing.join(', '));
-          console.log('Entry point references all local assets.');
+          const style = fs.readFileSync('style.css', 'utf8');
+          if (!style.includes('.visual-mobile .game-layout')) throw new Error('Mobile game layout styles are missing');
+          const engine = fs.readFileSync('visual-engine.js', 'utf8');
+          for (const feature of ['drawUniqueAddon', 'drawEnemy', 'drawProjectile', 'pointerdown', 'pointermove', 'pointerup']) {
+            if (!engine.includes(feature)) throw new Error('Visual renderer feature is missing: ' + feature);
+          }
+          console.log('Entry point, assets, visual renderer, and mobile styles are present.');
           NODE
