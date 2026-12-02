@@ -206,13 +206,14 @@ ULT.renderCommandPanel=function(){
  area.innerHTML='<div class="stat-row"><span>Critical chance</span><b>'+Math.round(st.critChance*100)+'%</b></div><div class="stat-row"><span>Critical damage</span><b>'+Math.round(st.critDamage*100)+'%</b></div><div class="stat-row"><span>Armor penetration</span><b>'+st.armorPen+'</b></div><div class="stat-row"><span>Prestige</span><b>'+p+'</b></div><div class="adv-card-actions"><button class="button secondary small" data-action="ultimate-reposition" '+(game.waveActive?'disabled':'')+'>Reposition · 25%</button><button class="button secondary small" data-action="ultimate-rotate">Rotate 45°</button><button class="button danger small" data-action="ultimate-prestige">Prestige</button></div><p class="editor-help">Prestige requires level 7 and six branch upgrades. It resets this tower, but permanently improves future copies.</p>';
  body.appendChild(area);
 };
+const ULT_BASE_RENDER_GAME=renderGame;
 ULT.renderGame=function(){
- ULT.base.renderGame();
+ ULT_BASE_RENDER_GAME();
  const top=document.querySelector('.battle-topline');
  if(top&&!document.getElementById('ultimate-boss-hud'))top.insertAdjacentHTML('afterend','<div id="ultimate-boss-hud" class="ultimate-boss-hud" hidden><div class="boss-head"><b class="boss-name">Boss</b><span class="boss-health-label"></span></div><div class="boss-health-track"><div class="boss-health-fill"></div></div></div>');
  if(ULT.selectedMission){const title=document.getElementById('battle-title');if(title)title.textContent=ULT.selectedMission.name;}
  ULT.renderCommanderSkill();ULT.updateBossHud();
- const battle=document.querySelector('.battle-topline');if(battle&&!document.getElementById('ultimate-commander-tag'))battle.insertAdjacentHTML('beforeend','<span id="ultimate-commander-tag">'+ultSelectedCommander().name+' commander</span>');
+ const battle=document.querySelector('.battle-topline');if(battle&&!document.getElementById('ultimate-commander-tag'))battle.insertAdjacentHTML('beforeend','<span id="ultimate-commander-tag">'+(ADV_COMMANDERS.find(x=>x.id===advSelectedCommander)?.name||'Engineer')+' commander</span>');
 };
 ULT.renderOverlay=function(){
  ULT.base.renderOverlay();
@@ -244,9 +245,7 @@ ULT.renderMenu=function(){
  '<button class="shortcut" data-action="ultimate-editor"><b>▦ Multi-Path Editor</b><span>Paint terrain, building zones, and enemy routes.</span></button>'+
  '<button class="shortcut" data-action="ultimate-secrets"><b>◈ Hidden Archive</b><span>Discover secret platforms and a hidden boss.</span></button>');
 };
-ULT.renderSettings=function(){ULT.renderSettingsOriginal();};
-ULT.renderSettingsOriginal=ULT.base.renderSettings;
-renderSettings=function(){ULT.renderSettingsOriginal();ULT.renderSettings();};
+renderSettings=ULT.renderSettings;
 renderCommandPanel=ULT.renderCommandPanel;
 renderGame=ULT.renderGame;
 renderOverlay=ULT.renderOverlay;
@@ -279,6 +278,12 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('change',e=>{
  if(e.target.matches('[data-action="ultimate-audio"]')){const k=e.target.dataset.key;meta.settings[k]=Number(e.target.value);ULT.updateAudio();ultSave();}
 });
-ULT.renderSettingsOriginal=ULT.base.renderSettings;
 ULT.applyCosmetics=ULT.applyCosmetics.bind(ULT);
 ULT.renderMenu();
+
+/* Apply mixer values to all generated effects, without bypassing the browser autoplay gate. */
+const ULT_MIXER_PLAY=playTone;
+playTone=function(freq=440,duration=.08,wave='sine',volume=.035){
+ const s=meta.settings;if(!s.sound)return;
+ return ULT_MIXER_PLAY(freq,duration,wave,volume*(s.masterVolume??.65)*(s.sfxVolume??.7));
+};
