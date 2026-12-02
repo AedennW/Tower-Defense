@@ -48,7 +48,7 @@ app.addEventListener('click',event=>{
   }
   if(action==='start-wave'){startWave();return;}
   if(action==='pause'){if(game.status==='playing'){game.status='paused';renderOverlay();}return;}
-  if(action==='resume'){game.status='playing';renderOverlay();return;}
+  if(action==='resume'){if(game){game.status='playing';renderGame();}else{renderMenu();}return;}
   if(action==='speed'){game.speed=Number(button.dataset.speed)||1;document.querySelectorAll('.speed-select button').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===game.speed));return;}
   if(action==='ability'){const id=button.dataset.ability;if(id==='meteor'){if(game.selectedAbility==='meteor')game.selectedAbility=null;else game.selectedAbility='meteor';renderAbilitiesState();return;}activateAbility(id);return;}
   if(action==='upgrade'){upgradeTower(button.dataset.branch);return;}
