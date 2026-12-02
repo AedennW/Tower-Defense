@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426">
+  <meta name="description" content="Tower Defense Ultimate is a free, offline-friendly tower defense strategy game. Build your defense, command the battlefield, and survive the waves.">
+  <title>Tower Defense Ultimate</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%2309d7e8' d='M32 4 58 18v28L32 60 6 46V18z'/%3E%3Cpath fill='%23081426' d='M20 44V25l12-9 12 9v19h-8V31h-8v13z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="menu.js" defer></script>
+  <script src="game-ui.js" defer></script>
+  <script src="game-setup.js" defer></script>
+  <script src="combat.js" defer></script>
+  <script src="battle-ui.js" defer></script>
+  <script src="render.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div class="boot-screen" role="status">
+      <div class="boot-mark">TD<span>U</span></div>
+      <p>Preparing your command center...</p>
+    </div>
+  </div>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <noscript>This game requires JavaScript to run. Please enable JavaScript in your browser.</noscript>
+</body>
+</html>
