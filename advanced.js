@@ -172,7 +172,7 @@ createGame=function(mode,mapId){
  g.coins=Math.floor(g.coins*comm.cost+(tech.economy2||0)*30);g.lives+=comm.health||0;g.maxLives+=comm.health||0;g.runStartLives=g.lives;
  g.allowedTowers=(advLoadouts.find(l=>l.id===advSelectedLoadout)?.towers||meta.unlocked).filter(id=>meta.unlocked.includes(id));
  g.mines=[];g.activeRelics=[];g.rogueBuffs={damage:1,rate:1,range:1,reward:1,enemySpeed:1,energy:comm.energy||1};
- g.weather=advDeployment.weather==='Random'?ADV_WEATHER[Math.floor(Math.random()*(ADV_WEATHER.length-1))+1]:advDeployment.weather;g.modifiers=[...advDeployment.modifiers];g.difficulty=advDeployment.difficulty;g.commander=comm.id;
+ g.weather=advDeployment.weather==='Random'?ADV_WEATHER.filter(x=>x!=='Clear'&&x!=='Random')[Math.floor(Math.random()*(ADV_WEATHER.length-2))]:advDeployment.weather;g.modifiers=[...advDeployment.modifiers];g.difficulty=advDeployment.difficulty;g.commander=comm.id;
  const d={Easy:{health:6,start:1.25,enemy:.82,reward:.9},Normal:{health:0,start:1,enemy:1,reward:1},Hard:{health:-3,start:.82,enemy:1.18,reward:1.15},Nightmare:{health:-7,start:.68,enemy:1.4,reward:1.35}}[g.difficulty]||{health:0,start:1,enemy:1,reward:1};
  g.lives=Math.max(1,g.lives+d.health+(tech.defense1||0));g.maxLives=Math.max(1,g.maxLives+d.health+(tech.defense1||0));g.runStartLives=g.lives;g.coins=Math.floor(g.coins*d.start);g.enemyScale=d.enemy;g.rewardScale=d.reward*(1+(tech.economy1||0)*.03);
  if(g.mode==='roguelite')g.targetWaves=12;
@@ -213,6 +213,7 @@ fireTower=function(t,dt){
  if(d.role==='economy'){t.cooldown-=dt;if(t.cooldown<=0){t.cooldown=4;const v=Math.round((d.income||15)*(advCommander().reward||1));game.coins+=v;meta.stats.creditsEarned+=v;game.floating.push({x:t.x,y:t.y-22,text:'+'+v+' credits',color:'#ffd16b',life:1,max:1,size:11});}return;}
  if(d.role==='repair'){t.cooldown-=dt;if(t.cooldown<=0){t.cooldown=5;if(game.lives<game.maxLives){game.lives=Math.min(game.maxLives,game.lives+(d.heal||1));game.floating.push({x:t.x,y:t.y-22,text:'+CORE',color:'#72e7a2',life:.9,max:.9,size:10});}}return;}
  if(d.role==='gravity'||d.role==='auraSlow'){t.cooldown-=dt;if(t.cooldown<=0){t.cooldown=d.role==='gravity'?2.5:2.2;game.enemies.forEach(e=>{if(Math.hypot(e.x-t.x,e.y-t.y)<d.range){e.slow=Math.max(e.slow,2);e.baseSpeed??=e.speed;e.speed=Math.max(10,e.speed*(d.role==='gravity'?.65:.5));if(d.role==='gravity')applyDamage(e,d.damage*(1+t.upgrades.damage*.28),'energy',t);}});game.effects.push({type:'freeze',x:t.x,y:t.y,life:.4,max:.4,color:d.color});}return;}
+ if(d.role==='shield'&&d.projectile==='none')return;
  if(d.role==='mine'){t.cooldown-=dt;if(t.cooldown<=0){const target=chooseTarget(t,d.range);if(!target)return;t.cooldown=1/Math.max(.08,d.rate);game.mines.push({x:target.x,y:target.y,damage:d.damage*(1+t.upgrades.damage*.28),splash:d.splash||55,life:7,color:d.color});game.effects.push({type:'build',x:target.x,y:target.y,life:.35,max:.35,color:d.color});}return;}
  advOriginalFireTower(t,dt);
 };
@@ -230,6 +231,7 @@ killEnemy=function(e){
  const def=ENEMIES[e.type];
  if(def?.explosive)game.enemies.forEach(o=>{if(o.uid!==e.uid&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<72)advOriginalApplyDamage(o,52,'explosive');});
  if(def?.spawner){advOriginalSpawnEnemy('swarm');advOriginalSpawnEnemy('swarm');}
+ if(def?.split&&e.type!=='splitter'){for(let k=0;k<2;k++)advOriginalSpawnEnemy('mini');}
  if(def?.flying)meta.stats.airKills=(meta.stats.airKills||0)+1;
  if(['juggernaut','wraith','siege','voidbeast','titan','swarmqueen','healerelite','shieldedelite','flyerelite','splitterelite','frostguard','mechguard'].includes(e.type))meta.stats.eliteKills=(meta.stats.eliteKills||0)+1;
  const boss=!!e.boss;advOriginalKillEnemy(e);
@@ -247,7 +249,10 @@ startWave=function(){
  if(game?.status==='playing'){
   if(game.modifiers?.includes('dense')){game.spawnQueue.push(...game.spawnQueue.slice(0,Math.ceil(game.spawnQueue.length*.3)));}
   if(game.modifiers?.includes('elite')){game.spawnQueue.splice(Math.floor(game.spawnQueue.length*.7),0,'juggernaut','healerelite','flyerelite');}
-  if(game.mode==='roguelite'&&game.wave===12&&game.spawnQueue[game.spawnQueue.length-1]!=='boss')game.spawnQueue.push('boss');
+  if(game.modifiers?.includes('dense'))game.spawnQueue.push(...game.spawnQueue.slice(0,Math.ceil(game.spawnQueue.length*.2)));
+  const pool=game.wave>=8?['invisible','teleporter','generator','explosive','phase','burrower','parasite','mimic','juggernaut','wraith','siege','voidbeast','titan','swarmqueen','healerelite','shieldedelite','flyerelite','splitterelite','frostguard','mechguard']:game.wave>=4?['invisible','teleporter','explosive','phase','burrower','parasite','flyerelite','healerelite']:[];
+  if(pool.length)game.spawnQueue=game.spawnQueue.map((type,i)=>i%5===4?pool[(i+game.wave)%pool.length]:type);
+  if(game.mode==='roguelite'&&game.wave===12&&!game.spawnQueue.includes('boss'))game.spawnQueue.push('boss');
  }
 };
 updateEnemies=function(dt){
@@ -265,8 +270,8 @@ updateEnemies=function(dt){
  });
 };
 updateGame=function(dt){
- if(!game)return;const active=game.waveActive,wave=game.wave;advOriginalUpdateGame(dt);if(!game||game.status!=='playing')return;
- game.energy=Math.min(game.maxEnergy,game.energy+dt*2.6*(advCommander().energy||1)*(game.modifiers?.includes('lowenergy')?.65:1)*(game.rogueBuffs?.energy||1));
+ if(!game)return;const active=game.waveActive,wave=game.wave,speed=game.speed||1;advOriginalUpdateGame(dt);if(!game||game.status!=='playing')return;
+ const extraEnergy=2.6*dt*speed*((advCommander().energy||1)-1+(game.rogueBuffs?.energy||1)-1-(game.modifiers?.includes('lowenergy')?.35:0));game.energy=Math.max(0,Math.min(game.maxEnergy,game.energy+extraEnergy));
  (game.mines||[]).forEach((m,i)=>{m.life-=dt;const hit=game.enemies.find(e=>e.hp>0&&Math.hypot(e.x-m.x,e.y-m.y)<23);if(hit||m.life<=0){game.enemies.forEach(e=>{const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<m.splash)applyDamage(e,m.damage*(1-d/m.splash*.25),'explosive');});game.effects.push({type:'burst',x:m.x,y:m.y,life:.35,max:.35,color:m.color});game.mines.splice(i,1);}});
  if(!game.waveActive&&active&&wave>0&&advWaveHandled!==wave){advWaveHandled=wave;if(wave%4===0)advRandomEvent();if(game.mode==='roguelite'&&wave%3===0)advRogueReward();if(game.activeRelics?.includes('research_cache'))meta.research+=5;}
 };
@@ -282,6 +287,8 @@ checkAchievements=function(){
  if(s.bosses>=5)unlockAchievement('boss_five');if(s.bosses>=10)unlockAchievement('boss_ten');if(s.towersBuilt>=50)unlockAchievement('tower_50');if(s.towersBuilt>=100)unlockAchievement('tower_100');
  if(s.upgrades>=20)unlockAchievement('upgrade_20');if(s.towersSold>=10)unlockAchievement('sell_10');if(s.creditsEarned>=10000)unlockAchievement('earn_10000');if(s.creditsEarned>=50000)unlockAchievement('earn_50000');
  if(s.airKills>=50)unlockAchievement('air_clear');if(s.eliteKills>=100)unlockAchievement('elite_clear');if(s.techUnlocked>=10)unlockAchievement('research_10');
+ if((s.kills||0)>=1&&meta.stats.towersBuilt>=10)unlockAchievement('tower_10');if(meta.mapsWon?.length>=8)unlockAchievement('all_biomes');
+ if(meta.mapsWon?.length>=3)unlockAchievement('all_maps');
  if(game?.wave>=20)unlockAchievement('wave_20');if(game?.wave>=30)unlockAchievement('wave_30');
  if(meta.mapsWon?.length>=3)unlockAchievement('all_maps');if(ADV_COMMANDERS.length>=5)unlockAchievement('commander_5');
  if(meta.wins?.includes('campaign')&&meta.wins?.includes('endless')&&meta.wins?.includes('challenge'))unlockAchievement('all_modes');
