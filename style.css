@@ -294,3 +294,5 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
  .visual-live-dot,.visual-card,.visual-hud-in{animation:none!important}
  .content-card,.mode-card,.button,.tower-option{transition:none!important}
 }
+
+.visual-mobile .visual-command-close{display:block}
