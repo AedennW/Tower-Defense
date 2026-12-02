@@ -54,7 +54,7 @@ const VUI={
  command(){
   VUI.original.renderCommandPanel();
   const panel=document.querySelector('.command-panel');if(!panel)return;
-  if(matchMedia('(max-width:760px)').matches){
+  if(document.body.classList.contains('visual-mobile')){
    panel.classList.toggle('mobile-expanded',!!(game&&(game.selectedTowerUid||game.selectedEnemyUid)));
   }
   VUI.closeButton();
