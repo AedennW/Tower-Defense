@@ -40,7 +40,7 @@ No package installation or build command is needed.
 
 The presentation layer uses a procedural Canvas renderer while keeping the existing wave logic, targeting, tower data, upgrades, and save systems. Each tower family has its own layered machine silhouette, animated turret parts, lighting, attack recoil, and impact particles. The eight official biomes have dedicated ground palettes, environmental landmarks, path treatments, and terrain details.
 
-The battlefield supports selected-unit range rings, placement previews, enemy status indicators, and tower synergy links. Touch devices can tap to select or place, drag to pan, and pinch or use the mouse wheel to zoom. Mobile layouts move the battlefield ahead of the build tray and use a slide-up unit panel.
+The battlefield supports selected-unit range rings, placement previews, enemy status indicators, and tower synergy links. Touch devices can tap to select or place, drag to pan, and pinch or use the mouse wheel to zoom. On touch devices, the battlefield is the full-screen focus with a floating horizontal build/shop tray, floating wave/pause/speed controls, ability buttons, a safe-area-aware HUD, and a selected-tower mastery panel. Tower buttons render small previews of their actual tower models; build tray can be hidden to uncover placement space. Portrait, landscape, and tablet touch layouts use responsive overlays.
 
 Open **Settings → Graphics engine** to choose Low, Medium, High, or Ultra quality and adjust particle density, shadows, ambient lighting, glow, trails, and background detail. The settings are saved locally.
 
@@ -53,3 +53,8 @@ Progress, custom maps, loadouts, commander unlocks, records, and cosmetic purcha
 GitHub Actions checks JavaScript syntax, verifies every local asset referenced by the entry point, and checks that the visual engine loads after the existing gameplay/UI systems. The visual renderer was also smoke-tested against a Canvas-context mock across all 50 tower definitions and eight official biome definitions.
 
 These checks do not replace a full manual gameplay and touch-device playthrough across different browsers and phones.
+
+
+## Individual tower mastery
+
+All 47 current tower types have their own named three-branch mastery tree. Each branch has two ranks with tower-specific names and a signature gameplay effect such as chain attacks, splash, piercing, status application, support aura, objective repair, or match-credit income. Mastery ranks change combat stats and attack behavior; five ranks unlock a paid evolution that changes the model and grants a periodic signature strike. The selected tower panel shows branch costs, rank progress, and evolution requirements. The mobile build tray also renders a small Canvas model preview for each tower.
