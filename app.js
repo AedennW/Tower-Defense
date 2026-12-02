@@ -35,7 +35,7 @@ app.addEventListener('click',event=>{
   const action=button.dataset.action;
   if(action==='menu'){navigate('menu');return;}
   if(action==='start'){startGame(selectedMode,selectedMapId);return;}
-  if(action==='continue'){startGame('campaign',selectedMapId);return;}
+  if(action==='continue'){selectedMode='campaign';const nextMap=MAPS.find(m=>!meta.mapsWon.includes(m.id))||MAPS[0];selectedMapId=nextMap.id;startGame('campaign',nextMap.id);return;}
   if(action==='mode'){selectedMode=button.dataset.mode;renderMenu();return;}
   if(action==='map'){selectedMapId=button.dataset.map;renderMenu();return;}
   if(action==='shop'||action==='collection'||action==='achievements'||action==='settings'){navigate(action);return;}
