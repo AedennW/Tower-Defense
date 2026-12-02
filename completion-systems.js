@@ -202,6 +202,7 @@ createGame=function(mode,mapId){
  g.campaignMission=mode==='campaign'?ULT.selectedMission:null;g.commanderCooldown=0;g.commanderBuff=0;g.commanderBuffType='';
  g.coreShield=0;g.repositionUid=null;g.challenge=mode==='challenge'?ULT.challengeById(ULT.selectedChallenge):null;g.towerUsesThisRun={};
  if(g.campaignMission)g.targetWaves=g.campaignMission.waves;
+ g.coins+=Math.max(0,(meta.tech?.economy_interest_1||0)*22);
  const c=g.challenge;if(c){g.targetWaves=c.waves||g.targetWaves;if(c.startCoins)g.coins=c.startCoins;if(c.enemyScale)g.enemyScale=c.enemyScale;
  if(c.weather)g.weather=c.weather;if(c.maxTowers)g.maxTowers=c.maxTowers;if(c.noUpgrades)g.noUpgrades=true;if(c.noAbilities)g.noAbilities=true;
  if(c.randomTowers)g.randomTowers=true;if(c.bossRush)g.bossRush=true;if(c.economy)g.economyChallenge=true;
@@ -235,7 +236,7 @@ updateEnemies=function(dt){
   if(d.spawner&&e.specialTimer>7){e.specialTimer=0;spawnEnemy('swarm');spawnEnemy('swarm');}
   if(e.boss){
    const phase=e.hp/e.maxHp<=.33?3:e.hp/e.maxHp<=.66?2:1;
-   if(phase>(e.phase||1)){e.phase=phase;e.speed*=1.14;e.shield=Math.min(e.maxShield||500,(e.shield||0)+e.maxHp*.06);game.energy=Math.min(game.maxEnergy,game.energy+15);game.shake=.16;game.floating.push({x:e.x,y:e.y-42,text:'PHASE '+phase+' // '+d.name.toUpperCase(),color:'#ffe18a',life:1.4,max:1.4,size:14});meta.stats.highestBossPhase=Math.max(meta.stats.highestBossPhase||0,phase);}
+   if(phase>(e.phase||1)){e.phase=phase;e.speed*=1.14;e.shield=Math.min(e.maxShield||500,(e.shield||0)+e.maxHp*.06);game.energy=Math.min(game.maxEnergy,game.energy+15+(meta.tech?.intelligence_boss_1||0)*3);game.shake=.16;game.floating.push({x:e.x,y:e.y-42,text:'PHASE '+phase+' // '+d.name.toUpperCase(),color:'#ffe18a',life:1.4,max:1.4,size:14});meta.stats.highestBossPhase=Math.max(meta.stats.highestBossPhase||0,phase);}
    e.bossTimer=(e.bossTimer||0)-dt;if(e.bossTimer<=0){e.bossTimer=Math.max(4.2,8-(phase-1));const id=e.type;
     if(id==='iron_colossus'){e.armor=Math.min(28,e.armor+2);e.speed*=1.06;}
     else if(['swarm_queen','swarmqueen','hive_mother'].includes(id)){spawnEnemy('swarm');spawnEnemy('swarm');spawnEnemy('flyer');}
@@ -401,6 +402,7 @@ startWave=function(){
  if(!game)return;const quick=game.waveClearedAt&&Date.now()-game.waveClearedAt<9000;
  ULT.base.startWave();if(quick&&game?.waveActive){const bonus=15+game.wave*2;game.coins+=bonus;game.lastWaveReward+=bonus;game.floating.push({x:450,y:75,text:'QUICK DEPLOY +'+bonus,color:'#8af0b3',life:1.2,max:1.2,size:13});}
  if(game?.challenge?.bossRush){game.spawnQueue=game.spawnQueue.filter(x=>x!=='boss');game.spawnQueue.splice(Math.floor(game.spawnQueue.length*.5),0,'boss');}
+ if(ULT.secretBossNext&&meta.secretBossUnlocked){game.spawnQueue.unshift('secret_boss');ULT.secretBossNext=false;}else if(game.mode==='endless'&&meta.secretBossUnlocked&&game.wave>=20&&game.wave%10===0)game.spawnQueue.push('secret_boss');
  if(ULT.secretBossNext&&meta.secretBossUnlocked){game.spawnQueue.unshift('secret_boss');ULT.secretBossNext=false;}
  else if(game.mode==='endless'&&meta.secretBossUnlocked&&game.wave>=20&&game.wave%10===0)game.spawnQueue.push('secret_boss');
  if(game?.randomTowers){game.allowedTowers=meta.unlocked.filter(id=>getTower(id)).sort(()=>Math.random()-.5).slice(0,6);renderTowerList();}
@@ -531,6 +533,7 @@ spawnEnemy=function(type){
  if(game&&game.enemies.length>before){
   const e=game.enemies.at(-1);
   if(game.commanderBuffType==='industrial'&&game.commanderBuff>0)e.reward=Math.round(e.reward*1.35);
+  e.reward=Math.round(e.reward*(1+(meta.tech?.economy_material_1||0)*.01));
   if(game.challenge?.economyChallenge)e.reward=Math.round(e.reward*1.2);
  }
 };
@@ -547,9 +550,20 @@ ULT.base.startGame=ULT.base.startGame||startGame;
 const ULT_BASE_ACTIVATE_ABILITY=activateAbility;
 activateAbility=function(id,x=null,y=null){
  if(game?.challenge?.noAbilities){toast('Special abilities are disabled in this challenge.','bad');return;}
- if(game?.commanderBuffType==='scientist'&&game.commanderBuff>0&&id==='freeze')game.energy=Math.min(game.maxEnergy,game.energy+8);
- const before=game?.energy||0;ULT_BASE_ACTIVATE_ABILITY(id,x,y);
- if(game&&before>game.energy)meta.stats.abilitiesUsed=(meta.stats.abilitiesUsed||0)+1;
+ const costs={meteor:35,freeze:30,repair:25},baseCost=costs[id]||0;
+ if(id==='meteor'&&x===null&&y===null){ULT_BASE_ACTIVATE_ABILITY(id,x,y);return;}
+ const discount=Math.min(.2,(meta.tech?.energy_cost_1||0)*.04);
+ const before=game?.energy||0;
+ if(game&&baseCost)game.energy=Math.min(game.maxEnergy+baseCost,before+baseCost*discount);
+ ULT_BASE_ACTIVATE_ABILITY(id,x,y);
+ if(game&&game.energy<before){
+  meta.stats.abilitiesUsed=(meta.stats.abilitiesUsed||0)+1;
+  if(id==='repair'&&(meta.tech?.defense_repair_1||0)>0)game.lives=Math.min(game.maxLives,game.lives+(meta.tech.defense_repair_1||0));
+ }else if(game&&baseCost&&game.energy>before)game.energy=before;
+ if(game)syncHud();
 };
 const ULT_BASE_RANDOM_EVENT=advRandomEvent;
 advRandomEvent=function(){ULT_BASE_RANDOM_EVENT();meta.stats.events=(meta.stats.events||0)+1;ultSave();};
+
+/* Material conversion and challenge-safe environmental rendering hooks. */
+ULT.buyMaterialDrop=function(){meta.materials+=Math.max(1,Math.floor((meta.tech?.economy_material_1||0)/2));};
