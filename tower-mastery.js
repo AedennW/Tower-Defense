@@ -116,6 +116,9 @@ upgradeTower=function(branch){
  if(game.coins<cost){toast('Not enough match credits.','bad');return;}
  game.coins-=cost;game.runSpent+=cost;meta.stats.creditsSpent+=cost;meta.stats.upgrades++;
  t.invested+=cost;ranks[branch]=rank+1;t.level++;
+ const legacyBranch=branch==='path0'?'damage':branch==='path1'?'speed':'special';
+ t.upgrades[legacyBranch]=Math.min(3,(t.upgrades[legacyBranch]||0)+1);
+ t.advancedUpgrades={...t.upgrades};
  if(t.level>=7&&Object.values(ranks).reduce((a,b)=>a+b,0)>=5&&!t.evolved)t.masteryReady=true;
  game.effects.push({type:'upgrade',x:t.x,y:t.y,life:.8,max:.8,color:getTower(t.type).color});
  renderCommandPanel();syncHud();saveMeta();toast(path.levels[rank].name+' researched.','good');playTone(650,.12,'triangle');checkAchievements();
