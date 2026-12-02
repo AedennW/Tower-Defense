@@ -161,7 +161,7 @@ function advInsertMenu(){
  const modes=document.querySelector('.mode-grid');if(modes&&!modes.querySelector('[data-mode="roguelite"]'))modes.insertAdjacentHTML('beforeend','<button class="mode-card" data-action="mode" data-mode="roguelite"><span class="mode-icon">◇</span><h3>Roguelite Run</h3><p>Survive twelve waves and select randomized upgrades between milestones.</p></button>');
  }
 }
-renderMenu=function(){advOriginalRenderMenu();advInsertMenu();advApplyCosmetics();};
+renderMenu=function(){advOriginalRenderMenu();advInsertMenu();advApplyCosmetics();const badge=[...document.querySelectorAll('.pill')].find(x=>x.textContent.includes('regions available'));if(badge)badge.textContent=MAPS.filter(m=>!m.custom).length+' regions available';};
 renderTowerList=function(){
  const list=document.getElementById('tower-list');if(!list||!game)return;
  const ld=advLoadouts.find(l=>l.id===advSelectedLoadout),allowed=game.allowedTowers||ld?.towers||meta.unlocked;
