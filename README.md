@@ -17,19 +17,29 @@ Then visit <http://localhost:8000>.
 1. Open the repository's **Settings → Pages**.
 2. Under **Build and deployment**, select **Deploy from a branch**.
 3. Choose **main** and **/(root)**, then save.
-4. GitHub Pages will publish the root `index.html`. All stylesheet and JavaScript references are relative, so the game works from the repository project-site URL.
+4. GitHub Pages publishes the root `index.html`; all CSS and JavaScript paths are relative.
 
 No package installation or build command is needed.
 
-## Game systems
+## Expanded game systems
 
-- **Four modes:** Campaign, Endless Survival, Challenge Operations, and Roguelite.
-- **47 tower platforms:** starter defenses, high-damage platforms, crowd control, support, economy, air defense, and elite towers.
-- **42 enemy types including 10 bosses:** armor, shields, stealth, phasing, burrowing, teleporting, regeneration, spawning, and boss encounters.
-- **Eight official battlefields** with different routes and biomes, plus a custom map editor that saves routes in browser storage.
-- **Combat systems:** tower placement validation, projectiles, area damage, chain attacks, damage-over-time, slow effects, proximity mines, economy towers, repair platforms, targeting modes, upgrade branches, and tower evolution.
-- **Progression:** commander levels, six commanders, research tree, 51 achievements, daily and weekly objectives, persistent shop unlocks, loadouts, relics, and roguelite reward choices.
-- **Customization:** interface themes, projectile cosmetics, weather selection, difficulty options, and optional challenge modifiers.
-- **Local profile management:** automatic saving, JSON save export/import, and a reset option that clears the local profile and custom game data.
+- **Four core modes:** Campaign, Endless Survival, Challenge Operations, and Roguelite.
+- **50 tower platforms:** 47 regular platforms plus three secret unlockable towers. Towers have role-specific damage, speed, and special upgrade branches, critical hits, evolution, prestige, repositioning, and rotation.
+- **48 enemy entries:** specialized armor, shields, stealth, phasing, burrowing, teleporting, regeneration, saboteur disruption, and other behaviors, with multi-phase boss encounters and resistance profiles.
+- **Eight official battlefields** across four regions, plus a custom multi-path map editor with waypoint editing, terrain painting, blocked/building cells, map validation, previews, save/load, and test play.
+- **Campaign:** 24 sequential regional missions, including reconnaissance, supply, and boss operations, each with optional objectives and bonus rewards.
+- **Challenges:** ten rule-based challenge operations with restrictions such as limited towers, no upgrades, boss rush, randomized towers, fog, and multiple routes.
+- **Combat:** projectiles, splash damage, chain attacks, piercing beams, EMP effects, sonic pulses, burn/poison damage, armor penetration, resistances, tower synergies, terrain hazards, and dynamic weather.
+- **Progression:** commander levels, six unlockable commanders with passive and active skills, six research branches plus advanced nodes, daily and weekly goals, achievements, relics, loadouts, and roguelite reward choices.
+- **Records and economy:** local endless leaderboard, career statistics, credits, research, materials, energy cells, and one-way resource exchange.
+- **Customization and accessibility:** tower and projectile skins, commander portrait cosmetics, victory effects, UI themes, graphics controls, reduced-motion support, high contrast, colorblind-friendly indicators, larger text, and an audio mixer with generated background music and effects.
+- **Hidden content:** an unlockable archive, secret towers, and the Eclipse Sovereign encounter.
+- **Local profile management:** automatic saves, JSON export/import, and a confirmed progression reset.
 
-Progress, custom maps, loadouts, and cosmetic purchases are saved in this browser on this device. Clearing browser data can remove them. Use **Settings → Export commander profile** to keep a backup of the main progression profile.
+## Save data
+
+Progress, custom maps, loadouts, commander unlocks, records, and cosmetic purchases are stored in this browser on this device. Clearing browser data can remove them. Use **Settings → Export commander profile** to keep a backup of the main profile.
+
+## Validation
+
+GitHub Actions checks JavaScript syntax and verifies that the static entry point references its local assets. These automated checks do not replace full manual gameplay testing across browsers and devices.
