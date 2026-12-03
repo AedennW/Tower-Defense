@@ -118,6 +118,77 @@ async function startMission(page, mode, mapId) {
     assert(await page.locator('#tdu-tutorial').count() === 0,
       'The tutorial modal must not automatically cover the first battlefield.');
     await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
+
+    // Render every current tower model on the active battlefield without changing map or gameplay code.
+    const towerAudit = await page.evaluate(() => {
+      const ids = window.TOWER_MODEL_OVERHAUL_AUDIT || [];
+      if (ids.length !== 50 || new Set(ids).size !== 50) {
+        return { ids, errors: ['Expected 50 unique tower model IDs.'] };
+      }
+      window.__towerAuditOriginal = { towers: game.towers, selected: game.selectedTowerUid };
+      const testTowers = ids.map((type, i) => ({
+        uid: 9000 + i, type,
+        x: 48 + (i % 10) * 89,
+        y: 54 + Math.floor(i / 10) * 111,
+        level: [1, 2, 4, 7, 10][i % 5],
+        evolved: i % 9 === 0,
+        cooldown: 0,
+        rotation: ((i % 8) - 4) * Math.PI / 4,
+        upgrades: { damage: 1, speed: 1, special: 2 },
+        targeting: 'First'
+      }));
+      game.towers = testTowers;
+      game.selectedTowerUid = null;
+      const errors = [];
+      const gallery = document.createElement('canvas');
+      gallery.width = 1500;
+      gallery.height = 850;
+      const g = gallery.getContext('2d', { willReadFrequently: true });
+      g.fillStyle = '#0a1523';
+      g.fillRect(0, 0, gallery.width, gallery.height);
+      ids.forEach((type, i) => {
+        const col = i % 10, row = Math.floor(i / 10);
+        const x = col * 150, y = row * 170;
+        g.fillStyle = '#102236';
+        g.fillRect(x + 5, y + 5, 140, 160);
+        g.strokeStyle = '#29465d';
+        g.lineWidth = 1;
+        g.strokeRect(x + 5.5, y + 5.5, 139, 159);
+        try {
+          const tower = { ...testTowers[i], x: 0, y: 0 };
+          g.save();
+          g.translate(x + 75, y + 88);
+          VFX.drawTower(g, tower);
+          g.restore();
+          const def = getTower(type);
+          g.fillStyle = '#e2eef5';
+          g.font = '11px system-ui';
+          g.textAlign = 'center';
+          g.fillText(def?.name || type, x + 75, y + 151, 132);
+        } catch (error) {
+          errors.push(type + ': ' + (error.stack || error.message || String(error)));
+        }
+      });
+      VFX.draw();
+      return { ids, errors, galleryDataUrl: gallery.toDataURL('image/png') };
+    });
+    assert(towerAudit.ids.length === 50, 'Tower renderer audit did not expose all 50 tower IDs.');
+    assert(towerAudit.errors.length === 0, 'Tower model render errors: ' + towerAudit.errors.join('\\n'));
+    fs.writeFileSync(
+      path.join(artifactDir, 'tower-model-gallery.png'),
+      Buffer.from(towerAudit.galleryDataUrl.split(',')[1], 'base64')
+    );
+    await page.waitForTimeout(40);
+    await page.locator('#battlefield').screenshot({ path: path.join(artifactDir, 'tower-models-on-battlefield.png') });
+    await page.evaluate(() => {
+      if (window.__towerAuditOriginal) {
+        game.towers = window.__towerAuditOriginal.towers;
+        game.selectedTowerUid = window.__towerAuditOriginal.selected;
+        delete window.__towerAuditOriginal;
+        VFX.draw();
+      }
+    });
+
     const officialMaps = await page.evaluate(() => MAPS.map(map => map.id));
     for (const mapId of officialMaps) {
       results.push(await startMission(page, 'campaign', mapId));
