@@ -80,3 +80,28 @@ jobs:
 
       - name: Run map and tower icon regression tests
         run: node tests/visual-regression.test.js
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium browser automation
+        run: |
+          npm install --prefix /tmp/tdu-playwright playwright
+          /tmp/tdu-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Launch game in Chromium and verify battlefield pixels
+        env:
+          NODE_PATH: /tmp/tdu-playwright/node_modules
+        run: node tests/browser-smoke.cjs
+      - name: Upload desktop and mobile battlefield screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: battlefield-browser-proof
+          path: browser-artifacts/
+          if-no-files-found: ignore
