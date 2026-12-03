@@ -401,3 +401,126 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 
 .mobile-build-toggle{display:none}
 .visual-mobile .mobile-build-toggle{display:inline-flex}
+
+
+/* Battlefield rendering and proportion-safe tower model icons */
+.canvas-shell {
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.canvas-shell #battlefield {
+  display: block;
+  width: min(100%, 110vh);
+  height: auto;
+  max-width: 100%;
+  max-height: none;
+  aspect-ratio: 900 / 560;
+  object-fit: fill;
+  flex: 0 1 auto;
+}
+.tower-option {
+  min-width: 0;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+}
+.tower-option .mini-icon {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px;
+  min-height: 36px;
+  max-width: 36px;
+  max-height: 36px;
+  flex: 0 0 36px;
+  overflow: hidden;
+  padding: 3px;
+  line-height: 0;
+  font-size: 0;
+}
+.tower-badge {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  max-width: 42px;
+  max-height: 42px;
+  flex: 0 0 42px;
+  overflow: hidden;
+  padding: 3px;
+  line-height: 0;
+}
+.tower-model-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+.visual-tower-preview {
+  display: block;
+  width: 100%;
+  height: 92px;
+  max-width: 100%;
+  object-fit: contain;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .visual-mobile .canvas-shell #battlefield {
+    width: min(100%, 150vh) !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    aspect-ratio: 900 / 560;
+    object-fit: fill;
+  }
+  .visual-mobile .tower-list {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch;
+    gap: 8px;
+    max-height: 96px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .visual-mobile .tower-option {
+    flex: 0 0 122px !important;
+    min-width: 122px !important;
+    max-width: 122px !important;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+  .visual-mobile .tower-option .mini-icon {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px;
+    min-height: 32px;
+    max-width: 32px;
+    max-height: 32px;
+    flex-basis: 32px;
+  }
+  .visual-mobile .tower-option .mini-icon canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+@media (max-width: 390px) {
+  .visual-mobile .tower-option {
+    flex-basis: 116px !important;
+    min-width: 116px !important;
+    max-width: 116px !important;
+  }
+}
