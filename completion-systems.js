@@ -99,6 +99,20 @@ ULT.commanderActive={
  industrial:{name:'Salvage Contract',desc:'Enemy rewards increase by 35% for 15 seconds.',cooldown:55},
  arcane:{name:'Arcane Collapse',desc:'Damage and slow enemies across a large battlefield area.',cooldown:60}
 };
+ULT.getActiveCommander=function(){
+ const selected=ADV_COMMANDERS.find(commander=>commander.id===advSelectedCommander);
+ if(selected)return selected;
+ const fallback=ADV_COMMANDERS.find(commander=>commander.id==='engineer')||ADV_COMMANDERS[0]||null;
+ if(fallback){
+  advSelectedCommander=fallback.id;
+  try{localStorage.setItem('tdu-commander',fallback.id);}catch(error){console.warn('[Tower Defense] Unable to repair saved commander selection.',error);}
+ }
+ return fallback;
+};
+ULT.getActiveCommanderSkill=function(){
+ const commander=ULT.getActiveCommander();
+ return ULT.commanderActive?.[commander?.id]||ULT.commanderActive?.engineer||{name:'Commander Support',desc:'No active skill is configured.',cooldown:0};
+};
 ULT.challenges=[
 {id:'one_tower',name:'One Tower Only',desc:'Build no more than one tower. Upgrade choices matter.',waves:8,maxTowers:1,reward:260},
 {id:'limited_budget',name:'Limited Budget',desc:'Start with a small reserve and reduced rewards.',waves:8,startCoins:180,reward:320},
@@ -522,7 +536,8 @@ ULT.renderCommanderSkill=function(){
  if(screen!=='game'||!game)return;
  const area=document.querySelector('.battle-controls .control-group');
  if(!area||document.getElementById('ultimate-commander-skill'))return;
- const skill=ULT.commanderActive[advSelectedCommander];
+ const skill=ULT.getActiveCommanderSkill();
+ if(!skill)return;
  area.insertAdjacentHTML('beforeend','<button class="button secondary small" id="ultimate-commander-skill" data-action="ultimate-commander-skill">'+skill.name+' · '+Math.ceil(game.commanderCooldown||0)+'s</button>');
 };
 ULT.updateBossHud=function(){
