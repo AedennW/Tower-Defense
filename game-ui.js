@@ -10,7 +10,7 @@ function renderGame() {
       <div class="hud-cell hud-actions"><div class="hud-label">Operation</div><div class="hud-value" id="hud-mode">${game.modeLabel}</div></div>
     </section>
     <section class="game-layout">
-      <aside class="game-panel"><div class="panel-heading"><h3>Build menu</h3><span id="tower-count">${game.towers.length} placed</span></div><div class="tower-list" id="tower-list"></div></aside>
+      <aside class="game-panel"><div class="panel-heading"><h3>Build menu</h3><span id="tower-count">${game.towers.length} placed</span><button class="mobile-shop-button" type="button" data-action="shop">Shop</button></div><div class="tower-list" id="tower-list"></div></aside>
       <section class="game-panel battle-panel">
         <div class="battle-topline"><strong id="battle-title">${game.map.name}</strong><span id="battle-status">${game.waveActive?'Wave in progress':'Prepare your defenses'}</span></div>
         <div class="canvas-shell" id="canvas-shell"><canvas id="battlefield" width="900" height="560" aria-label="Tower defense battlefield. Click to place or inspect units."></canvas><div class="canvas-hint" id="canvas-hint">Select a tower, then click an open area to build.</div><div id="game-overlay"></div></div>
