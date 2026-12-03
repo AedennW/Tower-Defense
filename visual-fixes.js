@@ -392,6 +392,27 @@
 
   function syncTowerIcons(root = document) {
     if (!root || !root.querySelectorAll) return;
+    // Loadout cards list several tower names in one paragraph; turn those entries into fitted model previews.
+    root.querySelectorAll('.content-card').forEach(card => {
+      if (card.querySelector('.loadout-tower-icons')) return;
+      const paragraph = card.querySelector(':scope > p');
+      if (!paragraph) return;
+      const names = paragraph.textContent.split(' · ').map(value => value.trim()).filter(Boolean);
+      if (!names.length || !names.every(value => towerFromName(value) || towerById(value))) return;
+      const strip = document.createElement('div');
+      strip.className = 'loadout-tower-icons';
+      names.forEach(value => {
+        const tower = towerFromName(value) || towerById(value);
+        if (!tower) return;
+        const badge = document.createElement('span');
+        badge.className = 'mini-icon loadout-mini-icon';
+        badge.dataset.tower = tower.id;
+        badge.style.color = tower.color || '#6de5ef';
+        badge.textContent = tower.icon || '';
+        strip.appendChild(badge);
+      });
+      if (strip.childElementCount) card.insertBefore(strip, paragraph);
+    });
     root.querySelectorAll('.mini-icon, .tower-badge, canvas.visual-tower-preview').forEach(element => {
       let id = element.dataset.towerModelId;
       if (!id) {
