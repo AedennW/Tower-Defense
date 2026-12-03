@@ -1,4 +1,14 @@
 /* Completion systems for Tower Defense Ultimate. Loaded after advanced.js. */
+/* Shared save alias used by the later ULT progression/update hooks. */
+function ultSave(){
+ try{
+  saveMeta();
+  return true;
+ }catch(error){
+  console.warn('[Tower Defense] Unable to save commander progress.',error);
+  return false;
+ }
+}
 const ULT = {
   selectedMission:null, selectedChallenge:null, editor:{name:'Custom Frontier',description:'A multi-route battlefield.',paths:[[[0,250],[900,250]]],activePath:0,terrain:[],blocked:[],tool:'path'},
   secretTaps:0, music:null, musicTimer:null, waveSummary:0, busy:false
