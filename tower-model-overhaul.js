@@ -371,6 +371,240 @@
     }
   }
 
+  function signatureFinish(c, t, color, phase, heat, recoil) {
+    const id = t.type;
+    const pulse = .55 + Math.sin(phase * 2.4) * .12;
+    c.save();
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    // A final, model-specific construction pass adds recognizable silhouettes,
+    // exposed mechanisms and animated hardware without touching combat state.
+    switch (id) {
+      case 'scout':
+        ring(c, 0, -28, 10, 3, '#d9eaf0', 1.1, phase * .22, .7);
+        line(c, -12, -23, -17, -31, '#91aab8', 1.5);
+        glow(c, -17, -31, 1.5, color, pulse, 7);
+        break;
+      case 'rapid':
+        for (let i = 0; i < 5; i++) {
+          const x = -10 + i * 5;
+          line(c, x, -1, x + 2, 4, '#dce8ec', .8);
+        }
+        gear(c, -13, -9, 4, color, -phase * 4, 8);
+        break;
+      case 'cannon':
+        plate(c, -17, -17, 8, 5, 1, '#d5e0e5', '#263d50');
+        plate(c, 9, -17, 8, 5, 1, '#c0d0d8', '#263d50');
+        line(c, -17, -12, -21, -5, '#d8e5eb', 2);
+        line(c, 17, -12, 21, -5, '#d8e5eb', 2);
+        break;
+      case 'sniper':
+        line(c, 12, -31, 21, -31, '#cbdce5', 1.5);
+        line(c, 17, -35, 17, -27, '#cbdce5', 1.2);
+        glow(c, 17, -31, 1.7, color, .55 + pulse * .35, 8);
+        break;
+      case 'frost':
+        for (let i = 0; i < 3; i++) {
+          const y = -24 + i * 7;
+          line(c, -17, y, -11, y - 3, '#e7fcff', .9);
+          line(c, 17, y, 11, y - 3, '#e7fcff', .9);
+        }
+        glow(c, 0, -14, 2.2, '#efffff', pulse, 12);
+        break;
+      case 'flame':
+        for (let side of [-1, 1]) {
+          line(c, side * 12, -20, side * 17, -25, '#e4b77c', 2);
+          bolt(c, side * 15, -21, 1.2);
+          glow(c, side * 17, -25, 1.7, '#ff9b51', .5 + heat * .45, 9);
+        }
+        break;
+      case 'tesla':
+        for (let i = 0; i < 4; i++) {
+          const a = phase * 3.1 + i * Math.PI / 2;
+          line(c, Math.cos(a) * 12, -25 + Math.sin(a) * 4,
+            Math.cos(a + .25) * 20, -25 + Math.sin(a + .25) * 8, '#f1eaff', 1);
+        }
+        break;
+      case 'mortar':
+        line(c, -17, -4, -23, -12, '#d7e4e9', 2);
+        line(c, 17, -4, 23, -12, '#d7e4e9', 2);
+        gear(c, 0, 8, 5, '#c0d0d8', phase * -.7, 10);
+        break;
+      case 'poison':
+        for (let i = 0; i < 3; i++) {
+          const x = -12 + i * 12;
+          line(c, x, -19, x + 2, -25, '#d9efad', 1);
+          glow(c, x + 2, -25, 1.6, color, .55 + pulse * .3, 8);
+        }
+        break;
+      case 'support':
+        ring(c, 0, -25, 21, 7, '#fff0b8', 1.1, -phase * .08, .55);
+        for (let side of [-1, 1]) {
+          line(c, side * 12, -8, side * 19, -17, '#e6d7a9', 1.5);
+          bolt(c, side * 15, -13);
+        }
+        break;
+      case 'laser':
+        ring(c, 0, -1, 11, 7, '#f5d8ff', 1.2, phase * .12, .85);
+        glow(c, 0, -1, 2.5, color, .7 + pulse * .25, 15 + heat * 8);
+        break;
+      case 'drone':
+        for (let i = 0; i < 4; i++) {
+          const a = phase * 2 + i * Math.PI / 2;
+          const x = Math.cos(a) * 22, y = -8 + Math.sin(a) * 11;
+          line(c, x - 4, y - 5, x + 4, y + 5, '#e4f0f4', 1);
+          glow(c, x, y, 1.5, color, .75, 7);
+        }
+        break;
+      case 'arc':
+        for (let i = 0; i < 3; i++) {
+          const x = -12 + i * 12;
+          line(c, x, -15, x + (i - 1) * 2, -22, '#f1eaff', 1);
+        }
+        break;
+      case 'railgun':
+        line(c, 7, -18, 40, -18, color, 1.1);
+        line(c, 7, -12, 40, -12, '#e1eff5', .8);
+        for (let i = 0; i < 4; i++) glow(c, 12 + i * 8, -15, 1.2, color, .55 + pulse * .3, 6);
+        break;
+      case 'plasma':
+        ring(c, 0, -12, 18, 9, '#eee4ff', 1, -phase * .5, .7);
+        glow(c, 0, -12, 2 + pulse, color, .6, 15);
+        break;
+      case 'orbital':
+        for (let side of [-1, 1]) {
+          line(c, side * 17, -22, side * 23, -31, '#cce5ef', 1.5);
+          glow(c, side * 23, -31, 2, color, .8, 9);
+        }
+        break;
+      case 'gravity':
+      case 'blackhole':
+      case 'singularity':
+      case 'void':
+      case 'ghost':
+      case 'portal':
+      case 'quantum':
+        ring(c, 0, -12, 25, 11, '#f1eaff', 1, phase * .3, .42);
+        for (let i = 0; i < 3; i++) {
+          const a = -phase * .8 + i * 2.094;
+          glow(c, Math.cos(a) * 20, -12 + Math.sin(a) * 8, 1.4, color, .85, 7);
+        }
+        break;
+      case 'chrono':
+        gear(c, 0, -23, 15, '#dcebf0', phase * .45, 12);
+        line(c, 0, -23, 0, -31, '#fff2c5', 1.3);
+        line(c, 0, -23, 6, -19, '#fff2c5', 1.3);
+        break;
+      case 'mine':
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3 + phase * .08;
+          bolt(c, Math.cos(a) * 17, 2 + Math.sin(a) * 7, 1.25);
+        }
+        break;
+      case 'shield':
+      case 'sentinel':
+      case 'guardian':
+      case 'healer':
+        ring(c, 0, -8, 24, 14, color, 1.3, phase * .12, .55);
+        line(c, -15, -7, -9, -14, '#e9f8f7', 1.2);
+        line(c, 15, -7, 9, -14, '#e9f8f7', 1.2);
+        break;
+      case 'emp':
+      case 'storm':
+      case 'magnetic':
+        for (let side of [-1, 1]) {
+          line(c, side * 8, -18, side * 15, -28, '#e8f4ff', 1.3);
+          glow(c, side * 15, -28, 2, color, .7 + pulse * .2, 10);
+        }
+        break;
+      case 'phoenix':
+      case 'sunforge':
+        for (let side of [-1, 1]) {
+          poly(c, [[side * 5, -7], [side * 19, -22], [side * 23, -7], [side * 13, 2]],
+            '#f5c06d', '#70442d', '#fff0bf', 2);
+          glow(c, side * 18, -17, 2.2, color, .7 + heat * .2, 12);
+        }
+        break;
+      case 'bio':
+      case 'radiation':
+        for (let i = 0; i < 3; i++) {
+          const x = -11 + i * 11;
+          line(c, x, -17, x + Math.sin(phase + i) * 3, -25, '#d9efaa', 1.2);
+          glow(c, x, -25, 1.5, color, .55 + pulse * .3, 7);
+        }
+        break;
+      case 'war':
+      case 'antiair':
+      case 'flak':
+      case 'missile':
+        for (let side of [-1, 1]) {
+          plate(c, side * 12 - 3, -28, 6, 8, 2, '#dce8ed', '#2b4355');
+          line(c, side * 12, -27, side * 12, -33, color, 1.2);
+        }
+        break;
+      case 'soundwave':
+        for (let i = 0; i < 4; i++) ring(c, 0, -14, 13 + i * 3 + Math.sin(phase * 2 + i) * 1.2,
+          7 + i * 1.5, color, 1, 0, .45 - i * .07);
+        break;
+      case 'mirror':
+        for (let side of [-1, 1]) {
+          line(c, side * 10, -23, side * 14, -30, '#f5ffff', 1.3);
+          glow(c, side * 14, -30, 1.7, color, .7, 8);
+        }
+        break;
+      case 'summoner':
+        for (let i = 0; i < 3; i++) {
+          const a = phase * .65 + i * 2.094;
+          const x = Math.cos(a) * 19, y = -16 + Math.sin(a) * 7;
+          ring(c, x, y, 5, 3, '#f2e7ff', 1, a, .85);
+          glow(c, x, y, 2, color, .8, 10);
+        }
+        break;
+      case 'mech':
+        gear(c, -16, 8, 5, '#c5d4db', -phase, 9);
+        gear(c, 16, 8, 5, '#c5d4db', phase, 9);
+        line(c, -16, -5, -21, 5, '#d8e5eb', 2);
+        line(c, 16, -5, 21, 5, '#d8e5eb', 2);
+        break;
+      case 'timebomb':
+        ring(c, 0, -10, 21, 7, color, 1.3, phase * .1, .75);
+        for (let side of [-1, 1]) {
+          line(c, side * 8, -10, side * 8, -16, '#ffedc7', 1);
+          glow(c, side * 8, -16, 1.4, '#ffcf8b', .8, 7);
+        }
+        break;
+      case 'swarm':
+        for (let i = 0; i < 6; i++) {
+          const a = phase * 1.5 + i * Math.PI / 3;
+          const x = Math.cos(a) * 19, y = -10 + Math.sin(a) * 11;
+          line(c, x - 3, y, x + 3, y, '#e0edf0', 1);
+          glow(c, x, y, 1.6, color, .75, 7);
+        }
+        break;
+      case 'crystal':
+        crystal(c, -17, -3, 5, 14, '#a7f6ff');
+        crystal(c, 17, -3, 5, 14, '#a7f6ff');
+        glow(c, 0, -16, 2.5, color, pulse, 12);
+        break;
+      case 'artillery':
+        for (let side of [-1, 1]) {
+          line(c, side * 16, -4, side * 22, 7, '#d2e0e6', 2.2);
+          bolt(c, side * 20, 5, 1.4);
+        }
+        gear(c, 0, 8, 5, '#b9cbd4', phase, 10);
+        break;
+    }
+    // Subtle bevel glints and recessed service vents make surfaces read as metal.
+    if (!['frost','crystal','arc','arcane','phoenix','sunforge','gravity','blackhole','singularity','void','ghost','portal','quantum','bio','radiation'].includes(id)) {
+      line(c, -9, 10, 9, 10, 'rgba(235,246,250,.46)', .8);
+      for (let i = 0; i < 3; i++) {
+        c.fillStyle = 'rgba(7,18,29,.55)';
+        c.fillRect(-5 + i * 5, 5, 2.4, 1.2);
+      }
+    }
+    c.restore();
+  }
+
   function render(c, t) {
     const d = getTower(t.type);
     if (!d) return;
@@ -767,6 +1001,7 @@
     c.restore();
 
     upgrades(c,t,color,phase);
+    signatureFinish(c,t,color,phase,heat,recoil);
     if (t.uid === game?.selectedTowerUid) {
       c.save();
       c.strokeStyle = 'rgba(237,255,255,.96)';
