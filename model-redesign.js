@@ -71,7 +71,7 @@ const M={
   if(level>=2){this.plate(c,[[-19,4],[-15,-5],[-9,-8],[-7,8]],'#a7bdc8');this.plate(c,[[19,4],[15,-5],[9,-8],[7,8]],'#a7bdc8');}
   if(level>=4){this.glow(c,-14,7,2.3,color);this.glow(c,14,7,2.3,color);this.metal(c,-5,13,10,3,1);}
   if(level>=6||t.evolved){c.strokeStyle=color;c.lineWidth=2;c.shadowColor=color;c.shadowBlur=10;c.beginPath();c.arc(0,0,25+Math.sin(phase*2)*1.2,0,Math.PI*2);c.stroke();this.glow(c,0,-25,3,color);}
-  if(t.uid===game.selectedTowerUid){c.strokeStyle='#e8ffff';c.lineWidth=1.5;c.setLineDash([3,3]);c.beginPath();c.ellipse(0,0,27,20,0,0,Math.PI*2);c.stroke();c.setLineDash([]);}
+  if(t.uid===game?.selectedTowerUid){c.strokeStyle='#e8ffff';c.lineWidth=1.5;c.setLineDash([3,3]);c.beginPath();c.ellipse(0,0,27,20,0,0,Math.PI*2);c.stroke();c.setLineDash([]);}
   c.restore();
  },
  enemy(c,e){
