@@ -401,7 +401,7 @@ function advAwardRelic(){
 }
 function advAction(a,b){
  const id=b.dataset.id;
- if(a==='adv-tutorial'){if(game&&screen==='game'){advTutorial(true);}else{startGame('campaign',selectedMapId);}return true;}
+ if(a==='adv-tutorial'){if(game&&screen==='game'){advTutorial(true);}else{startGame('campaign',selectedMapId);if(game)setTimeout(()=>advTutorial(true),80);}return true;}
  if(a==='adv-compare-towers'){advCompareTowers();return true;}
  if(a==='adv-claim-weekly'){const w=advWeeklyData();if(!w.claimed){meta.credits+=880;meta.stats.creditsEarned+=880;w.claimed=true;localStorage.setItem('tdu-weekly-v1',JSON.stringify(w));advSave();advDailyScreen();toast('Weekly contract completed. +880 credits.','good');}return true;}
  if(a==='adv-loadouts'){advLoadoutScreen();return true;}if(a==='adv-commanders'){advCommanderScreen();return true;}if(a==='adv-research'){advResearchScreen();return true;}if(a==='adv-daily'){advDailyScreen();return true;}if(a==='adv-editor'){advEditorScreen();return true;}if(a==='adv-cosmetics'){advCosmeticScreen();return true;}if(a==='adv-relics'){advRelicScreen();return true;}
@@ -478,7 +478,12 @@ function advTutorial(replay=false){
 const advOldStartGame=startGame;
 startGame=function(mode=selectedMode,mapId=selectedMapId){
  advOldStartGame(mode,mapId);
- if(game&&!meta.tutorialComplete&&!game.tutorialShown){game.tutorialShown=true;setTimeout(()=>advTutorial(),80);}
+ // Keep the tutorial available, but never put a full-screen modal over the battlefield
+ // automatically. A commander can open it from the Training Tutorial shortcut.
+ if(game&&!meta.tutorialComplete&&!game.tutorialPromptShown){
+  game.tutorialPromptShown=true;
+  toast('The battlefield is ready. Training Tutorial is available from the Main Menu.','good');
+ }
 };
 function advWeekKey(){
  const d=new Date(),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
