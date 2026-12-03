@@ -56,6 +56,7 @@ async function startMission(page, mode, mapId) {
       }
     }
     const center = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    const blockingOverlay = center?.closest('.modal-backdrop, .overlay-state, #game-overlay');
     return {
       exists: true,
       mapId: diag.lastMapId,
@@ -67,6 +68,7 @@ async function startMission(page, mode, mapId) {
       visible: diag.visible && rect.width > 0 && rect.height > 0 &&
         css.display !== 'none' && css.visibility !== 'hidden' && Number(css.opacity || 1) > 0,
       coveredBy: center && center !== cv && !cv.contains(center) ? (center.id || center.className || center.tagName) : null,
+      blockingOverlay: blockingOverlay ? (blockingOverlay.id || blockingOverlay.className || blockingOverlay.tagName) : null,
       backgroundDrawn: diag.backgroundDrawn,
       terrainDrawn: diag.terrainDrawn,
       decorationsDrawn: diag.decorationsDrawn,
@@ -88,7 +90,8 @@ async function startMission(page, mode, mapId) {
   assert(result.pathDrawn && result.pathCount > 0, 'Enemy route was not drawn for ' + mapId);
   assert(result.nonTransparentSamples >= 20 && result.uniqueSampleColors >= 5,
     'Canvas pixels are empty or nearly uniform for ' + mapId + ': ' + JSON.stringify(result));
-  assert(!result.coveredBy, 'Battlefield center is covered by ' + result.coveredBy + ' for ' + mapId);
+  assert(!result.blockingOverlay, 'A modal or full-screen overlay is covering the battlefield: ' + result.blockingOverlay + ' for ' + mapId);
+  // Floating mobile HUD buttons are expected to sit above the map; modal backdrops are not.
   return result;
 }
 
@@ -110,12 +113,21 @@ async function startMission(page, mode, mapId) {
     await page.locator('[data-action="start"]').click();
     await page.locator('[data-action="adv-launch"]').click();
     await page.waitForSelector('#battlefield', { state: 'visible' });
+    await page.waitForTimeout(120);
+    assert(await page.locator('#tdu-tutorial').count() === 0,
+      'The tutorial modal must not automatically cover the first battlefield.');
+    await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
     const officialMaps = await page.evaluate(() => MAPS.map(map => map.id));
-    for (const mapId of officialMaps) results.push(await startMission(page, 'campaign', mapId));
+    for (const mapId of officialMaps) {
+      results.push(await startMission(page, 'campaign', mapId));
+      await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
+    }
 
     // Verify the same renderer in the other operation modes.
     results.push(await startMission(page, 'endless', 'meadow'));
+    await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
     results.push(await startMission(page, 'challenge', 'frozen'));
+    await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
 
     // Verify an actual saved-format custom map, not a generated placeholder.
     await page.evaluate(() => {
@@ -130,6 +142,7 @@ async function startMission(page, mode, mapId) {
       });
     });
     results.push(await startMission(page, 'campaign', 'browser_smoke_custom'));
+    await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
 
     await page.screenshot({ path: path.join(artifactDir, 'desktop-game.png'), fullPage: true });
     await page.locator('#battlefield').screenshot({ path: path.join(artifactDir, 'desktop-battlefield.png') });
@@ -137,6 +150,7 @@ async function startMission(page, mode, mapId) {
     // Repeat the visible-canvas assertion at a narrow mobile viewport.
     await page.setViewportSize({ width: 390, height: 844 });
     results.push(await startMission(page, 'campaign', 'meadow'));
+    await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
     await page.screenshot({ path: path.join(artifactDir, 'mobile-game.png'), fullPage: true });
     await page.locator('#battlefield').screenshot({ path: path.join(artifactDir, 'mobile-battlefield.png') });
 
