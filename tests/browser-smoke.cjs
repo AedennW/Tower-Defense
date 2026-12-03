@@ -80,7 +80,8 @@ async function startMission(page, mode, mapId) {
       loopFrames: window.TDU_LOOP_DIAGNOSTICS?.frames || 0,
       loopDraws: window.TDU_LOOP_DIAGNOSTICS?.draws || 0,
       loopUpdateErrors: window.TDU_LOOP_DIAGNOSTICS?.updateErrors || 0,
-      loopDrawErrors: window.TDU_LOOP_DIAGNOSTICS?.drawErrors || 0
+      loopDrawErrors: window.TDU_LOOP_DIAGNOSTICS?.drawErrors || 0,
+      loopLastError: window.TDU_LOOP_DIAGNOSTICS?.lastError || null
     };
   });
   assert(result.exists, 'Canvas is missing for map ' + mapId);
