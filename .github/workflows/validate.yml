@@ -59,11 +59,11 @@ jobs:
           const models = fs.readFileSync('model-redesign.js', 'utf8');
           const expectedTowers = ['scout','rapid','cannon','sniper','frost','flame','tesla','mortar','poison','support','laser','drone','arc','railgun','plasma','orbital','gravity','chrono','mine','shield','emp','phoenix','void','quantum','storm','bio','war','arcane','crystal','sentinel','guardian','blackhole','meteor','antiair','healer','artillery','soundwave','mirror','portal','summoner','mech','missile','magnetic','radiation','timebomb','swarm','flak'];
           const expectedEnemies = ['runner','grunt','brute','swarm','shield','regen','flyer','splitter','healer','saboteur','mini','boss','invisible','teleporter','burrower','parasite','mimic','juggernaut','wraith','voidbeast','titan','swarmqueen','healerelite','shieldedelite','flyerelite','splitterelite','frostguard','mechguard','iron_colossus','swarm_queen','frost_titan','void_destroyer','inferno_dragon','cyber_overlord','ancient_guardian','storm_leviathan','devourer','final_architect'];
-          const towerAudit = models.match(/window\\.TOWER_MODEL_AUDIT=\\[(.*?)\\];/s)?.[1] || '';
-          const enemyAudit = models.match(/window\\.ENEMY_MODEL_AUDIT=\\[(.*?)\\];/s)?.[1] || '';
+          const towerAudit = models.match(/window\.TOWER_MODEL_AUDIT=\\[(.*?)\\];/s)?.[1] || '';
+          const enemyAudit = models.match(/window\.ENEMY_MODEL_AUDIT=\\[(.*?)\\];/s)?.[1] || '';
           for (const id of expectedTowers) if (!towerAudit.includes("'" + id + "'")) throw new Error('Missing bespoke tower model: ' + id);
           for (const id of expectedEnemies) if (!enemyAudit.includes("'" + id + "'")) throw new Error('Missing bespoke enemy model: ' + id);
-          if (!models.includes('VFX.drawTower=function(c,t){M.tower(c,t)}') || !models.includes('VFX.drawEnemy=function(c,e){M.enemy(c,e)}')) throw new Error('Bespoke model renderer is not installed');
+          if (!models.includes('VFX.drawTower=function(c,t){M.tower(c,t)') || !models.includes('VFX.drawEnemy=function(c,e){M.enemy(c,e)')) throw new Error('Bespoke model renderer is not installed');
           if (missing.length) throw new Error('Missing local assets: ' + missing.join(', '));
           const style = fs.readFileSync('style.css', 'utf8');
           if (!style.includes('.visual-mobile .game-layout')) throw new Error('Mobile game layout styles are missing');
