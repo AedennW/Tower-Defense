@@ -30,7 +30,7 @@ jobs:
           const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
           const styles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
           const missing = [...scripts, ...styles].filter(path => !fs.existsSync(path));
-          const required = ['advanced.js', 'completion-systems.js', 'completion-ui.js', 'visual-engine.js', 'model-redesign.js', 'visual-ui.js', 'tower-mastery.js'];
+          const required = ['advanced.js', 'completion-systems.js', 'completion-ui.js', 'visual-engine.js', 'model-redesign.js', 'visual-ui.js', 'tower-mastery.js', 'visual-fixes.js'];
           for (const name of required) {
             if (!scripts.includes(name)) throw new Error(name + ' is not loaded by index.html');
           }
@@ -57,7 +57,7 @@ jobs:
           const missingTrees = towerIds.filter(id => !profileIds.includes(id));
           if (missingTrees.length) throw new Error('Missing tower-specific trees: ' + missingTrees.join(', '));
           const models = fs.readFileSync('model-redesign.js', 'utf8');
-          const expectedTowers = ['scout','rapid','cannon','sniper','frost','flame','tesla','mortar','poison','support','laser','drone','arc','railgun','plasma','orbital','gravity','chrono','mine','shield','emp','phoenix','void','quantum','storm','bio','war','arcane','crystal','sentinel','guardian','blackhole','meteor','antiair','healer','artillery','soundwave','mirror','portal','summoner','mech','missile','magnetic','radiation','timebomb','swarm','flak'];
+          const expectedTowers = ['scout','rapid','cannon','sniper','frost','flame','tesla','mortar','poison','support','laser','drone','arc','railgun','plasma','orbital','gravity','chrono','mine','shield','emp','phoenix','void','quantum','storm','bio','war','arcane','crystal','sentinel','guardian','blackhole','meteor','antiair','healer','artillery','soundwave','mirror','portal','summoner','mech','missile','magnetic','radiation','timebomb','swarm','flak','ghost','singularity','sunforge'];
           const expectedEnemies = ['runner','grunt','brute','swarm','shield','regen','flyer','splitter','healer','saboteur','mini','boss','invisible','teleporter','burrower','parasite','mimic','juggernaut','wraith','voidbeast','titan','swarmqueen','healerelite','shieldedelite','flyerelite','splitterelite','frostguard','mechguard','iron_colossus','swarm_queen','frost_titan','void_destroyer','inferno_dragon','cyber_overlord','ancient_guardian','storm_leviathan','devourer','final_architect'];
           const towerAudit = models.slice(models.indexOf('window.TOWER_MODEL_AUDIT='), models.indexOf('window.ENEMY_MODEL_AUDIT='));
           const enemyAudit = models.slice(models.indexOf('window.ENEMY_MODEL_AUDIT='));
@@ -65,6 +65,10 @@ jobs:
           for (const id of expectedEnemies) if (!enemyAudit.includes("'" + id + "'")) throw new Error('Missing bespoke enemy model: ' + id);
           if (!models.includes('VFX.drawTower=function(c,t){M.tower(c,t)') || !models.includes('VFX.drawEnemy=function(c,e){M.enemy(c,e)')) throw new Error('Bespoke model renderer is not installed');
           if (missing.length) throw new Error('Missing local assets: ' + missing.join(', '));
+          const fixes = fs.readFileSync('visual-fixes.js', 'utf8');
+          if (scripts.indexOf('visual-fixes.js') <= scripts.indexOf('tower-mastery.js')) throw new Error('visual-fixes.js must load after the existing game UI extensions');
+          if (!fixes.includes('VFX.createGround = function') || !fixes.includes('VFX.draw = function')) throw new Error('Battlefield recovery renderer is missing');
+          if (!fixes.includes('ResizeObserver') || !fixes.includes('devicePixelRatio')) throw new Error('Responsive canvas scaling is missing');
           const style = fs.readFileSync('style.css', 'utf8');
           if (!style.includes('.visual-mobile .game-layout')) throw new Error('Mobile game layout styles are missing');
           const engine = fs.readFileSync('visual-engine.js', 'utf8');
@@ -73,3 +77,6 @@ jobs:
           }
           console.log('Entry point, assets, mastery coverage, visual renderer, and mobile styles are present.');
           NODE
+
+      - name: Run map and tower icon regression tests
+        run: node tests/visual-regression.test.js
