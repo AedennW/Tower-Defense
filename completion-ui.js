@@ -259,7 +259,16 @@ renderGame=ULT.renderGame;
 renderOverlay=ULT.renderOverlay;
 renderMenu=ULT.renderMenu;
 ULT.updateGameUi=function(){
- if(screen==='game'&&game){ULT.updateBossHud();ULT.renderCommanderSkill();const btn=document.getElementById('ultimate-commander-skill');if(btn){const remain=Math.ceil(game.commanderCooldown||0);btn.textContent=ULT.commanderActive[advSelectedCommander].name+(remain?' · '+remain+'s':' · READY');btn.disabled=remain>0||game.challenge?.noAbilities;}}
+ if(screen!=='game'||!game)return;
+ ULT.updateBossHud();
+ ULT.renderCommanderSkill();
+ const skill=ULT.getActiveCommanderSkill();
+ const btn=document.getElementById('ultimate-commander-skill');
+ if(btn&&skill){
+  const remain=Math.ceil(game.commanderCooldown||0);
+  btn.textContent=skill.name+(remain?' · '+remain+'s':' · READY');
+  btn.disabled=remain>0||game.challenge?.noAbilities;
+ }
 };
 const ULT_PREV_ACTION=ULT.handleAction;
 ULT.handleAction=function(action,button){
