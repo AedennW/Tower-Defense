@@ -30,7 +30,7 @@ jobs:
           const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
           const styles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
           const missing = [...scripts, ...styles].filter(path => !fs.existsSync(path));
-          const required = ['advanced.js', 'completion-systems.js', 'completion-ui.js', 'visual-engine.js', 'model-redesign.js', 'visual-ui.js', 'tower-mastery.js', 'visual-fixes.js'];
+          const required = ['advanced.js', 'completion-systems.js', 'completion-ui.js', 'visual-engine.js', 'model-redesign.js', 'visual-ui.js', 'tower-mastery.js', 'visual-fixes.js', 'tower-model-overhaul.js'];
           for (const name of required) {
             if (!scripts.includes(name)) throw new Error(name + ' is not loaded by index.html');
           }
@@ -64,6 +64,17 @@ jobs:
           for (const id of expectedTowers) if (!towerAudit.includes("'" + id + "'")) throw new Error('Missing bespoke tower model: ' + id);
           for (const id of expectedEnemies) if (!enemyAudit.includes("'" + id + "'")) throw new Error('Missing bespoke enemy model: ' + id);
           if (!models.includes('VFX.drawTower=function(c,t){M.tower(c,t)') || !models.includes('VFX.drawEnemy=function(c,e){M.enemy(c,e)')) throw new Error('Bespoke model renderer is not installed');
+          const towerOverhaul = fs.readFileSync('tower-model-overhaul.js', 'utf8');
+          if (scripts.indexOf('tower-model-overhaul.js') <= scripts.indexOf('visual-fixes.js')) {
+            throw new Error('tower-model-overhaul.js must load after the existing visual layers');
+          }
+          const overhaulAudit = towerOverhaul.slice(towerOverhaul.indexOf('const IDS = ['), towerOverhaul.indexOf('];', towerOverhaul.indexOf('const IDS = [')));
+          for (const id of expectedTowers) {
+            if (!overhaulAudit.includes("'" + id + "'")) throw new Error('Tower overhaul is missing model: ' + id);
+          }
+          if (!towerOverhaul.includes('VFX.drawTower = function(c, t) { render(c, t); }')) {
+            throw new Error('Dedicated tower model renderer is not installed');
+          }
           if (missing.length) throw new Error('Missing local assets: ' + missing.join(', '));
           const fixes = fs.readFileSync('visual-fixes.js', 'utf8');
           if (scripts.indexOf('visual-fixes.js') <= scripts.indexOf('tower-mastery.js')) throw new Error('visual-fixes.js must load after the existing game UI extensions');
