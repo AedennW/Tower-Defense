@@ -1,3 +1,4 @@
+.mobile-shop-button{display:none}
 /* Unified mobile battlefield HUD. Loaded after the legacy stylesheet so older
    mobile experiments cannot reserve space or collide with this layout. */
 @media (max-width: 900px), (pointer: coarse) {
