@@ -54,9 +54,54 @@
 
   const rendererErrors = new Set();
   const groundCache = new Map();
+  const mapDiagnostics = {
+    renderCalls: 0, successfulFrames: 0, recoveryFrames: 0,
+    lastStatus: 'not-started', lastMapId: null, lastError: null,
+    canvasPresent: false, canvasWidth: 0, canvasHeight: 0,
+    cssWidth: 0, cssHeight: 0, visible: false, coveredBy: null,
+    backgroundDrawn: false, terrainDrawn: false, decorationsDrawn: false,
+    pathDrawn: false, pathCount: 0, terrainCount: 0
+  };
+  window.TDU_MAP_DIAGNOSTICS = mapDiagnostics;
   let battlefieldObserver = null;
   let iconObserver = null;
   let resizeQueued = false;
+
+  function stampMapDiagnostics(status, map, error = null) {
+    const element = document.getElementById('battlefield');
+    mapDiagnostics.lastStatus = status;
+    mapDiagnostics.lastMapId = map?.id || null;
+    mapDiagnostics.lastError = error ? String(error.stack || error.message || error) : null;
+    mapDiagnostics.canvasPresent = !!element;
+    if (element) {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      mapDiagnostics.canvasWidth = element.width;
+      mapDiagnostics.canvasHeight = element.height;
+      mapDiagnostics.cssWidth = rect.width;
+      mapDiagnostics.cssHeight = rect.height;
+      mapDiagnostics.visible = rect.width > 0 && rect.height > 0 &&
+        style.display !== 'none' && style.visibility !== 'hidden' &&
+        Number(style.opacity || 1) > 0;
+      if (rect.width > 0 && rect.height > 0) {
+        const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        mapDiagnostics.coveredBy = top && top !== element && !element.contains(top)
+          ? (top.id ? '#' + top.id : top.className?.toString?.() || top.tagName)
+          : null;
+      }
+      element.dataset.mapRenderStatus = status;
+      element.dataset.mapRenderMap = map?.id || '';
+      element.dataset.mapRenderFrames = String(mapDiagnostics.successfulFrames + mapDiagnostics.recoveryFrames);
+      element.dataset.mapBackgroundDrawn = String(mapDiagnostics.backgroundDrawn);
+      element.dataset.mapTerrainDrawn = String(mapDiagnostics.terrainDrawn);
+      element.dataset.mapDecorationsDrawn = String(mapDiagnostics.decorationsDrawn);
+      element.dataset.mapPathDrawn = String(mapDiagnostics.pathDrawn);
+      element.dataset.mapPathCount = String(mapDiagnostics.pathCount);
+      element.dataset.mapTerrainCount = String(mapDiagnostics.terrainCount);
+      if (error) element.dataset.mapRenderError = mapDiagnostics.lastError || 'Unknown render error';
+      else delete element.dataset.mapRenderError;
+    }
+  }
 
   function mapPaths(map) {
     return Array.isArray(map?.paths) && map.paths.length ? map.paths : (Array.isArray(map?.path) ? [map.path] : []);
@@ -271,24 +316,54 @@
 
   const baseDraw = VFX.draw.bind(VFX);
   VFX.draw = function () {
-    if (!ctx || !game) return;
+    mapDiagnostics.renderCalls++;
+    const element = document.getElementById('battlefield');
+    if (!element || !ctx || !game) {
+      stampMapDiagnostics('waiting-for-canvas-or-game', game?.map || null);
+      return;
+    }
+    const map = game.map;
+    const issue = validateMapData(map, WORLD_SIZE);
+    if (issue) {
+      const error = new Error('Invalid selected map: ' + issue);
+      showRendererError(error);
+      stampMapDiagnostics('invalid-map', map, error);
+      return;
+    }
     try {
-      if (!validateMapData(game.map, WORLD_SIZE)) return baseDraw();
-      throw new Error(validateMapData(game.map, WORLD_SIZE));
+      baseDraw();
+      mapDiagnostics.successfulFrames++;
+      mapDiagnostics.backgroundDrawn = true;
+      mapDiagnostics.terrainDrawn = true;
+      mapDiagnostics.decorationsDrawn = true;
+      mapDiagnostics.pathCount = mapPaths(map).length;
+      mapDiagnostics.pathDrawn = mapDiagnostics.pathCount > 0;
+      mapDiagnostics.terrainCount = validTerrain(map.terrain).length;
+      stampMapDiagnostics('drawn', map);
     } catch (error) {
       showRendererError(error);
-      const map = game?.map;
-      if (!map || validateMapData(map, WORLD_SIZE)) return;
-      const recovery = drawRecoveryGround({ ...map, terrain: validTerrain(map.terrain) });
-      const sx = canvas?.width ? canvas.width / WORLD_SIZE.width : 1;
-      const sy = canvas?.height ? canvas.height / WORLD_SIZE.height : 1;
-      ctx.save();
-      if (typeof ctx.setTransform === 'function') ctx.setTransform(sx, 0, 0, sy, 0, 0);
-      else { ctx.setTransform?.(1, 0, 0, 1, 0, 0); }
-      ctx.clearRect(0, 0, WORLD_SIZE.width, WORLD_SIZE.height);
-      ctx.drawImage(recovery, 0, 0, WORLD_SIZE.width, WORLD_SIZE.height);
-      drawFallbackRoute(ctx, map);
-      ctx.restore();
+      try {
+        const recovery = drawRecoveryGround({ ...map, terrain: validTerrain(map.terrain) });
+        const sx = element.width / WORLD_SIZE.width;
+        const sy = element.height / WORLD_SIZE.height;
+        ctx.save();
+        if (typeof ctx.setTransform === 'function') ctx.setTransform(sx, 0, 0, sy, 0, 0);
+        ctx.clearRect(0, 0, WORLD_SIZE.width, WORLD_SIZE.height);
+        ctx.drawImage(recovery, 0, 0, WORLD_SIZE.width, WORLD_SIZE.height);
+        drawFallbackRoute(ctx, map);
+        ctx.restore();
+        mapDiagnostics.recoveryFrames++;
+        mapDiagnostics.backgroundDrawn = true;
+        mapDiagnostics.terrainDrawn = true;
+        mapDiagnostics.decorationsDrawn = true;
+        mapDiagnostics.pathCount = mapPaths(map).length;
+        mapDiagnostics.pathDrawn = mapDiagnostics.pathCount > 0;
+        mapDiagnostics.terrainCount = validTerrain(map.terrain).length;
+        stampMapDiagnostics('recovered', map, error);
+      } catch (recoveryError) {
+        showRendererError(recoveryError);
+        stampMapDiagnostics('render-failed', map, recoveryError);
+      }
     }
   };
 
@@ -444,7 +519,14 @@
   renderGame = function (...args) {
     const result = originalRenderGame.apply(this, args);
     installBattlefieldResize();
-    requestAnimationFrame(() => syncTowerIcons(document));
+    // Paint the first frame immediately, rather than waiting for the first simulation tick.
+    resizeBattlefieldCanvas();
+    VFX.draw();
+    requestAnimationFrame(() => {
+      installBattlefieldResize();
+      VFX.draw();
+      syncTowerIcons(document);
+    });
     return result;
   };
 
