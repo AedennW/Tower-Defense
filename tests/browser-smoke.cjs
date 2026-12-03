@@ -129,7 +129,7 @@ async function startMission(page, mode, mapId) {
       const testTowers = ids.map((type, i) => ({
         uid: 9000 + i, type,
         x: 48 + (i % 10) * 89,
-        y: 54 + Math.floor(i / 10) * 111,
+        y: 99 + Math.floor(i / 10) * 104,
         level: [1, 2, 4, 7, 10][i % 5],
         evolved: i % 9 === 0,
         cooldown: 0,
