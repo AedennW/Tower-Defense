@@ -43,6 +43,37 @@ function drawEffect(c,fx){
   const progress=1-fx.life/fx.max;c.save();c.globalAlpha=Math.max(0,fx.life/fx.max);if(fx.type==='beam'){c.strokeStyle=fx.color;c.lineWidth=3;c.shadowBlur=12;c.shadowColor=fx.color;c.beginPath();c.moveTo(fx.x,fx.y);c.lineTo(fx.x2,fx.y2);c.stroke();}else{const radius=(fx.type==='meteor'?130:fx.type==='freeze'?75:fx.type==='burst'?35:24)*progress;c.strokeStyle=fx.color;c.lineWidth=3;c.shadowBlur=12;c.shadowColor=fx.color;c.beginPath();c.arc(fx.x,fx.y,Math.max(4,radius),0,Math.PI*2);c.stroke();if(fx.type==='build'||fx.type==='upgrade'){c.fillStyle=fx.color;c.globalAlpha=.16;c.beginPath();c.arc(fx.x,fx.y,radius,0,Math.PI*2);c.fill();}}c.restore();
 }
 function drawFloating(c,item){c.save();c.globalAlpha=Math.max(0,item.life/item.max);c.fillStyle=item.color;c.font=`900 ${item.size||12}px system-ui`;c.textAlign='center';c.shadowColor='#06111f';c.shadowBlur=4;c.fillText(item.text,item.x,item.y);c.restore();}
-function loop(timestamp){const raw=lastFrame?Math.min(.05,(timestamp-lastFrame)/1000):0;lastFrame=timestamp;if(screen==='game'&&game){if(game.status==='playing')updateGame(raw);drawBattlefield();syncHudIfNeeded();}requestAnimationFrame(loop);}
+const TDU_LOOP_DIAGNOSTICS={frames:0,updates:0,draws:0,updateErrors:0,drawErrors:0,lastError:null};
+window.TDU_LOOP_DIAGNOSTICS=TDU_LOOP_DIAGNOSTICS;
+const tduLoopReportedErrors=new Set();
+function reportLoopError(phase,error){
+ const message=String(error?.stack||error?.message||error||'Unknown runtime error');
+ TDU_LOOP_DIAGNOSTICS.lastError={phase,message};
+ const key=phase+':'+message;
+ if(!tduLoopReportedErrors.has(key)){tduLoopReportedErrors.add(key);console.error('[Tower Defense '+phase+' loop error]',error);}
+ const board=typeof canvas!=='undefined'?canvas:document.getElementById('battlefield');
+ if(board?.dataset)board.dataset[phase==='update'?'gameUpdateStatus':'mapDrawStatus']='error';
+}
+function loop(timestamp){
+ try{
+  const raw=lastFrame?Math.min(.05,(timestamp-lastFrame)/1000):0;
+  lastFrame=timestamp;
+  TDU_LOOP_DIAGNOSTICS.frames++;
+  if(screen==='game'&&game){
+   if(game.status==='playing'){
+    try{updateGame(raw);TDU_LOOP_DIAGNOSTICS.updates++;if(canvas?.dataset)canvas.dataset.gameUpdateStatus='ok';}
+    catch(error){TDU_LOOP_DIAGNOSTICS.updateErrors++;reportLoopError('update',error);}
+   }
+   // Draw even when an unrelated simulation or interface update fails.
+   try{drawBattlefield();TDU_LOOP_DIAGNOSTICS.draws++;if(canvas?.dataset)canvas.dataset.mapDrawStatus='ok';}
+   catch(error){TDU_LOOP_DIAGNOSTICS.drawErrors++;reportLoopError('draw',error);}
+   try{syncHudIfNeeded();}catch(error){reportLoopError('hud',error);}
+  }
+ }catch(error){
+  reportLoopError('loop',error);
+ }finally{
+  requestAnimationFrame(loop);
+ }
+}
 let hudClock=0;
 function syncHudIfNeeded(){hudClock+=1;if(hudClock%10===0)syncHud();}
