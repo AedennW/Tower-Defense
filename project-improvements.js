@@ -1,0 +1,445 @@
+/* Focused gameplay and presentation repairs layered over the existing game systems. */
+(() => {
+ 'use strict';
+
+ const MIN_WAVES = 20;
+ const WAVE_PROFILES = {
+  meadow: [
+   ['runner','grunt'],['runner','swarm','grunt'],['grunt','brute','swarm'],['shield','regen','runner'],
+   ['brute','shield','flyer'],['splitter','healer','runner'],['saboteur','brute','shield'],['flyer','splitter','regen'],
+   ['juggernaut','healerelite','runner'],['swarmqueen','swarm','flyer'],['shieldedelite','splitterelite','brute'],
+   ['mechguard','healerelite','saboteur'],['titan','regen','flyer'],['frostguard','juggernaut','splitter'],
+   ['frost_titan','shieldedelite','brute'],['voidbeast','healerelite','swarmqueen'],
+   ['iron_colossus','mechguard','flyerelite'],['splitterelite','frostguard','titan'],
+   ['void_destroyer','juggernaut','shieldedelite'],['final_architect','swarmqueen','frostguard','mechguard']
+  ],
+  dunes: [
+   ['runner','grunt'],['runner','swarm','grunt'],['brute','runner','explosive'],['burrower','shield','grunt'],
+   ['inferno_dragon','explosive','runner'],['siege','brute','burrower'],['parasite','healer','shieldedelite'],
+   ['juggernaut','explosive','flyerelite'],['devourer','brute','regen'],['void_destroyer','burrower','parasite'],
+   ['siege','healerelite','explosive'],['titan','shieldedelite','runner'],['inferno_dragon','juggernaut','burrower'],
+   ['voidbeast','parasite','splitterelite'],['devourer','siege','healerelite'],
+   ['frostguard','explosive','mechguard'],['inferno_dragon','titan','shieldedelite'],
+   ['burrower','parasite','splitterelite'],['void_destroyer','devourer','juggernaut'],
+   ['final_architect','inferno_dragon','siege','voidbeast']
+  ],
+  neon: [
+   ['runner','grunt'],['swarm','runner','grunt'],['flyer','shield','grunt'],['invisible','teleporter','runner'],
+   ['cyber_overlord','phase','flyerelite'],['explosive','healerelite','shield'],['phase','burrower','parasite'],
+   ['splitterelite','mechguard','flyerelite'],['storm_leviathan','invisible','teleporter'],
+   ['cyber_overlord','shieldedelite','generator'],['wraith','phase','flyerelite'],
+   ['titan','parasite','mimic'],['storm_leviathan','mechguard','explosive'],
+   ['voidbeast','teleporter','splitterelite'],['ancient_guardian','phase','shieldedelite'],
+   ['cyber_overlord','wraith','generator'],['storm_leviathan','titan','flyerelite'],
+   ['mimic','parasite','frostguard'],['ancient_guardian','voidbeast','mechguard'],
+   ['final_architect','cyber_overlord','storm_leviathan','wraith']
+  ]
+ };
+ const MAP_BOSSES = {
+  meadow:{5:'iron_colossus',10:'swarm_queen',15:'frost_titan',20:'final_architect'},
+  dunes:{5:'inferno_dragon',10:'devourer',15:'void_destroyer',20:'final_architect'},
+  neon:{5:'cyber_overlord',10:'storm_leviathan',15:'ancient_guardian',20:'final_architect'}
+ };
+ const MUZZLE = {
+  scout:{pivot:[-2,-27],tip:[11,-1]},
+  rapid:{pivot:[-2,-15],tip:[28,-4]},
+  cannon:{pivot:[-3,-16],tip:[36,0]},
+  sniper:{pivot:[-1,-25],tip:[60,-2]},
+  frost:{pivot:[0,-16],tip:[0,-12]},
+  flame:{pivot:[-2,-14],tip:[29,-1]},
+  tesla:{pivot:[0,-18],tip:[0,0]},
+  mortar:{pivot:[-2,-13],tip:[4,-27]},
+  poison:{pivot:[0,-16],tip:[0,-20]},
+  support:{pivot:[0,-16],tip:[0,-10]},
+  laser:{pivot:[-4,-16],tip:[36,0]},
+  drone:{pivot:[0,-18],tip:[12,-16]},
+  arc:{pivot:[0,-18],tip:[0,0]},
+  railgun:{pivot:[-4,-16],tip:[56,0]},
+  plasma:{pivot:[-3,-16],tip:[38,0]},
+  orbital:{pivot:[0,-24],tip:[0,-39]},
+  gravity:{pivot:[0,-15],tip:[0,-24]},
+  chrono:{pivot:[0,-20],tip:[0,-29]},
+  mine:{pivot:[0,-17],tip:[0,-24]},
+  shield:{pivot:[0,-18],tip:[0,-12]},
+  emp:{pivot:[0,-19],tip:[0,0]},
+  phoenix:{pivot:[-2,-14],tip:[28,-1]},
+  void:{pivot:[0,-18],tip:[0,-22]},
+  quantum:{pivot:[-3,-16],tip:[38,0]},
+  storm:{pivot:[0,-19],tip:[0,0]},
+  bio:{pivot:[0,-17],tip:[0,-13]},
+  war:{pivot:[0,-18],tip:[19,-20]},
+  arcane:{pivot:[0,-18],tip:[0,-21]},
+  crystal:{pivot:[0,-18],tip:[0,-16]},
+  sentinel:{pivot:[0,-18],tip:[0,-14]},
+  guardian:{pivot:[0,-18],tip:[0,-14]},
+  blackhole:{pivot:[0,-18],tip:[0,-20]},
+  meteor:{pivot:[-2,-14],tip:[4,-29]},
+  antiair:{pivot:[-4,-16],tip:[38,0]},
+  healer:{pivot:[0,-18],tip:[0,-14]},
+  artillery:{pivot:[-4,-16],tip:[47,0]},
+  soundwave:{pivot:[0,-18],tip:[0,-17]},
+  mirror:{pivot:[0,-18],tip:[0,-16]},
+  portal:{pivot:[0,-18],tip:[0,-17]},
+  summoner:{pivot:[0,-18],tip:[0,-17]},
+  mech:{pivot:[-3,-16],tip:[39,0]},
+  missile:{pivot:[0,-18],tip:[0,-34]},
+  magnetic:{pivot:[0,-19],tip:[0,0]},
+  radiation:{pivot:[0,-18],tip:[0,-20]},
+  timebomb:{pivot:[0,-17],tip:[0,-25]},
+  swarm:{pivot:[0,-18],tip:[0,-20]},
+  flak:{pivot:[-4,-16],tip:[40,0]},
+  ghost:{pivot:[0,-18],tip:[0,-21]},
+  singularity:{pivot:[0,-18],tip:[0,-21]},
+  sunforge:{pivot:[-2,-14],tip:[30,-1]}
+ };
+ const DRIVE = {
+  runner:'walker',grunt:'walker',brute:'tracked',swarm:'crawler',shield:'tracked',regen:'walker',
+  flyer:'flight',splitter:'crawler',healer:'walker',saboteur:'tracked',mini:'crawler',
+  invisible:'hover',teleporter:'hover',generator:'tracked',explosive:'tracked',phase:'hover',
+  burrower:'crawler',parasite:'crawler',mimic:'walker',juggernaut:'tracked',wraith:'hover',
+  siege:'tracked',voidbeast:'crawler',titan:'tracked',swarmqueen:'crawler',healerelite:'walker',
+  shieldedelite:'tracked',flyerelite:'flight',splitterelite:'crawler',frostguard:'tracked',
+  mechguard:'tracked',iron_colossus:'tracked',swarm_queen:'crawler',frost_titan:'tracked',
+  void_destroyer:'hover',inferno_dragon:'flight',cyber_overlord:'tracked',ancient_guardian:'tracked',
+  storm_leviathan:'flight',devourer:'crawler',final_architect:'hover',eclipse:'hover',
+  mirror_king:'walker',hive_mother:'crawler',commander:'tracked',secret_boss:'hover',
+  micro_interceptor:'flight'
+ };
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ const mapProfile=map=>{
+  const id=map?.id||'meadow';
+  if(WAVE_PROFILES[id])return id;
+  const hint=(map?.biome+' '+map?.art+' '+map?.name).toLowerCase();
+  return /desert|dune|sand/.test(hint)?'dunes':/cyber|neon|city/.test(hint)?'neon':'meadow';
+ };
+ function buildWaveQueue(g) {
+  const id=mapProfile(g.map),profile=WAVE_PROFILES[id],wave=clamp(g.wave,1,MIN_WAVES);
+  const pool=profile[wave-1]||profile[profile.length-1];
+  const count=Math.min(12+Math.floor(wave*1.25),36);
+  const queue=Array.from({length:count},(_,i)=>pool[(i*3+wave)%pool.length]);
+  const boss=MAP_BOSSES[id][wave];
+  if(boss)queue.splice(Math.floor(queue.length*.72),0,boss);
+  if(g.challenge?.bossRush){
+   queue.splice(Math.floor(queue.length*.5),0,wave%2===0?'frost_titan':'iron_colossus');
+  }
+  if(g.modifiers?.includes('elite'))queue.splice(Math.floor(queue.length*.7),0,'juggernaut','healerelite','flyerelite');
+  if(g.modifiers?.includes('dense'))queue.push(...queue.slice(0,Math.ceil(queue.length*.3)));
+  if(g.modifiers?.includes('swift'))queue.push('runner','flyer');
+  if(g.secretBossPending)queue.unshift('secret_boss');
+  return queue;
+ }
+
+ const previousStartGame=startGame;
+ startGame=function(mode=selectedMode,mapId=selectedMapId){
+  previousStartGame(mode,mapId);
+  if(!game)return;
+  if(game.mode!=='endless'){
+   game.targetWaves=MIN_WAVES;
+   if(game.campaignMission)game.campaignMission.waves=MIN_WAVES;
+   if(game.challenge)game.challenge.waves=MIN_WAVES;
+  }
+  game.waveProfile=mapProfile(game.map);
+  game.upgradePanelDismissed=false;
+  if(typeof syncHud==='function')syncHud();
+ };
+ const previousStartWave=startWave;
+ startWave=function(){
+  const oldWave=game?.wave||0;
+  previousStartWave();
+  if(!game||!game.waveActive||game.wave===oldWave)return;
+  const previousQueue=game.spawnQueue||[];
+  const secret=previousQueue.filter(x=>x==='secret_boss');
+  game.spawnQueue=buildWaveQueue(game);
+  if(secret.length)game.spawnQueue.unshift(...secret);
+  game.waveProfile=mapProfile(game.map);
+  const status=document.getElementById('battle-status');
+  if(status)status.textContent='Wave '+game.wave+' · '+game.waveProfile.toUpperCase();
+  if(typeof syncHud==='function')syncHud();
+ };
+
+ function muzzleFor(tower,angle=tower.rotation||0) {
+  const spec=MUZZLE[tower.type]||{pivot:[-4,-13],tip:[35,0]};
+  const [px,py]=spec.pivot,[tx,ty]=spec.tip,c=Math.cos(angle),s=Math.sin(angle);
+  const localX=tx*c-ty*s,localY=tx*s+ty*c;
+  return {x:tower.x+px+localX,y:tower.y+py+localY,angle};
+ }
+ const previousFireTower=fireTower;
+ fireTower=function(tower,dt){
+  if(!game||!tower)return;
+  if((tower.frozenUntil||0)>game.time)return;
+  const def=getTower(tower.type),stats=getTowerStats(tower);
+  const target=def&&def.projectile!=='none'&&chooseTarget(tower,stats.range);
+  let aimAngle=tower.rotation||0;
+  if(target){
+   const spec=MUZZLE[tower.type]||{pivot:[-4,-13],tip:[35,0]};
+   aimAngle=Math.atan2(target.y-(tower.y+spec.pivot[1]),target.x-(tower.x+spec.pivot[0]));
+  }
+  const beforeProjectiles=game.projectiles.length,beforeEffects=game.effects.length;
+  let effectiveDt=dt;
+  if((tower.attackSlowUntil||0)>game.time)effectiveDt*=.48;
+  previousFireTower(tower,effectiveDt);
+  if(target){
+   tower.rotation=aimAngle;
+   const muzzle=muzzleFor(tower,aimAngle);
+   for(let i=beforeProjectiles;i<game.projectiles.length;i++){
+    const p=game.projectiles[i];
+    if(p.from!==tower.uid)continue;
+    p.x=muzzle.x;p.y=muzzle.y;p._prev={x:muzzle.x,y:muzzle.y};
+    p.lastX=target.x;p.lastY=target.y;p.direction=aimAngle;
+   }
+   for(let i=beforeEffects;i<game.effects.length;i++){
+    const fx=game.effects[i];
+    if(fx.type==='beam'&&Math.hypot(fx.x-tower.x,fx.y-tower.y)<1){
+     fx.x=muzzle.x;fx.y=muzzle.y;
+    }
+   }
+   tower._lastMuzzle={x:muzzle.x,y:muzzle.y,angle:aimAngle};
+  }
+ };
+
+ function bossEffect(enemy,text,color) {
+  if(game?.floating)game.floating.push({x:enemy.x,y:enemy.y-42,text,color,life:1.35,max:1.35,size:13});
+  if(game?.effects)game.effects.push({type:'boss',x:enemy.x,y:enemy.y,life:.8,max:.8,color});
+  if(typeof VFX!=='undefined'&&VFX.emit)VFX.emit(enemy.x,enemy.y,color,18,100,.5,3,true);
+ }
+ function freezeTowers(enemy,radius=178,duration=3.25) {
+  let affected=0;
+  for(const tower of game.towers){
+   if(Math.hypot(tower.x-enemy.x,tower.y-enemy.y)>radius)continue;
+   tower.frozenUntil=Math.max(tower.frozenUntil||0,game.time+duration);
+   game.effects.push({type:'freeze',x:tower.x,y:tower.y,life:duration,max:duration,color:'#8feaff'});
+   affected++;
+  }
+  bossEffect(enemy,'TOWER FREEZE · '+affected,'#8feaff');
+ }
+ function slowTowers(enemy,radius=165,duration=4.5) {
+  let affected=0;
+  for(const tower of game.towers){
+   if(Math.hypot(tower.x-enemy.x,tower.y-enemy.y)>radius)continue;
+   tower.attackSlowUntil=Math.max(tower.attackSlowUntil||0,game.time+duration);
+   affected++;
+  }
+  bossEffect(enemy,'SYSTEM DISRUPTION · '+affected,'#c58bff');
+ }
+ function activateBossAbility(enemy) {
+  if(!game||!enemy||enemy.hp<=0)return;
+  const id=enemy.type;
+  if(id==='frost_titan'||id==='final_architect'||id==='eclipse'){
+   freezeTowers(enemy,id==='final_architect'?205:178,3.25);
+  }else if(id==='cyber_overlord'){
+   slowTowers(enemy,165,4.5);
+  }else if(id==='storm_leviathan'){
+   for(const tower of game.towers)if(Math.hypot(tower.x-enemy.x,tower.y-enemy.y)<145)tower.jammed=Math.max(tower.jammed||0,1.45);
+   bossEffect(enemy,'STORM EMP PULSE','#8bcfff');
+  }else if(id==='inferno_dragon'){
+   slowTowers(enemy,138,3.2);
+   game.effects.push({type:'burst',x:enemy.x,y:enemy.y,life:.6,max:.6,color:'#ff8b52'});
+  }else if(id==='iron_colossus'){
+   enemy.speedBoostUntil=game.time+2.8;
+   enemy.speedBoostMultiplier=1.35;
+   bossEffect(enemy,'SIEGE SURGE','#ff8a78');
+  }else if(id==='swarm_queen'||id==='swarmqueen'||id==='hive_mother'){
+   spawnEnemy('swarm');spawnEnemy('swarm');spawnEnemy('flyer');
+   bossEffect(enemy,'SWARM REINFORCEMENTS','#b7e779');
+  }else if(id==='ancient_guardian'){
+   enemy.shield=Math.min(enemy.maxShield||900,(enemy.shield||0)+180);
+   bossEffect(enemy,'AEGIS RECHARGE','#f0d99a');
+  }else if(id==='devourer'){
+   const prey=game.enemies.find(other=>other.uid!==enemy.uid&&!other.boss&&other.hp>0&&Math.hypot(other.x-enemy.x,other.y-enemy.y)<115);
+   if(prey){enemy.hp=Math.min(enemy.maxHp,enemy.hp+Math.min(230,prey.hp));prey.hp=0;}
+   bossEffect(enemy,'CONSUME','#a8df9b');
+  }else if(id==='void_destroyer'){
+   const path=enemy.path||game.map.path;
+   enemy.waypoint=Math.min(path.length-1,enemy.waypoint+1);
+   enemy.x=path[Math.max(0,enemy.waypoint-1)][0];enemy.y=path[Math.max(0,enemy.waypoint-1)][1];
+   bossEffect(enemy,'PHASE SHIFT','#b99aff');
+  }else{
+   slowTowers(enemy,150,2.5);
+  }
+ }
+ const previousUpdateEnemies=updateEnemies;
+ updateEnemies=function(dt){
+  previousUpdateEnemies(dt);
+  if(!game||game.status!=='playing')return;
+  for(const enemy of game.enemies){
+   if(!enemy.boss||enemy.hp<=0)continue;
+   enemy.bossAbilityTimer=(enemy.bossAbilityTimer??4.5)-dt;
+   if(enemy.bossAbilityTimer<=0){
+    activateBossAbility(enemy);
+    enemy.bossAbilityTimer=9.5;
+   }
+   if(enemy.speedBoostUntil&&enemy.speedBoostUntil>game.time){
+    enemy.speed=Math.max(enemy.speed||0,(ENEMIES[enemy.type]?.speed||18)*1.35);
+   }else if(enemy.speedBoostUntil){
+    enemy.speedBoostUntil=0;
+    if(enemy.baseSpeed)enemy.speed=enemy.baseSpeed;
+   }
+  }
+ };
+ const previousUpdateGame=updateGame;
+ updateGame=function(dt){
+  previousUpdateGame(dt);
+  if(!game)return;
+  for(const tower of game.towers){
+   if(tower.frozenUntil&&tower.frozenUntil<=game.time)tower.frozenUntil=0;
+   if(tower.attackSlowUntil&&tower.attackSlowUntil<=game.time)tower.attackSlowUntil=0;
+  }
+ };
+
+ const previousDrawTower=VFX.drawTower;
+ VFX.drawTower=function(c,t){
+  previousDrawTower(c,t);
+  if((t.frozenUntil||0)>game.time){
+   c.save();c.translate(t.x,t.y);
+   c.globalAlpha=.72;c.strokeStyle='#9ceaff';c.fillStyle='rgba(99,218,255,.13)';c.lineWidth=2;
+   c.shadowColor='#75ddff';c.shadowBlur=12;
+   c.beginPath();c.arc(0,0,28+Math.sin(VFX.time*7)*2,0,Math.PI*2);c.fill();c.stroke();
+   for(let i=0;i<6;i++){const a=i*Math.PI/3+VFX.time*.25;c.beginPath();c.moveTo(Math.cos(a)*17,Math.sin(a)*17);c.lineTo(Math.cos(a)*29,Math.sin(a)*29);c.stroke();}
+   c.restore();
+  }else if((t.attackSlowUntil||0)>game.time){
+   c.save();c.translate(t.x,t.y);c.globalAlpha=.75;c.strokeStyle='#c7a2ff';c.lineWidth=2;
+   c.setLineDash([3,3]);c.beginPath();c.arc(0,0,25,0,Math.PI*2);c.stroke();c.setLineDash([]);c.restore();
+  }
+ };
+
+ const previousDrawEnemy=VFX.drawEnemy;
+ VFX.drawEnemy=function(c,e){
+  previousDrawEnemy(c,e);
+  const type=e.type,drive=DRIVE[type]||(ENEMIES[type]?.flying?'flight':ENEMIES[type]?.mechanical?'tracked':'walker');
+  const r=e.radius||11,phase=VFX.time*7+(Number(e.uid)||0)*.7,step=Math.sin(phase)*.34;
+  c.save();c.translate(e.x,e.y);
+  if(drive==='tracked'){
+   for(const side of [-1,1]){
+    const x=side*(r*.78),y=r*.42;
+    c.fillStyle='#152a3b';c.strokeStyle='#c4d3dc';c.lineWidth=1.2;
+    c.beginPath();c.roundRect(x-3,y-5,6,10,3);c.fill();c.stroke();
+    for(let n=0;n<3;n++){c.fillStyle='#8199a8';c.beginPath();c.arc(x,y-3+n*3,1.25,0,Math.PI*2);c.fill();}
+    c.strokeStyle='rgba(227,241,248,.75)';c.beginPath();c.moveTo(x-2,y-6);c.lineTo(x+2,y+6);c.stroke();
+   }
+  }else if(drive==='flight'){
+   c.strokeStyle='rgba(222,246,255,.9)';c.fillStyle='rgba(126,220,255,.55)';c.lineWidth=1.5;
+   if(/dragon|leviathan/.test(type)){
+    for(const side of [-1,1]){c.beginPath();c.moveTo(side*r*.35,-r*.1);c.quadraticCurveTo(side*r*1.2,-r*1.5* Math.abs(Math.sin(phase)),side*r*1.55,-r*.35);c.quadraticCurveTo(side*r*.85,r*.25,side*r*.35,-r*.1);c.fill();c.stroke();}
+   }else{
+    c.beginPath();c.ellipse(0,-r*.65,r*.95,2.2,0,0,Math.PI*2);c.fill();c.stroke();
+    for(const side of [-1,1]){c.beginPath();c.moveTo(side*r*.45,-r*.55);c.lineTo(side*r*.9,-r*1.25);c.stroke();}
+   }
+   for(const side of [-1,1]){c.fillStyle='#b9f3ff';c.beginPath();c.arc(side*r*.72,r*.5,2,0,Math.PI*2);c.fill();}
+  }else if(drive==='hover'){
+   c.strokeStyle='rgba(159,224,255,.8)';c.fillStyle='rgba(91,194,255,.14)';c.lineWidth=1.3;
+   c.beginPath();c.ellipse(0,r*.7,r*.95,3+Math.sin(phase)*1.2,0,0,Math.PI*2);c.fill();c.stroke();
+   for(const side of [-1,1]){c.fillStyle='#9ceaff';c.globalAlpha=.7+.25*Math.sin(phase+side);c.fillRect(side*r*.48,r*.55,3,5+Math.sin(phase)*2);}
+  }else if(drive==='crawler'){
+   c.strokeStyle='#273c4b';c.lineWidth=2.2;
+   for(let i=0;i<3;i++)for(const side of [-1,1]){
+    const x=side*r*.35,y=(i-1)*r*.42;
+    c.beginPath();c.moveTo(x,y);c.lineTo(x+side*(r*.55+step*3),y+step*r);c.lineTo(x+side*(r*.85+step*3),y+r*.58+step*r);c.stroke();
+   }
+  }else{
+   c.strokeStyle='#293d4e';c.lineWidth=2;
+   for(let i=0;i<2;i++)for(const side of [-1,1]){
+    const x=side*r*.36,y=-r*.1+i*r*.45,reach=side*(r*.55+step*2.5);
+    c.beginPath();c.moveTo(x,y);c.lineTo(x+reach,y+r*.35+step*r*.45);c.lineTo(x+reach*1.12,y+r*.72+step*r*.45);c.stroke();
+    c.fillStyle='#c2d2dc';c.beginPath();c.arc(x+reach*1.12,y+r*.72+step*r*.45,1.5,0,Math.PI*2);c.fill();
+   }
+  }
+  c.restore();
+ };
+
+ function installUpgradePanelControls(){
+  const panel=document.querySelector('.command-panel');
+  if(!panel||!panel.classList.contains('tower-upgrades-open'))return;
+  const heading=panel.querySelector('.panel-heading');
+  if(!heading)return;
+  let close=heading.querySelector('[data-action="close-upgrades"]');
+  if(!close){
+   close=document.createElement('button');close.type='button';close.className='upgrade-panel-close';
+   close.dataset.action='close-upgrades';close.setAttribute('aria-label','Close Tower Upgrades');close.textContent='×';
+   heading.appendChild(close);
+  }
+  heading.classList.add('upgrade-panel-drag-handle');
+  panel.classList.add('tower-upgrades-movable');
+  panel.classList.toggle('tower-upgrades-dismissed',!!game?.upgradePanelDismissed);
+  if(!panel.dataset.dragReady){
+   panel.dataset.dragReady='1';
+   let drag=null;
+   heading.addEventListener('pointerdown',event=>{
+    if(event.target.closest('button,input,select,textarea,a,[data-action]'))return;
+    if(event.button!==0&&event.pointerType!=='touch')return;
+    const rect=panel.getBoundingClientRect();
+    panel.style.position='fixed';panel.style.transform='none';
+    panel.style.left=rect.left+'px';panel.style.top=rect.top+'px';panel.style.right='auto';panel.style.bottom='auto';
+    drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top};
+    try{heading.setPointerCapture(event.pointerId);}catch(error){}
+    event.preventDefault();
+   });
+   heading.addEventListener('pointermove',event=>{
+    if(!drag||drag.id!==event.pointerId)return;
+    const rect=panel.getBoundingClientRect(),left=drag.left+event.clientX-drag.startX,top=drag.top+event.clientY-drag.startY;
+    panel.style.left=clamp(left,8,Math.max(8,innerWidth-rect.width-8))+'px';
+    panel.style.top=clamp(top,8,Math.max(8,innerHeight-rect.height-8))+'px';
+   });
+   const stop=event=>{if(drag&&drag.id===event.pointerId)drag=null;};
+   heading.addEventListener('pointerup',stop);heading.addEventListener('pointercancel',stop);
+  }
+  if(!panel.dataset.resizeReady){
+   panel.dataset.resizeReady='1';
+   window.addEventListener('resize',()=>{
+    if(!panel.isConnected||!panel.classList.contains('tower-upgrades-open'))return;
+    const rect=panel.getBoundingClientRect();
+    panel.style.left=clamp(rect.left,8,Math.max(8,innerWidth-rect.width-8))+'px';
+    panel.style.top=clamp(rect.top,8,Math.max(8,innerHeight-rect.height-8))+'px';
+   });
+  }
+ }
+ const previousRenderCommand=renderCommandPanel;
+ renderCommandPanel=function(){
+  previousRenderCommand();
+  const panel=document.querySelector('.command-panel');
+  if(!panel)return;
+  if(game?.upgradePanelDismissed&&panel.classList.contains('tower-upgrades-open')){
+   panel.classList.add('tower-upgrades-dismissed');
+   return;
+  }
+  if(panel.classList.contains('tower-upgrades-open')){
+   game.upgradePanelDismissed=false;
+   installUpgradePanelControls();
+  }
+ };
+ const previousCanvasClick=onCanvasClick;
+ onCanvasClick=function(event){
+  let hit=null;
+  if(game&&event&&typeof VFX.clientToScreen==='function'){
+   const screen=VFX.clientToScreen(event.clientX,event.clientY);
+   const world=VFX.screenToWorld(screen.x,screen.y);
+   hit=game.towers.find(t=>Math.hypot(t.x-world.x,t.y-world.y)<25)||null;
+  }
+  previousCanvasClick(event);
+  if(hit&&game?.selectedTowerUid===hit.uid){
+   game.upgradePanelDismissed=false;
+   renderCommandPanel();
+  }
+ };
+ if(app&&!app.dataset.upgradeCloseReady){
+  app.dataset.upgradeCloseReady='1';
+  app.addEventListener('click',event=>{
+   const close=event.target.closest('[data-action="close-upgrades"]');
+   if(!close)return;
+   event.preventDefault();event.stopPropagation();
+   if(game)game.upgradePanelDismissed=true;
+   const panel=close.closest('.command-panel');
+   panel?.classList.add('tower-upgrades-dismissed');
+  },true);
+ }
+ window.TOWER_IMPROVEMENTS_AUDIT={
+  minWaves:MIN_WAVES,
+  mapProfiles:Object.keys(WAVE_PROFILES),
+  muzzleTypes:Object.keys(MUZZLE),
+  enemyDriveTypes:Object.keys(DRIVE),
+  buildWaveQueue,
+  muzzleFor,
+  activateBossAbility,
+  freezeTowers
+ };
+ window.TOWER_ENEMY_DRIVE_AUDIT=Object.keys(DRIVE);
+})();
