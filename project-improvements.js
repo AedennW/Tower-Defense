@@ -428,8 +428,8 @@
     if(event.target.closest('button,input,select,textarea,a,[data-action]'))return;
     if(event.button!==0&&event.pointerType!=='touch')return;
     const rect=panel.getBoundingClientRect();
-    panel.style.position='fixed';panel.style.transform='none';
-    panel.style.left=rect.left+'px';panel.style.top=rect.top+'px';panel.style.right='auto';panel.style.bottom='auto';
+    panel.style.setProperty('position','fixed','important');panel.style.setProperty('transform','none','important');
+    panel.style.setProperty('left',rect.left+'px','important');panel.style.setProperty('top',rect.top+'px','important');panel.style.setProperty('right','auto','important');panel.style.setProperty('bottom','auto','important');
     drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top};debug.started++;
     try{heading.setPointerCapture(event.pointerId);}catch(error){}
     event.preventDefault();
@@ -440,8 +440,8 @@
     const debug=window.__UPGRADE_DRAG_DEBUG||(window.__UPGRADE_DRAG_DEBUG={down:0,started:0,moved:0,moveIgnored:0,touchStart:0,touchMove:0});
     if(!drag||drag.id!==event.pointerId){debug.moveIgnored++;return;}debug.moved++;
     const rect=panel.getBoundingClientRect(),left=drag.left+event.clientX-drag.startX,top=drag.top+event.clientY-drag.startY;
-    panel.style.left=clamp(left,8,Math.max(8,innerWidth-rect.width-8))+'px';
-    panel.style.top=clamp(top,8,Math.max(8,innerHeight-rect.height-8))+'px';
+    panel.style.setProperty('left',clamp(left,8,Math.max(8,innerWidth-rect.width-8))+'px','important');
+    panel.style.setProperty('top',clamp(top,8,Math.max(8,innerHeight-rect.height-8))+'px','important');
    };
    heading.addEventListener('pointermove',movePointer);
    document.addEventListener('pointermove',movePointer);
@@ -465,8 +465,8 @@
     if(!touchDrag)return;
     const point=event.touches[0];if(!point)return;
     const rect=panel.getBoundingClientRect();
-    panel.style.left=clamp(touchDrag.left+point.clientX-touchDrag.startX,8,Math.max(8,innerWidth-rect.width-8))+'px';
-    panel.style.top=clamp(touchDrag.top+point.clientY-touchDrag.startY,8,Math.max(8,innerHeight-rect.height-8))+'px';
+    panel.style.setProperty('left',clamp(touchDrag.left+point.clientX-touchDrag.startX,8,Math.max(8,innerWidth-rect.width-8))+'px','important');
+    panel.style.setProperty('top',clamp(touchDrag.top+point.clientY-touchDrag.startY,8,Math.max(8,innerHeight-rect.height-8))+'px','important');
     event.preventDefault();
    };
    heading.addEventListener('touchmove',moveTouch,{passive:false});
@@ -482,8 +482,8 @@
    window.addEventListener('resize',()=>{
     if(!panel.isConnected||!panel.classList.contains('tower-upgrades-open'))return;
     const rect=panel.getBoundingClientRect();
-    panel.style.left=clamp(rect.left,8,Math.max(8,innerWidth-rect.width-8))+'px';
-    panel.style.top=clamp(rect.top,8,Math.max(8,innerHeight-rect.height-8))+'px';
+    panel.style.setProperty('left',clamp(rect.left,8,Math.max(8,innerWidth-rect.width-8))+'px','important');
+    panel.style.setProperty('top',clamp(rect.top,8,Math.max(8,innerHeight-rect.height-8))+'px','important');
    });
   }
  }
