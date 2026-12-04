@@ -422,8 +422,9 @@
    panel.dataset.dragReady='1';
    let drag=null;
    heading.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='touch')return;
     if(event.target.closest('button,input,select,textarea,a,[data-action]'))return;
-    if(event.button!==0&&event.pointerType!=='touch')return;
+    if(event.button!==0)return;
     const rect=panel.getBoundingClientRect();
     panel.style.position='fixed';panel.style.transform='none';
     panel.style.left=rect.left+'px';panel.style.top=rect.top+'px';panel.style.right='auto';panel.style.bottom='auto';
@@ -442,13 +443,16 @@
    const stop=event=>{if(drag&&drag.id===event.pointerId)drag=null;};
    heading.addEventListener('pointerup',stop);heading.addEventListener('pointercancel',stop);
    let touchDrag=null;
-   heading.addEventListener('touchstart',event=>{
+   const startTouch=event=>{
+    if(!panel.isConnected||!panel.classList.contains('tower-upgrades-open'))return;
     if(event.target.closest('button,input,select,textarea,a,[data-action]'))return;
+    if(event.target.closest('.upgrade-panel-drag-handle')!==heading)return;
     const point=event.touches[0];if(!point)return;
     const rect=panel.getBoundingClientRect();
     touchDrag={startX:point.clientX,startY:point.clientY,left:rect.left,top:rect.top};
     event.preventDefault();
-   },{passive:false});
+   };
+   document.addEventListener('touchstart',startTouch,{capture:true,passive:false});
    const moveTouch=event=>{
     if(!touchDrag)return;
     const point=event.touches[0];if(!point)return;
@@ -458,10 +462,12 @@
     event.preventDefault();
    };
    heading.addEventListener('touchmove',moveTouch,{passive:false});
-   document.addEventListener('touchmove',moveTouch,{passive:false});
+   document.addEventListener('touchmove',moveTouch,{capture:true,passive:false});
    const stopTouch=()=>{touchDrag=null;};
    heading.addEventListener('touchend',stopTouch,{passive:true});
    heading.addEventListener('touchcancel',stopTouch,{passive:true});
+   document.addEventListener('touchend',stopTouch,{capture:true,passive:true});
+   document.addEventListener('touchcancel',stopTouch,{capture:true,passive:true});
   }
   if(!panel.dataset.resizeReady){
    panel.dataset.resizeReady='1';
