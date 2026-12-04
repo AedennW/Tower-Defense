@@ -154,7 +154,7 @@ fireTower=function(t,dt){
  if(e.pierce){const hits=game.enemies.filter(x=>x.uid!==target.uid&&x.hp>0&&pointSegmentDistance(x.x,x.y,t.x,t.y,target.x,target.y)<Math.max(12,x.radius)).slice(0,e.pierce);hits.forEach(x=>applyDamage(x,getTowerStats(t).damage*.45,def.damageType,t));}
  if(t.evolved&&t.masteryAbility&&t._masteryCooldown<=0){t._masteryCooldown=8;applyDamage(target,getTowerStats(t).damage*.75,def.damageType,t);if(VFX?.burst)VFX.burst(t.x,t.y,def.color,true);}
 };
-const oldRenderCommand=renderCommandPanel;
+const oldRenderCommand=(typeof VUI!=='undefined'&&VUI.original?.renderCommandPanel)||renderCommandPanel;
 renderCommandPanel=function(){
  oldRenderCommand();
  const t=game?.towers.find(x=>x.uid===game.selectedTowerUid),body=document.getElementById('command-body');
@@ -216,7 +216,7 @@ renderCommandPanel=function(){
   c.restore();
  }
 };
-const oldRenderList=renderTowerList;
+const oldRenderList=(typeof VUI!=='undefined'&&VUI.original?.renderTowerList)||renderTowerList;
 renderTowerList=function(){
  oldRenderList();const list=document.getElementById('tower-list');if(!list)return;
  list.querySelectorAll('.tower-option').forEach(b=>{
@@ -230,7 +230,7 @@ renderTowerList=function(){
   }
  });
 };
-const oldRenderGame=renderGame;
+const oldRenderGame=(typeof VUI!=='undefined'&&VUI.original?.renderGame)||renderGame;
 renderGame=function(){
  oldRenderGame();
  const group=document.querySelector('.battle-controls .control-group');
