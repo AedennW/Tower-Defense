@@ -200,7 +200,7 @@ renderCommandPanel=function(){
  '<p class="upgrade-description">'+def.description+'</p><div class="upgrade-trait"><span>SPECIAL SYSTEM</span><b>'+def.special+'</b></div>'+
  '<div class="upgrade-trait"><span>TARGETING MODE</span><b>'+t.targeting+'</b></div>'+
  '<button class="button secondary full upgrade-target-button" data-action="targeting">Change targeting ↻</button>'+
- '<div class="upgrade-evolution-card"><div><b>'+(t.evolved?'EVOLUTION ACTIVE':'NEXT EVOLUTION')+'</b><small>'+(t.evolved?'Advanced vehicle form and periodic signature strike.':'Five research ranks required · '+money(evolutionCost)+' credits.')+'</small></div><button class="button '+(t.evolved?'secondary':'primary')+'" data-action="tower-evolve" '+(t.evolved||total<5||game.coins<evolutionCost?'disabled':'')+'>'+(t.evolved?'EVOLVED':'◈ '+money(evolutionCost))+'</button></div>'+
+ '<div class="upgrade-evolution-card mastery-evolution"><div><b>'+(t.evolved?'EVOLUTION ACTIVE':'NEXT EVOLUTION')+'</b><small>'+(t.evolved?'Advanced vehicle form and periodic signature strike.':'Five research ranks required · '+money(evolutionCost)+' credits.')+'</small></div><button class="button '+(t.evolved?'secondary':'primary')+'" data-action="tower-evolve" '+(t.evolved||total<5||game.coins<evolutionCost?'disabled':'')+'>'+(t.evolved?'EVOLVED':'◈ '+money(evolutionCost))+'</button></div>'+
  '<button class="button danger full upgrade-sell-button" data-action="sell-tower">Sell platform · '+money(sale)+'</button>'+
  '</section>';
  body.classList.add('tower-upgrade-console');
