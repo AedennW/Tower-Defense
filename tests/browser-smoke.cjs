@@ -150,9 +150,13 @@ async function startMission(page, mode, mapId) {
       const client={x:view.left+view.width*.72,y:view.top+view.height*.34};
       const screen=VFX.clientToScreen(client.x,client.y);
       const wheelWorld=VFX.screenToWorld(screen.x,screen.y);
-      const wheel = (deltaY) => cv.dispatchEvent(new WheelEvent('wheel',{
-        deltaY,clientX:client.x,clientY:client.y,bubbles:true,cancelable:true
-      }));
+      const wheel = (deltaY) => {
+        const event=new WheelEvent('wheel',{
+          deltaY,clientX:client.x,clientY:client.y,bubbles:true,cancelable:true
+        });
+        cv.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
       const firstWheelPrevented=wheel(-120);
       wheel(-120);
       const target={scale:VFX.camera.targetScale,x:VFX.camera.targetX,y:VFX.camera.targetY};
