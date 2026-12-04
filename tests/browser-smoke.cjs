@@ -676,11 +676,9 @@ async function startMission(page, mode, mapId) {
     assert(!!mobilePanelStart,'Mobile Tower Upgrades panel or close button did not open.');
     const mobileDragMoved=await mobilePage.evaluate(({x,y,before})=>{
       const heading=document.querySelector('.command-panel .panel-heading');
-      const start=new Touch({identifier:81,target:heading,clientX:x,clientY:y});
-      heading.dispatchEvent(new TouchEvent('touchstart',{touches:[start],changedTouches:[start],bubbles:true,cancelable:true}));
-      const moved=new Touch({identifier:81,target:heading,clientX:x-35,clientY:y+36});
-      document.dispatchEvent(new TouchEvent('touchmove',{touches:[moved],changedTouches:[moved],bubbles:true,cancelable:true}));
-      document.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[moved],bubbles:true,cancelable:true}));
+      heading.dispatchEvent(new PointerEvent('pointerdown',{pointerId:81,pointerType:'touch',button:0,clientX:x,clientY:y,bubbles:true,cancelable:true}));
+      document.dispatchEvent(new PointerEvent('pointermove',{pointerId:81,pointerType:'touch',button:0,clientX:x-35,clientY:y+36,bubbles:true,cancelable:true}));
+      document.dispatchEvent(new PointerEvent('pointerup',{pointerId:81,pointerType:'touch',button:0,clientX:x-35,clientY:y+36,bubbles:true,cancelable:true}));
       const r=document.querySelector('.command-panel').getBoundingClientRect();
       return {moved:Math.hypot(r.left-before.left,r.top-before.top)>15,before,after:r.toJSON()};
     },mobilePanelStart);
