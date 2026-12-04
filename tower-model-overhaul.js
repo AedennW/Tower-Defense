@@ -605,6 +605,107 @@
     c.restore();
   }
 
+  // Each platform now sits on a purpose-built vehicle running gear. The
+  // weapon silhouettes above remain tower-specific; this pass gives every
+  // chassis its own track, wheel, hover or multi-pod propulsion arrangement.
+  const VEHICLE_FRAMES = {
+    scout:[0,36,10,0], rapid:[0,40,12,1], cannon:[0,44,14,2], sniper:[1,36,10,3],
+    frost:[2,40,11,4], flame:[1,40,13,5], tesla:[3,36,11,0], mortar:[0,44,13,1],
+    poison:[2,38,11,2], support:[3,40,10,3], laser:[1,40,11,4], drone:[2,42,11,5],
+    arc:[3,38,11,0], railgun:[0,46,11,1], plasma:[2,40,12,2], orbital:[3,44,11,3],
+    gravity:[2,38,12,4], chrono:[1,36,11,5], mine:[0,42,13,0], shield:[2,40,12,1],
+    emp:[3,38,11,2], phoenix:[2,42,13,3], void:[3,44,12,4], quantum:[1,38,11,5],
+    storm:[0,42,12,0], bio:[2,40,13,1], war:[0,46,14,2], arcane:[3,38,11,3],
+    crystal:[2,42,12,4], sentinel:[0,44,14,5], guardian:[0,46,15,0], blackhole:[2,42,12,1],
+    meteor:[0,44,15,2], antiair:[1,40,11,3], healer:[3,38,11,4], artillery:[0,48,15,5],
+    soundwave:[2,42,12,0], mirror:[1,40,11,1], portal:[3,42,12,2], summoner:[2,38,11,3],
+    mech:[0,46,15,4], missile:[0,44,13,5], magnetic:[2,42,11,0], radiation:[3,40,13,1],
+    timebomb:[0,42,14,2], swarm:[1,38,11,3], flak:[0,46,13,4], ghost:[2,40,11,5],
+    singularity:[3,44,13,0], sunforge:[0,46,15,1]
+  };
+
+  function drawVehicleChassis(c, t, color, phase) {
+    const frame = VEHICLE_FRAMES[t.type] || [0,40,12,0];
+    const [drive,width,height,shape] = frame;
+    const level = t.level || 1;
+    const left = -width / 2;
+    const pod = (width - 7) / 2;
+    c.save();
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+
+    // Propulsion is deliberately drawn first so the armored hull overlaps it.
+    if (drive === 0) {
+      tread(c, left, 5, pod, height, phase * 1.15);
+      tread(c, 3.5, 5, pod, height, phase * 1.15);
+      for (let side of [-1,1]) {
+        const x = side * (width * .39);
+        line(c,x,6,x+side*2,13,'#d8e5eb',1);
+        bolt(c,x,8,1.1);
+      }
+    } else if (drive === 1) {
+      for (let side of [-1,1]) {
+        const x = side * (width * .43);
+        plate(c,x-3.5,-8,7,26,3,'#8da4b2','#172c3d');
+        for (let j=0;j<4;j++) {
+          const y=-5+j*6.2;
+          c.fillStyle='#172938';c.strokeStyle='#b4c7d1';c.lineWidth=.8;
+          c.beginPath();c.arc(x,y,3.1,0,Math.PI*2);c.fill();c.stroke();
+          c.fillStyle=color;c.globalAlpha=.5;c.beginPath();c.arc(x,y,1.05,0,Math.PI*2);c.fill();c.globalAlpha=1;
+        }
+      }
+    } else if (drive === 2) {
+      for (let side of [-1,1]) {
+        const x=side*(width*.34);
+        plate(c,x-6,-7,12,23,4,'#8ca8b7','#152b40');
+        plate(c,x-4,-4,8,17,3,'#294b62','#0b1b2b');
+        line(c,x-3,-3,x+3,-3,'#d8f8ff',.9);
+        glow(c,x,12,3.2,color,.72+.2*Math.sin(phase*3+side),10);
+        ring(c,x,12,7,2.5,color,1,0,.65);
+      }
+    } else {
+      for (let side of [-1,1]) for (let fore of [-1,1]) {
+        const x=side*(width*.34),y=fore*7;
+        c.save();c.translate(x,y);
+        poly(c,[[-5,-5],[3,-5],[6,0],[3,5],[-5,5],[-7,0]],'#9bb2bf','#203b50','#091827',2,.9);
+        c.fillStyle='#132b3e';c.strokeStyle='#c5d9e2';c.lineWidth=.8;
+        c.beginPath();c.arc(0,0,2.8,0,Math.PI*2);c.fill();c.stroke();
+        glow(c,0,0,1.25,color,.75,7);
+        c.restore();
+        line(c,side*5,fore*3,x,y,'#718b9b',2);
+      }
+    }
+
+    const hullTop = ['#849dac','#758e9e','#9aaeb8','#697f91','#8199a8','#a1aeb6'][shape];
+    const hullSide = ['#1d3447','#1a3043','#263f52','#192d40','#20394b','#344454'][shape];
+    const hull = [
+      [[left+5,9],[left+2,-5],[left+9,-12],[width/2-8,-12],[width/2-2,-3],[width/2-4,10],[width/2-10,16],[left+10,16]],
+      [[left+3,8],[left+6,-11],[width/2-7,-14],[width/2-1,-4],[width/2-3,11],[width/2-10,15],[left+8,14]],
+      [[left+2,5],[left+8,-13],[width/2-8,-13],[width/2-2,-6],[width/2,7],[width/2-7,17],[left+8,17],[left,9]],
+      [[left+7,13],[left+1,1],[left+7,-13],[width/2-7,-13],[width/2,1],[width/2-5,14],[width/2-12,17]],
+      [[left+1,8],[left+8,-14],[width/2-8,-14],[width/2-1,7],[width/2-9,17],[left+8,17]],
+      [[left+4,13],[left+1,-3],[left+9,-12],[width/2-9,-12],[width/2-1,1],[width/2-5,15],[0,18]]
+    ];
+    poly(c,hull[shape],hullTop,hullSide,'#081827',3,1.15);
+
+    // Rear engine deck, side skirts and serial-specific armor detailing.
+    plate(c,-width*.24,10,width*.48,6,2,'#aabcc5','#20394c');
+    plate(c,-width*.17,11,width*.34,3,1,color,'#20394c');
+    for (let side of [-1,1]) {
+      const x=side*(width*.34);
+      poly(c,[[x-side*3,-5],[x+side*2,-8],[x+side*4,5],[x-side*1,9]],'#9aafba','#263f52','#0a1b2a',2,.85);
+      bolt(c,x,4,1.1);
+      if(level>=3) plate(c,x-side*2,-1,4,7,1,'#d0dde3','#344d5e');
+    }
+    line(c,-width*.18,15,width*.18,15,'rgba(225,241,248,.72)',.8);
+    if(level>=4) {
+      plate(c,-width*.31,-10,width*.16,5,1,'#b7c8d0','#2c4658');
+      plate(c,width*.15,-10,width*.16,5,1,'#a6bbc6','#263f52');
+      glow(c,0,15,2.1,color,.75,8);
+    }
+    c.restore();
+  }
+
   function render(c, t) {
     const d = getTower(t.type);
     if (!d) return;
@@ -626,6 +727,7 @@
     c.shadowBlur = 9;
     c.shadowOffsetY = 6;
 
+    drawVehicleChassis(c, t, color, phase);
     switch (t.type) {
       case 'scout':
         poly(c, [[-18,7],[-17,-4],[-10,-12],[12,-12],[19,-3],[16,9],[5,15],[-12,13]], '#8da6b5', '#263e50');
