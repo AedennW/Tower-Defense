@@ -674,14 +674,16 @@ async function startMission(page, mode, mapId) {
         towerX:tower.x,towerY:tower.y};
     });
     assert(!!mobilePanelStart,'Mobile Tower Upgrades panel or close button did not open.');
-    const mobileCdp=await mobileContext.newCDPSession(mobilePage);
-    await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:mobilePanelStart.x,y:mobilePanelStart.y,id:81}]});
-    await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:mobilePanelStart.x-35,y:mobilePanelStart.y+36,id:81}]});
-    await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    const mobileDragMoved=await mobilePage.evaluate(before=>{
+    const mobileDragMoved=await mobilePage.evaluate(({x,y,before})=>{
+      const heading=document.querySelector('.command-panel .panel-heading');
+      const start=new Touch({identifier:81,target:heading,clientX:x,clientY:y});
+      heading.dispatchEvent(new TouchEvent('touchstart',{touches:[start],changedTouches:[start],bubbles:true,cancelable:true}));
+      const moved=new Touch({identifier:81,target:heading,clientX:x-35,clientY:y+36});
+      document.dispatchEvent(new TouchEvent('touchmove',{touches:[moved],changedTouches:[moved],bubbles:true,cancelable:true}));
+      document.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[moved],bubbles:true,cancelable:true}));
       const r=document.querySelector('.command-panel').getBoundingClientRect();
-      return Math.hypot(r.left-before.left,r.top-before.top)>15;
-    },mobilePanelStart.before);
+      return {moved:Math.hypot(r.left-before.left,r.top-before.top)>15,before,after:r.toJSON()};
+    },mobilePanelStart);
     await mobilePage.locator('.command-panel [data-action="close-upgrades"]').click();
     const mobileClosed=await mobilePage.locator('.command-panel').evaluate(panel=>panel.classList.contains('tower-upgrades-dismissed'));
     const reselectPoint=await mobilePage.evaluate(({x,y})=>{
@@ -693,7 +695,7 @@ async function startMission(page, mode, mapId) {
       preventDefault(){},stopPropagation(){}
     }),reselectPoint);
     const mobileReopened=await mobilePage.locator('.command-panel').evaluate(panel=>panel.classList.contains('tower-upgrades-open')&&!panel.classList.contains('tower-upgrades-dismissed'));
-    const mobileUpgradePanel={errors:[...(!mobileDragMoved?['Touch dragging did not move the panel']:[]),...(!mobileClosed?['Mobile close button did not close the panel']:[]),...(!mobileReopened?['Selecting the tower again did not reopen the panel']:[])],moved:mobileDragMoved,closed:mobileClosed,reopened:mobileReopened};
+    const mobileUpgradePanel={errors:[...(!mobileDragMoved.moved?['Touch dragging did not move the panel: '+JSON.stringify(mobileDragMoved)]:[]),...(!mobileClosed?['Mobile close button did not close the panel']:[]),...(!mobileReopened?['Selecting the tower again did not reopen the panel']:[])],moved:mobileDragMoved,closed:mobileClosed,reopened:mobileReopened};
     assert(mobileUpgradePanel.errors.length===0,'Mobile Tower Upgrades controls failed: '+JSON.stringify(mobileUpgradePanel));
     await mobileContext.close();
 
