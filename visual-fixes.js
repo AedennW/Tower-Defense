@@ -372,9 +372,13 @@
     if (!element || !WORLD) return;
     const rect = element.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
+    const contentWidth = element.clientWidth || rect.width;
+    const contentHeight = element.clientHeight || rect.height;
+    const fitScale = Math.min(contentWidth / WORLD.width, contentHeight / WORLD.height);
     const dpr = Math.max(1, Math.min(2.5, Number(window.devicePixelRatio) || 1));
-    const pixelWidth = Math.max(1, Math.round(rect.width * dpr));
-    const pixelHeight = Math.max(1, Math.round(rect.height * dpr));
+    const pixelScale = fitScale * dpr;
+    const pixelWidth = Math.max(1, Math.round(WORLD.width * pixelScale));
+    const pixelHeight = Math.max(1, Math.round(WORLD.height * pixelScale));
     if (element.width !== pixelWidth || element.height !== pixelHeight) {
       element.width = pixelWidth;
       element.height = pixelHeight;
