@@ -158,13 +158,63 @@ const oldRenderCommand=renderCommandPanel;
 renderCommandPanel=function(){
  oldRenderCommand();
  const t=game?.towers.find(x=>x.uid===game.selectedTowerUid),body=document.getElementById('command-body');
- if(!t||!body)return;
- const paths=TREE_DATA[t.type]||[],ranks=treeRank(t),total=Object.values(ranks).reduce((a,b)=>a+b,0),cost=Math.round(getTower(t.type).cost*3.2);
- const html='<section class="mastery-tree"><div class="mastery-heading"><div><b>INDIVIDUAL MASTERY TREE</b><small>Signature branches · gameplay-changing upgrades</small></div><span>'+total+'/6</span></div><div class="mastery-branches">'+paths.map(path=>{
-  const rank=ranks[path.id]||0,price=Math.round(getTower(t.type).cost*(.7+rank*.9)+(t.level-1)*getTower(t.type).cost*.12),next=path.levels[rank];
-  return '<article class="mastery-branch"><div class="mastery-branch-head"><strong>'+path.name+'</strong><span>'+rank+'/2</span></div><p>'+ (next?next.description:'Branch mastered: '+path.capstone+'.')+'</p><div class="mastery-track"><i style="width:'+rank*50+'%"></i></div><button class="button '+(rank>=2?'secondary':'primary')+' mastery-buy" data-action="tower-tree-upgrade" data-tree-path="'+path.id+'" '+(rank>=2||game.coins<price?'disabled':'')+'>'+(rank>=2?'MASTERED':'◈ '+price+' · '+(rank===0?'RESEARCH':'CAPSTONE'))+'</button></article>';
- }).join('')+'</div><div class="mastery-evolution"><div><b>'+(t.evolved?'MASTERY EVOLUTION ACTIVE':'MASTERY EVOLUTION')+'</b><small>'+(t.evolved?'Unique evolved model and periodic signature strike.':'Reach five tree ranks to evolve this platform.')+'</small></div><button class="button '+(t.evolved?'secondary':'primary')+'" data-action="tower-evolve" '+(t.evolved||total<5||game.coins<cost?'disabled':'')+'>'+(t.evolved?'EVOLVED':'◈ '+cost+' · EVOLVE')+'</button></div></section>';
- body.insertAdjacentHTML('beforeend',html);
+ const panel=body?.closest('.command-panel');
+ if(!body||!panel)return;
+ if(!t){
+  body.classList.remove('tower-upgrade-console');
+  panel.classList.remove('tower-upgrades-open');
+  const heading=panel.querySelector('.panel-heading h3');if(heading)heading.textContent='Command panel';
+  const label=panel.querySelector('.panel-heading span');if(label)label.textContent='Unit intel';
+  return;
+ }
+ const def=getTower(t.type),stats=getTowerStats(t),paths=TREE_DATA[t.type]||[],ranks=treeRank(t);
+ const total=Object.values(ranks).reduce((sum,value)=>sum+value,0),evolutionCost=Math.round(def.cost*3.2);
+ const branches=paths.map(path=>{
+  const rank=ranks[path.id]||0;
+  const price=Math.round(def.cost*(.7+rank*.9)+(t.level-1)*def.cost*.12);
+  const next=path.levels[rank];
+  return '<article class="mastery-branch"><div class="mastery-branch-head"><strong>'+path.name+'</strong><span>'+rank+'/2</span></div><p>'+(next?next.description:'Branch mastered: '+path.capstone+'.')+'</p><div class="mastery-track"><i style="width:'+rank*50+'%"></i></div><button class="button '+(rank>=2?'secondary':'primary')+' mastery-buy" data-action="tower-tree-upgrade" data-tree-path="'+path.id+'" '+(rank>=2||game.coins<price?'disabled':'')+'>'+(rank>=2?'MASTERED':'◈ '+price+' · '+(rank===0?'RESEARCH':'CAPSTONE'))+'</button></article>';
+ }).join('');
+ const legacy=['damage','speed','special'].map(branch=>{
+  const level=t.upgrades[branch]||0,price=upgradeCost(t,branch);
+  const title=branch==='damage'?'Weapon output':branch==='speed'?'Cycling system':'Special system';
+  return '<div class="upgrade-choice"><div><b>'+title+' · '+level+'/3</b><small>'+upgradeDescription(branch,level)+'</small></div><button class="button '+(level>=3?'secondary':'primary')+'" data-action="upgrade" data-branch="'+branch+'" '+(level>=3||game.coins<price?'disabled':'')+'>'+(level>=3?'MAX':'◈ '+price)+'</button></div>';
+ }).join('');
+ const sale=Math.floor(t.invested*getRefundRate());
+ body.innerHTML='<section class="tower-upgrade-identity">'+
+  '<div class="upgrade-section-kicker">SELECTED PLATFORM</div>'+
+  '<div class="upgrade-preview-wrap"><canvas class="upgrade-preview" width="180" height="136" aria-label="'+def.name+' vehicle preview"></canvas></div>'+
+  '<h2>'+def.name+'</h2><div class="upgrade-identity-meta"><span>LEVEL '+t.level+'</span><span>'+def.category.toUpperCase()+'</span></div>'+
+  '<div class="upgrade-progress-label"><span>Mastery progression</span><b>'+total+'/5</b></div><div class="upgrade-progress-track"><i style="width:'+Math.min(100,total/5*100)+'%"></i></div>'+
+  '<p class="upgrade-progression-note">'+(t.evolved?'Evolution unlocked and active.':total>=5?'Evolution requirements met.':'Research '+(5-total)+' more branch rank'+(5-total===1?'':'s')+' to unlock evolution.')+'</p>'+
+  '<div class="upgrade-mini-stat"><span>Credits invested</span><b>'+money(t.invested)+'</b></div>'+
+  '<div class="upgrade-mini-stat"><span>Experience</span><b>Not tracked</b></div>'+
+ '</section>'+
+ '<section class="tower-upgrade-paths"><div class="upgrade-section-heading"><div><span class="upgrade-section-kicker">RESEARCH TREE</span><h3>Signature upgrades</h3></div><span class="upgrade-rank-pill">'+total+'/6 RANKS</span></div>'+
+ '<div class="mastery-branches">'+branches+'</div>'+
+ '<div class="upgrade-section-heading legacy-upgrade-heading"><div><span class="upgrade-section-kicker">FIELD MODIFICATIONS</span><h3>Core upgrades</h3></div></div>'+
+ '<div class="upgrade-list">'+legacy+'</div>'+
+ '</section>'+
+ '<section class="tower-upgrade-intel"><div class="upgrade-section-kicker">PLATFORM INTEL</div><h3>Combat statistics</h3>'+
+ '<div class="upgrade-stat-grid"><div><span>Damage</span><b>'+Math.round(stats.damage)+'</b></div><div><span>Fire rate</span><b>'+stats.rate.toFixed(2)+'/s</b></div><div><span>Range</span><b>'+Math.round(stats.range)+'</b></div><div><span>Sale value</span><b>'+money(sale)+'</b></div></div>'+
+ '<p class="upgrade-description">'+def.description+'</p><div class="upgrade-trait"><span>SPECIAL SYSTEM</span><b>'+def.special+'</b></div>'+
+ '<div class="upgrade-trait"><span>TARGETING MODE</span><b>'+t.targeting+'</b></div>'+
+ '<button class="button secondary full upgrade-target-button" data-action="targeting">Change targeting ↻</button>'+
+ '<div class="upgrade-evolution-card"><div><b>'+(t.evolved?'EVOLUTION ACTIVE':'NEXT EVOLUTION')+'</b><small>'+(t.evolved?'Advanced vehicle form and periodic signature strike.':'Five research ranks required · '+money(evolutionCost)+' credits.')+'</small></div><button class="button '+(t.evolved?'secondary':'primary')+'" data-action="tower-evolve" '+(t.evolved||total<5||game.coins<evolutionCost?'disabled':'')+'>'+(t.evolved?'EVOLVED':'◈ '+money(evolutionCost))+'</button></div>'+
+ '<button class="button danger full upgrade-sell-button" data-action="sell-tower">Sell platform · '+money(sale)+'</button>'+
+ '</section>';
+ body.classList.add('tower-upgrade-console');
+ panel.classList.add('tower-upgrades-open');
+ const heading=panel.querySelector('.panel-heading h3');if(heading)heading.textContent='Tower Upgrades';
+ const label=panel.querySelector('.panel-heading span');if(label)label.textContent='Vehicle management';
+ const preview=body.querySelector('.upgrade-preview');
+ if(preview&&typeof VFX!=='undefined'){
+  const c=preview.getContext('2d');
+  c.clearRect(0,0,preview.width,preview.height);
+  c.save();c.translate(90,68);c.scale(1.7,1.7);
+  VFX.drawTower(c,{...t,x:0,y:0,uid:-999,rotation:0,_vfx:{recoil:0,heat:0,flash:0}});
+  c.restore();
+ }
 };
 const oldRenderList=renderTowerList;
 renderTowerList=function(){
