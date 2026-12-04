@@ -119,6 +119,132 @@ async function startMission(page, mode, mapId) {
       'The tutorial modal must not automatically cover the first battlefield.');
     await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
 
+    // Camera regression: cover zoom limits, boundaries, cursor anchoring, smooth motion,
+    // coordinate conversion, tower placement/selection, and drag-vs-click behavior.
+    const cameraResult = await page.evaluate(() => {
+      const errors = [];
+      const close = (a,b,epsilon=.02) => Math.abs(a-b) <= epsilon;
+      const cv = document.querySelector('#battlefield');
+      if (!cv || !window.VFX) return {errors:['Camera or battlefield canvas missing.']};
+      cv.setPointerCapture = () => {};
+      VFX.resetCamera();
+
+      for (const scale of [VFX.zoomLimits.min,.86,1,1.25,1.6,VFX.zoomLimits.max]) {
+        const state = VFX.clampCamera(scale,99999,-99999);
+        const point = {x:337,y:219};
+        const screen = VFX.worldToScreen(point.x,point.y,state);
+        const roundTrip = VFX.screenToWorld(screen.x,screen.y,state);
+        if (!close(roundTrip.x,point.x) || !close(roundTrip.y,point.y)) errors.push('World/screen conversion failed at '+scale);
+        const first = VFX.worldToScreen(0,0,state);
+        const last = VFX.worldToScreen(WORLD.width,WORLD.height,state);
+        if (scale<1 && (first.x<-.02 || first.y<-.02 || last.x>WORLD.width+.02 || last.y>WORLD.height+.02)) {
+          errors.push('Zoom-out boundary failed at '+scale);
+        }
+        if (scale>1 && (first.x>.02 || first.y>.02 || last.x<WORLD.width-.02 || last.y<WORLD.height-.02)) {
+          errors.push('Zoom-in boundary failed at '+scale);
+        }
+      }
+
+      VFX.resetCamera();
+      const view=VFX.canvasViewport();
+      const client={x:view.left+view.width*.72,y:view.top+view.height*.34};
+      const screen=VFX.clientToScreen(client.x,client.y);
+      const wheelWorld=VFX.screenToWorld(screen.x,screen.y);
+      const wheel = (deltaY) => cv.dispatchEvent(new WheelEvent('wheel',{
+        deltaY,clientX:client.x,clientY:client.y,bubbles:true,cancelable:true
+      }));
+      const firstWheelPrevented=wheel(-120);
+      wheel(-120);
+      const target={scale:VFX.camera.targetScale,x:VFX.camera.targetX,y:VFX.camera.targetY};
+      const anchored=VFX.worldToScreen(wheelWorld.x,wheelWorld.y,target);
+      if (!firstWheelPrevented || target.scale<=1 || !close(anchored.x,screen.x) || !close(anchored.y,screen.y)) {
+        errors.push('Repeated wheel zoom did not keep the cursor anchor fixed.');
+      }
+      VFX.updateCamera();
+      if (!(VFX.camera.scale>1 && VFX.camera.scale<target.scale)) errors.push('Zoom interpolation did not move smoothly toward its target.');
+
+      const saved={
+        towers:game.towers,selectedTowerUid:game.selectedTowerUid,selectedEnemyUid:game.selectedEnemyUid,
+        selectedBuild:game.selectedBuild,coins:game.coins,unlocked:[...meta.unlocked],
+        towersBuilt:meta.stats.towersBuilt,creditsSpent:meta.stats.creditsSpent,click:onCanvasClick
+      };
+      let clicks=0;
+      onCanvasClick=event=>{clicks++;saved.click(event);};
+      game.enemies=[];
+      game.towers=[];
+      game.selectedTowerUid=null;
+      game.selectedEnemyUid=null;
+      game.coins=1000000;
+      meta.unlocked=[...new Set([...meta.unlocked,'scout'])];
+
+      const pointerEvent=(type,id,x,y)=>cv.dispatchEvent(new PointerEvent(type,{
+        pointerId:id,pointerType:'mouse',button:0,buttons:type==='pointerup'?0:1,
+        clientX:x,clientY:y,bubbles:true,cancelable:true
+      }));
+      for (const scale of [VFX.zoomLimits.min,VFX.zoomLimits.max]) {
+        let candidate=null;
+        for(let y=140;y<=420&&!candidate;y+=10)for(let x=210;x<=690&&!candidate;x+=10){
+          if(!validPlacement(x,y))candidate={x,y};
+        }
+        if(!candidate){errors.push('Could not find legal tower-placement point.');continue;}
+        const state=VFX.clampCamera(scale,0,0);
+        Object.assign(VFX.camera,{scale:state.scale,x:state.x,targetScale:state.scale,targetX:state.x,targetY:state.y});
+        VFX.camera.y=state.y;
+        const p=VFX.worldToScreen(candidate.x,candidate.y);
+        const display=VFX.canvasViewport();
+        const clientX=display.left+p.x/WORLD.width*display.width;
+        const clientY=display.top+p.y/WORLD.height*display.height;
+        game.towers=[];game.selectedBuild='scout';
+        pointerEvent('pointerdown',100+scale,clientX,clientY);
+        pointerEvent('pointerup',100+scale,clientX,clientY);
+        if(game.towers.length!==1 || !close(game.towers[0].x,candidate.x,1) || !close(game.towers[0].y,candidate.y,1)) {
+          errors.push('Tower placement coordinates failed at zoom '+scale);
+        }
+      }
+
+      const tower={
+        uid:998877,type:'tesla',x:450,y:280,level:1,invested:620,
+        upgrades:{damage:0,speed:0,special:0},treeRanks:{path0:0,path1:0,path2:0},
+        targeting:'First',evolved:false,cooldown:0,rotation:0
+      };
+      game.towers=[tower];game.selectedBuild=null;
+      for(const scale of [VFX.zoomLimits.min,1,VFX.zoomLimits.max]){
+        const state=VFX.clampCamera(scale,0,0);
+        Object.assign(VFX.camera,{scale:state.scale,x:state.x,y:state.y,targetScale:state.scale,targetX:state.x,targetY:state.y});
+        const p=VFX.worldToScreen(tower.x,tower.y),display=VFX.canvasViewport();
+        const clientX=display.left+p.x/WORLD.width*display.width;
+        const clientY=display.top+p.y/WORLD.height*display.height;
+        pointerEvent('pointerdown',300+scale,clientX,clientY);
+        pointerEvent('pointerup',300+scale,clientX,clientY);
+        if(game.selectedTowerUid!==tower.uid)errors.push('Tower selection failed at zoom '+scale);
+      }
+
+      const display=VFX.canvasViewport(),startX=display.left+display.width/2,startY=display.top+display.height/2;
+      Object.assign(VFX.camera,{scale:1.6,x:0,y:0,targetScale:1.6,targetX:0,targetY:0});
+      const beforePan=VFX.camera.targetX;
+      pointerEvent('pointerdown',777,startX,startY);
+      cv.dispatchEvent(new PointerEvent('pointermove',{
+        pointerId:777,pointerType:'mouse',button:0,buttons:1,clientX:startX+35,clientY:startY+4,bubbles:true,cancelable:true
+      }));
+      pointerEvent('pointerup',777,startX+35,startY+4);
+      if(Math.abs(VFX.camera.targetX-beforePan)<1)errors.push('Desktop map dragging did not pan the camera.');
+      if(clicks!==5)errors.push('Dragging caused an unwanted click or a click was missed: '+clicks);
+
+      game.towers=saved.towers;
+      game.selectedTowerUid=saved.selectedTowerUid;
+      game.selectedEnemyUid=saved.selectedEnemyUid;
+      game.selectedBuild=saved.selectedBuild;
+      game.coins=saved.coins;
+      meta.unlocked=saved.unlocked;
+      meta.stats.towersBuilt=saved.towersBuilt;
+      meta.stats.creditsSpent=saved.creditsSpent;
+      onCanvasClick=saved.click;
+      VFX.resetCamera();
+      renderCommandPanel();
+      return {errors,clicks,zoomMin:VFX.zoomLimits.min,zoomMax:VFX.zoomLimits.max};
+    });
+    assert(cameraResult.errors.length===0,'Camera regression failed: '+JSON.stringify(cameraResult));
+
     // Render every current tower model on the active battlefield without changing map or gameplay code.
     const towerAudit = await page.evaluate(() => {
       const ids = window.TOWER_MODEL_OVERHAUL_AUDIT || [];
@@ -343,6 +469,66 @@ async function startMission(page, mode, mapId) {
     await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
     await page.screenshot({ path: path.join(artifactDir, 'mobile-game.png'), fullPage: true });
     await page.locator('#battlefield').screenshot({ path: path.join(artifactDir, 'mobile-battlefield.png') });
+
+    // Use a real touch-enabled Chromium context to exercise pinch, pan, and tap separation.
+    const mobileContext=await browser.newContext({
+      viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true
+    });
+    const mobilePage=await mobileContext.newPage();
+    mobilePage.on('pageerror',error=>pageErrors.push('mobile: '+(error.stack||error.message)));
+    await mobilePage.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
+    await mobilePage.evaluate(()=>startGame('campaign','meadow'));
+    await mobilePage.waitForSelector('#battlefield',{state:'visible'});
+    await mobilePage.waitForTimeout(160);
+    const pinchStart=await mobilePage.evaluate(()=>{
+      const cv=document.querySelector('#battlefield');
+      cv.setPointerCapture=()=>{};
+      const view=VFX.canvasViewport();
+      const first={x:view.left+view.width*.4,y:view.top+view.height*.5};
+      const second={x:view.left+view.width*.6,y:view.top+view.height*.5};
+      window.__sendCameraTouch=(type,id,p)=>cv.dispatchEvent(new PointerEvent(type,{
+        pointerId:id,pointerType:'touch',button:0,buttons:type==='pointerup'?0:1,
+        clientX:p.x,clientY:p.y,bubbles:true,cancelable:true
+      }));
+      window.__cameraTapCount=0;
+      window.__cameraOriginalClick=onCanvasClick;
+      onCanvasClick=event=>{window.__cameraTapCount++;window.__cameraOriginalClick(event);};
+      const startScale=VFX.camera.scale;
+      window.__sendCameraTouch('pointerdown',31,first);
+      window.__sendCameraTouch('pointerdown',32,second);
+      window.__sendCameraTouch('pointermove',31,{x:first.x-view.width*.05,y:first.y});
+      window.__sendCameraTouch('pointermove',32,{x:second.x+view.width*.05,y:second.y});
+      return {startScale,targetScale:VFX.camera.targetScale,first,second};
+    });
+    assert(pinchStart.targetScale>pinchStart.startScale,'Two-finger pinch did not zoom in: '+JSON.stringify(pinchStart));
+    await mobilePage.waitForTimeout(220);
+    const pinchEnd=await mobilePage.evaluate(()=>{
+      window.__sendCameraTouch('pointerup',31,{x:0,y:0});
+      window.__sendCameraTouch('pointerup',32,{x:0,y:0});
+      return {scale:VFX.camera.scale,targetScale:VFX.camera.targetScale,taps:window.__cameraTapCount};
+    });
+    assert(pinchEnd.scale>1.05&&pinchEnd.taps===0,'Pinch caused an unwanted tap or did not zoom: '+JSON.stringify(pinchEnd));
+
+    const mobilePan=await mobilePage.evaluate(()=>{
+      const view=VFX.canvasViewport(),start={x:view.left+view.width*.5,y:view.top+view.height*.5};
+      const before=VFX.camera.targetX;
+      window.__sendCameraTouch('pointerdown',33,start);
+      window.__sendCameraTouch('pointermove',33,{x:start.x-view.width*.05,y:start.y});
+      window.__sendCameraTouch('pointerup',33,{x:start.x-view.width*.05,y:start.y});
+      return {before,after:VFX.camera.targetX,taps:window.__cameraTapCount};
+    });
+    assert(Math.abs(mobilePan.after-mobilePan.before)>1&&mobilePan.taps===0,
+      'Single-finger mobile pan failed or triggered a tap: '+JSON.stringify(mobilePan));
+
+    const mobileTap=await mobilePage.evaluate(()=>{
+      const view=VFX.canvasViewport(),point={x:view.left+view.width*.5,y:view.top+view.height*.5};
+      window.__sendCameraTouch('pointerdown',34,point);
+      window.__sendCameraTouch('pointerup',34,point);
+      onCanvasClick=window.__cameraOriginalClick;
+      return window.__cameraTapCount;
+    });
+    assert(mobileTap===1,'A normal single-finger tap was not delivered to the battlefield.');
+    await mobileContext.close();
 
     assert(pageErrors.length === 0, 'Browser page errors: ' + pageErrors.join('\n\n'));
     assert(results.every(row => row.loopFrames > 0 && row.loopDraws > 0),
