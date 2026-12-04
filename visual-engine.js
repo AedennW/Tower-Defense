@@ -517,7 +517,8 @@ const VFX={
   if(Math.abs(this.camera.targetY-this.camera.y)<.02)this.camera.y=this.camera.targetY;
  },
  zoomAt(scale,screenX,screenY){
-  const anchor=this.screenToWorld(screenX,screenY);
+  const targetCamera={scale:this.camera.targetScale,x:this.camera.targetX,y:this.camera.targetY};
+  const anchor=this.screenToWorld(screenX,screenY,targetCamera);
   const safeScale=Math.max(this.zoomLimits.min,Math.min(this.zoomLimits.max,scale));
   const cx=WORLD.width/2,cy=WORLD.height/2;
   return this.setCameraTarget(safeScale,screenX-cx-(anchor.x-cx)*safeScale,screenY-cy-(anchor.y-cy)*safeScale);
