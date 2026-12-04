@@ -293,7 +293,7 @@ async function startMission(page, mode, mapId) {
           if(unknown.length)errors.push(map.id+' wave '+wave+' contains undefined enemies: '+unknown.join(','));
           if(!game.spawnQueue.length)errors.push(map.id+' wave '+wave+' has no enemies');
           if([5,10,15,20].includes(wave)){
-            const expected=TOWER_IMPROVEMENTS_AUDIT.mapBosses[map.id][wave];
+            const expected=TOWER_IMPROVEMENTS_AUDIT.mapBosses[TOWER_IMPROVEMENTS_AUDIT.mapProfile(map)][wave];
             if(!game.spawnQueue.includes(expected))errors.push(map.id+' wave '+wave+' is missing boss '+expected);
           }
           rows.push(game.spawnQueue.join(','));
