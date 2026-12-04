@@ -33,12 +33,62 @@
    ['cyber_overlord','wraith','generator'],['storm_leviathan','titan','flyerelite'],
    ['mimic','parasite','frostguard'],['ancient_guardian','voidbeast','mechguard'],
    ['final_architect','cyber_overlord','storm_leviathan','wraith']
+  ],
+  frozen: [
+   ['runner','grunt'],['swarm','frostguard','runner'],['shield','regen','frostguard'],['brute','frostguard','flyer'],
+   ['frost_titan','shield','runner'],['frostguard','splitter','healer'],['ancient_guardian','brute','shieldedelite'],
+   ['frostguard','mechguard','flyerelite'],['voidbeast','regen','splitterelite'],['ancient_guardian','frostguard','juggernaut'],
+   ['wraith','phase','shieldedelite'],['titan','healerelite','frostguard'],['frost_titan','voidbeast','mechguard'],
+   ['splitterelite','frostguard','parasite'],['void_destroyer','ancient_guardian','shieldedelite'],
+   ['wraith','titan','healerelite'],['frost_titan','juggernaut','flyerelite'],['phase','voidbeast','mechguard'],
+   ['ancient_guardian','frostguard','splitterelite'],['final_architect','frost_titan','void_destroyer','wraith']
+  ],
+  volcanic: [
+   ['runner','grunt'],['explosive','swarm','runner'],['brute','explosive','shield'],['inferno_dragon','runner','grunt'],
+   ['inferno_dragon','brute','explosive'],['siege','burrower','shield'],['juggernaut','explosive','healerelite'],
+   ['devourer','brute','flyerelite'],['inferno_dragon','parasite','splitterelite'],['iron_colossus','siege','explosive'],
+   ['titan','juggernaut','healerelite'],['inferno_dragon','shieldedelite','burrower'],['devourer','explosive','mechguard'],
+   ['voidbeast','siege','splitterelite'],['inferno_dragon','iron_colossus','juggernaut'],
+   ['parasite','explosive','flyerelite'],['devourer','titan','healerelite'],['inferno_dragon','mechguard','shieldedelite'],
+   ['iron_colossus','void_destroyer','siege'],['final_architect','inferno_dragon','devourer','explosive']
+  ],
+  alien: [
+   ['runner','swarm'],['parasite','swarm','grunt'],['flyer','healer','swarm'],['splitter','parasite','shield'],
+   ['swarm_queen','flyer','parasite'],['swarmqueen','healerelite','splitter'],['voidbeast','parasite','flyerelite'],
+   ['swarm_queen','shieldedelite','swarm'],['devourer','parasite','splitterelite'],['hive_mother','swarmqueen','flyerelite'],
+   ['mimic','voidbeast','parasite'],['swarm_queen','healerelite','juggernaut'],['devourer','titan','splitterelite'],
+   ['wraith','parasite','shieldedelite'],['storm_leviathan','swarm_queen','voidbeast'],
+   ['hive_mother','flyerelite','parasite'],['devourer','juggernaut','swarmqueen'],['titan','splitterelite','healerelite'],
+   ['swarm_queen','storm_leviathan','voidbeast'],['final_architect','hive_mother','devourer','swarmqueen']
+  ],
+  haunted: [
+   ['runner','grunt'],['wraith','swarm','runner'],['invisible','mimic','grunt'],['phase','wraith','shield'],
+   ['void_destroyer','wraith','mimic'],['burrower','parasite','splitter'],['eclipse','phase','invisible'],
+   ['wraith','voidbeast','healerelite'],['mirror_king','mimic','phase'],['eclipse','mirror_king','wraith'],
+   ['voidbeast','parasite','splitterelite'],['hive_mother','wraith','invisible'],['mirror_king','phase','juggernaut'],
+   ['eclipse','void_destroyer','wraith'],['devourer','mimic','parasite'],
+   ['wraith','voidbeast','healerelite'],['eclipse','mirror_king','hive_mother'],['phase','invisible','splitterelite'],
+   ['void_destroyer','devourer','wraith'],['final_architect','eclipse','mirror_king','hive_mother']
+  ],
+  space: [
+   ['runner','grunt'],['flyer','swarm','runner'],['micro_interceptor','shield','grunt'],['teleporter','phase','flyerelite'],
+   ['cyber_overlord','micro_interceptor','flyerelite'],['generator','explosive','shieldedelite'],['phase','teleporter','parasite'],
+   ['storm_leviathan','mechguard','flyerelite'],['cyber_overlord','wraith','teleporter'],['ancient_guardian','phase','generator'],
+   ['titan','parasite','micro_interceptor'],['storm_leviathan','shieldedelite','explosive'],['cyber_overlord','juggernaut','flyerelite'],
+   ['void_destroyer','teleporter','splitterelite'],['ancient_guardian','storm_leviathan','phase'],
+   ['micro_interceptor','wraith','generator'],['cyber_overlord','titan','flyerelite'],['mimic','parasite','frostguard'],
+   ['ancient_guardian','voidbeast','mechguard'],['final_architect','cyber_overlord','storm_leviathan','micro_interceptor']
   ]
  };
  const MAP_BOSSES = {
   meadow:{5:'iron_colossus',10:'swarm_queen',15:'frost_titan',20:'final_architect'},
   dunes:{5:'inferno_dragon',10:'devourer',15:'void_destroyer',20:'final_architect'},
-  neon:{5:'cyber_overlord',10:'storm_leviathan',15:'ancient_guardian',20:'final_architect'}
+  neon:{5:'cyber_overlord',10:'storm_leviathan',15:'ancient_guardian',20:'final_architect'},
+  frozen:{5:'frost_titan',10:'ancient_guardian',15:'void_destroyer',20:'final_architect'},
+  volcanic:{5:'inferno_dragon',10:'iron_colossus',15:'devourer',20:'final_architect'},
+  alien:{5:'swarm_queen',10:'hive_mother',15:'storm_leviathan',20:'final_architect'},
+  haunted:{5:'void_destroyer',10:'mirror_king',15:'eclipse',20:'final_architect'},
+  space:{5:'cyber_overlord',10:'storm_leviathan',15:'ancient_guardian',20:'final_architect'}
  };
  const MUZZLE = {
   scout:{pivot:[-2,-27],tip:[11,-1]},
@@ -118,11 +168,12 @@
   return /desert|dune|sand/.test(hint)?'dunes':/cyber|neon|city/.test(hint)?'neon':'meadow';
  };
  function buildWaveQueue(g) {
-  const id=mapProfile(g.map),profile=WAVE_PROFILES[id],wave=clamp(g.wave,1,MIN_WAVES);
-  const pool=profile[wave-1]||profile[profile.length-1];
+  const id=mapProfile(g.map),profile=WAVE_PROFILES[id],wave=Math.max(1,Math.floor(g.wave||1));
+  const cycleWave=((wave-1)%MIN_WAVES)+1;
+  const pool=profile[cycleWave-1]||profile[profile.length-1];
   const count=Math.min(12+Math.floor(wave*1.25),36);
   const queue=Array.from({length:count},(_,i)=>pool[(i*3+wave)%pool.length]);
-  const boss=MAP_BOSSES[id][wave];
+  const boss=wave%5===0?MAP_BOSSES[id][cycleWave]:null;
   if(boss)queue.splice(Math.floor(queue.length*.72),0,boss);
   if(g.challenge?.bossRush){
    queue.splice(Math.floor(queue.length*.5),0,wave%2===0?'frost_titan':'iron_colossus');
