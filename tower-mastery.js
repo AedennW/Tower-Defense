@@ -238,6 +238,12 @@ renderGame=function(){
   const b=document.createElement('button');b.type='button';b.className='button ghost small mobile-build-toggle';b.dataset.action='mobile-build-toggle';b.textContent='▦ Build / Shop';b.setAttribute('aria-expanded','true');group.prepend(b);
  }
 };
+// Keep the visual UI decorator chain pointed at the mastery-aware renderers.
+if(typeof VUI!=='undefined'&&VUI.original){
+ VUI.original.renderCommandPanel=renderCommandPanel;
+ VUI.original.renderTowerList=renderTowerList;
+ VUI.original.renderGame=renderGame;
+}
 app.addEventListener('click',e=>{
  const toggle=e.target.closest('[data-action="mobile-build-toggle"]');
  if(toggle){e.preventDefault();e.stopImmediatePropagation();const panel=document.querySelector('.game-panel');if(panel){const hidden=panel.classList.toggle('floating-build-hidden');toggle.setAttribute('aria-expanded',String(!hidden));toggle.textContent=hidden?'▦ Show towers':'▦ Build / Shop';}return;}
