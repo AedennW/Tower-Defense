@@ -51,8 +51,10 @@
  .command-panel.tower-upgrades-movable {
   width:min(440px,calc(100vw - 16px)) !important;
   max-height:min(72dvh,620px) !important;
-  left:8px;
-  top:calc(env(safe-area-inset-top,0px) + 8px);
+  left:8px !important;
+  top:calc(env(safe-area-inset-top,0px) + 8px) !important;
+  right:auto !important;
+  bottom:auto !important;
   transform:none !important;
   border-radius:14px;
  }
