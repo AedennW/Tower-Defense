@@ -438,9 +438,9 @@
  }
  window.TOWER_IMPROVEMENTS_AUDIT={
   minWaves:MIN_WAVES,
-  mapProfiles:Object.keys(WAVE_PROFILES),
+  mapProfiles:Object.keys(WAVE_PROFILES),mapBosses:MAP_BOSSES,
   muzzleTypes:Object.keys(MUZZLE),
-  enemyDriveTypes:Object.keys(DRIVE),enemyDriveCount:Object.keys(ENEMIES).length,
+  enemyDriveTypes:Object.keys(DRIVE),enemyDriveProfiles:DRIVE,enemyDriveCount:Object.keys(ENEMIES).length,
   buildWaveQueue,
   muzzleFor,
   activateBossAbility,
