@@ -346,3 +346,35 @@
   .tower-upgrade-paths .mastery-branches { gap: 5px; }
   .tower-upgrade-paths .mastery-branch { padding: 7px; }
 }
+
+/* Compact desktop Tower Upgrades console: constrain height and prevent stretched cards. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  body:not(.visual-mobile) .command-panel.tower-upgrades-open {
+    width: min(1080px, calc(100vw - 48px)) !important;
+    max-width: 1080px !important;
+    max-height: min(620px, calc(100dvh - 48px)) !important;
+  }
+  body:not(.visual-mobile) .command-panel.tower-upgrades-open .command-body.tower-upgrade-console {
+    grid-template-columns: minmax(165px, .76fr) minmax(0, 1.82fr) minmax(195px, .9fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: start;
+    min-height: 0;
+    overflow: auto !important;
+  }
+  body:not(.visual-mobile) .tower-upgrade-identity,
+  body:not(.visual-mobile) .tower-upgrade-intel {
+    min-height: 0;
+    align-self: start;
+  }
+  body:not(.visual-mobile) .tower-upgrade-paths {
+    min-width: 0;
+    min-height: 0;
+    align-self: start;
+  }
+  body:not(.visual-mobile) .upgrade-progression-note {
+    min-height: 0;
+  }
+  body:not(.visual-mobile) .tower-upgrade-paths .mastery-branch p {
+    min-height: 56px;
+  }
+}
