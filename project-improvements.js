@@ -362,7 +362,7 @@
 
  const previousDrawEnemy=VFX.drawEnemy;
  VFX.drawEnemy=function(c,e){
-  previousDrawEnemy(c,e);
+  previousDrawEnemy.call(VFX,c,e);
   const type=e.type,drive=DRIVE[type]||(ENEMIES[type]?.flying?'flight':ENEMIES[type]?.mechanical?'tracked':'walker');
   const r=e.radius||11,phase=VFX.time*7+(Number(e.uid)||0)*.7,step=Math.sin(phase)*.34;
   c.save();c.translate(e.x,e.y);
