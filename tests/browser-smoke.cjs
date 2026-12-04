@@ -297,7 +297,7 @@ async function startMission(page, mode, mapId) {
             const expected=TOWER_IMPROVEMENTS_AUDIT.mapBosses[TOWER_IMPROVEMENTS_AUDIT.mapProfile(map)][wave];
             const bosses=game.spawnQueue.filter(id=>ENEMIES[id]?.boss);
             if(!game.spawnQueue.includes(expected))errors.push(map.id+' wave '+wave+' is missing boss '+expected);
-            if(bosses.length!==1)errors.push(map.id+' wave '+wave+' should have exactly one boss encounter, found '+bosses.length);
+            if(bosses.length!==1)errors.push(map.id+' wave '+wave+' should have exactly one boss encounter, found '+bosses.length+': '+JSON.stringify({bosses,queue:game.spawnQueue,profile:TOWER_IMPROVEMENTS_AUDIT.mapProfile(map)}));
           }
           rows.push(game.spawnQueue.join(','));
           game.waveActive=false;
