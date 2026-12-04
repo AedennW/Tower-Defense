@@ -422,6 +422,7 @@
    panel.dataset.dragReady='1';
    let drag=null;
    const beginPointer=event=>{
+    const debug=window.__UPGRADE_DRAG_DEBUG||(window.__UPGRADE_DRAG_DEBUG={down:0,started:0,moved:0,moveIgnored:0,touchStart:0,touchMove:0});debug.down++;
     if(!panel.isConnected||!panel.classList.contains('tower-upgrades-open'))return;
     if(event.target.closest('.upgrade-panel-drag-handle')!==heading)return;
     if(event.target.closest('button,input,select,textarea,a,[data-action]'))return;
@@ -429,14 +430,15 @@
     const rect=panel.getBoundingClientRect();
     panel.style.position='fixed';panel.style.transform='none';
     panel.style.left=rect.left+'px';panel.style.top=rect.top+'px';panel.style.right='auto';panel.style.bottom='auto';
-    drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top};
+    drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top};debug.started++;
     try{heading.setPointerCapture(event.pointerId);}catch(error){}
     event.preventDefault();
    };
    heading.addEventListener('pointerdown',beginPointer);
    document.addEventListener('pointerdown',beginPointer,true);
    const movePointer=event=>{
-    if(!drag||drag.id!==event.pointerId)return;
+    const debug=window.__UPGRADE_DRAG_DEBUG||(window.__UPGRADE_DRAG_DEBUG={down:0,started:0,moved:0,moveIgnored:0,touchStart:0,touchMove:0});
+    if(!drag||drag.id!==event.pointerId){debug.moveIgnored++;return;}debug.moved++;
     const rect=panel.getBoundingClientRect(),left=drag.left+event.clientX-drag.startX,top=drag.top+event.clientY-drag.startY;
     panel.style.left=clamp(left,8,Math.max(8,innerWidth-rect.width-8))+'px';
     panel.style.top=clamp(top,8,Math.max(8,innerHeight-rect.height-8))+'px';
@@ -448,6 +450,7 @@
    document.addEventListener('pointerup',stop);document.addEventListener('pointercancel',stop);
    let touchDrag=null;
    const startTouch=event=>{
+    const debug=window.__UPGRADE_DRAG_DEBUG||(window.__UPGRADE_DRAG_DEBUG={down:0,started:0,moved:0,moveIgnored:0,touchStart:0,touchMove:0});debug.touchStart++;
     if(!panel.isConnected||!panel.classList.contains('tower-upgrades-open'))return;
     if(event.target.closest('button,input,select,textarea,a,[data-action]'))return;
     if(event.target.closest('.upgrade-panel-drag-handle')!==heading)return;
@@ -458,6 +461,7 @@
    };
    document.addEventListener('touchstart',startTouch,{capture:true,passive:false});
    const moveTouch=event=>{
+    const debug=window.__UPGRADE_DRAG_DEBUG||(window.__UPGRADE_DRAG_DEBUG={down:0,started:0,moved:0,moveIgnored:0,touchStart:0,touchMove:0});debug.touchMove++;
     if(!touchDrag)return;
     const point=event.touches[0];if(!point)return;
     const rect=panel.getBoundingClientRect();
