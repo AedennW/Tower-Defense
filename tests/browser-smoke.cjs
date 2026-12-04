@@ -272,6 +272,75 @@ async function startMission(page, mode, mapId) {
     });
     assert(cameraResult.errors.length===0,'Camera regression failed: '+JSON.stringify(cameraResult));
 
+    // Project-improvement regression: every official map gets 20 varied waves,
+    // firing starts at each model's muzzle, bosses activate abilities, and all enemies have propulsion.
+    const systemsResult=await page.evaluate(()=>{
+      const errors=[];
+      const savedGame=game,savedMission=ULT.selectedMission;
+      ULT.selectedMission=null;
+      startGame('campaign','meadow');
+      const campaignTarget=game.targetWaves;
+      const official=MAPS.filter(m=>!m.custom);
+      const waveAudit={};
+      for(const map of official){
+        game=createGame('campaign',map.id);
+        game.targetWaves=20;
+        const rows=[];
+        for(let wave=1;wave<=20;wave++){
+          game.waveActive=false;
+          startWave();
+          const unknown=game.spawnQueue.filter(id=>!ENEMIES[id]);
+          if(unknown.length)errors.push(map.id+' wave '+wave+' contains undefined enemies: '+unknown.join(','));
+          if(!game.spawnQueue.length)errors.push(map.id+' wave '+wave+' has no enemies');
+          if([5,10,15,20].includes(wave)){
+            const expected=MAP_BOSSES[map.id][wave];
+            if(!game.spawnQueue.includes(expected))errors.push(map.id+' wave '+wave+' is missing boss '+expected);
+          }
+          rows.push(game.spawnQueue.join(','));
+          game.waveActive=false;
+        }
+        if(new Set(rows).size<18)errors.push(map.id+' does not have enough distinct wave compositions');
+        waveAudit[map.id]={waves:rows.length,distinct:new Set(rows).size};
+      }
+      const towerTypes=['sniper','cannon','rapid','missile'];
+      const projectileAudit=[];
+      game=createGame('campaign','meadow');
+      game.wave=6;game.time=0;
+      for(const type of towerTypes){
+        const tower={uid:7000+towerTypes.indexOf(type),type,x:250,y:250,level:1,
+          invested:500,cooldown:.01,upgrades:{damage:0,speed:0,special:0},
+          treeRanks:{path0:0,path1:0,path2:0},targeting:'First',rotation:0};
+        const enemy={uid:8000+projectileAudit.length,type:'grunt',x:390,y:295,
+          waypoint:1,hp:300,maxHp:300,speed:50,armor:0,shield:0,progress:80,
+          slow:0,burn:0,poison:0,alive:true,boss:false};
+        game.towers=[tower];game.enemies=[enemy];game.projectiles=[];game.effects=[];
+        fireTower(tower,.05);
+        const projectile=game.projectiles.find(p=>p.from===tower.uid);
+        const muzzle=TOWER_IMPROVEMENTS_AUDIT.muzzleFor(tower,tower.rotation);
+        if(!projectile)errors.push(type+' did not create its expected projectile');
+        else if(Math.hypot(projectile.x-muzzle.x,projectile.y-muzzle.y)>.01)errors.push(type+' projectile did not start at its model muzzle');
+        if(projectile&&Math.abs(projectile.direction-tower.rotation)>.001)errors.push(type+' projectile direction differs from its barrel angle');
+        projectileAudit.push({type,hasProjectile:!!projectile,muzzle,muzzleMatches:!!projectile&&Math.hypot(projectile.x-muzzle.x,projectile.y-muzzle.y)<.01});
+      }
+      game=createGame('campaign','meadow');game.time=12;
+      const frozenTower={uid:9001,type:'sniper',x:300,y:260,level:1,cooldown:.4,
+        upgrades:{damage:0,speed:0,special:0},treeRanks:{path0:0,path1:0,path2:0},targeting:'First',rotation:0};
+      const frostBoss={uid:9002,type:'frost_titan',x:320,y:260,hp:2900,maxHp:2900,boss:true,speed:15,armor:12};
+      game.towers=[frozenTower];game.enemies=[frostBoss];game.effects=[];game.floating=[];
+      TOWER_IMPROVEMENTS_AUDIT.activateBossAbility(frostBoss);
+      const freezeDuration=frozenTower.frozenUntil-game.time;
+      fireTower(frozenTower,.2);
+      if(freezeDuration<3.2)errors.push('Frost Titan freeze lasted less than three seconds');
+      if(frozenTower.cooldown!==.4)errors.push('Frozen tower cooldown advanced while disabled');
+      const driveIds=TOWER_ENEMY_DRIVE_AUDIT;
+      if(driveIds.length!==Object.keys(ENEMIES).length)errors.push('Enemy movement profiles do not cover every enemy definition');
+      const allowed=new Set(['walker','tracked','crawler','flight','hover']);
+      if(driveIds.some(id=>!allowed.has(DRIVE[id])))errors.push('An enemy has an invalid movement profile');
+      game=savedGame;ULT.selectedMission=savedMission;renderGame();
+      return {errors,campaignTarget,waveAudit,projectileAudit,freezeDuration,enemyDriveCount:driveIds.length,enemyCount:Object.keys(ENEMIES).length};
+    });
+    assert(systemsResult.errors.length===0,'Gameplay improvements failed: '+JSON.stringify(systemsResult));
+
     // Render every current tower model on the active battlefield without changing map or gameplay code.
     const towerAudit = await page.evaluate(() => {
       const ids = window.TOWER_MODEL_OVERHAUL_AUDIT || [];
@@ -400,6 +469,30 @@ async function startMission(page, mode, mapId) {
       'Tower preview or upgrade actions did not render: ' + JSON.stringify(upgradeUi));
     assert(upgradeUi.vehicleFrames === 50 && upgradeUi.modelCount === 50,
       'Every tower must have a dedicated vehicle chassis profile: ' + JSON.stringify(upgradeUi));
+
+    const upgradePanelDesktop=await page.evaluate(()=>{
+      const panel=document.querySelector('.command-panel'),heading=panel?.querySelector('.panel-heading');
+      const close=heading?.querySelector('[data-action="close-upgrades"]');
+      if(!panel||!heading||!close)return {errors:['Movable panel or close button is missing.']};
+      const before=panel.getBoundingClientRect();
+      heading.dispatchEvent(new PointerEvent('pointerdown',{pointerId:91,pointerType:'mouse',button:0,clientX:before.left+120,clientY:before.top+20,bubbles:true,cancelable:true}));
+      heading.dispatchEvent(new PointerEvent('pointermove',{pointerId:91,pointerType:'mouse',button:0,clientX:before.left+165,clientY:before.top+58,bubbles:true,cancelable:true}));
+      heading.dispatchEvent(new PointerEvent('pointerup',{pointerId:91,pointerType:'mouse',button:0,clientX:before.left+165,clientY:before.top+58,bubbles:true,cancelable:true}));
+      const after=panel.getBoundingClientRect(),moved=Math.hypot(after.left-before.left,after.top-before.top)>20;
+      close.click();
+      const closed=panel.classList.contains('tower-upgrades-dismissed');
+      const tower=game.towers.find(t=>t.uid===game.selectedTowerUid);
+      if(tower){
+        const point=VFX.worldToScreen(tower.x,tower.y),view=VFX.canvasViewport();
+        const x=view.left+point.x/WORLD.width*view.width,y=view.top+point.y/WORLD.height*view.height;
+        const cv=document.querySelector('#battlefield');
+        cv.dispatchEvent(new PointerEvent('pointerdown',{pointerId:92,pointerType:'mouse',button:0,buttons:1,clientX:x,clientY:y,bubbles:true,cancelable:true}));
+        cv.dispatchEvent(new PointerEvent('pointerup',{pointerId:92,pointerType:'mouse',button:0,buttons:0,clientX:x,clientY:y,bubbles:true,cancelable:true}));
+      }
+      const reopened=panel.classList.contains('tower-upgrades-open')&&!panel.classList.contains('tower-upgrades-dismissed');
+      return {errors:[...(!moved?['Mouse dragging did not move the panel']:[]),...(!closed?['Close button did not close the panel']:[]),...(!reopened?['Selecting the tower again did not reopen the panel']:[])],moved,closed,reopened};
+    });
+    assert(upgradePanelDesktop.errors.length===0,'Desktop Tower Upgrades controls failed: '+JSON.stringify(upgradePanelDesktop));
 
     const allTowerUpgradeUi = await page.evaluate(() => {
       const errors = [];
@@ -555,6 +648,26 @@ async function startMission(page, mode, mapId) {
       return window.__cameraTapCount;
     });
     assert(mobileTap===1,'A normal single-finger tap was not delivered to the battlefield.');
+
+    const mobileUpgradePanel=await mobilePage.evaluate(()=>{
+      const tower={uid:991122,type:'sniper',x:430,y:260,level:2,invested:500,cooldown:0,
+        upgrades:{damage:0,speed:0,special:0},treeRanks:{path0:0,path1:0,path2:0},targeting:'First',rotation:0};
+      game.towers=[tower];game.selectedTowerUid=tower.uid;game.selectedEnemyUid=null;game.upgradePanelDismissed=false;
+      renderCommandPanel();
+      const panel=document.querySelector('.command-panel'),heading=panel?.querySelector('.panel-heading');
+      if(!panel||!heading)return {errors:['Mobile upgrade panel did not open.']};
+      const before=panel.getBoundingClientRect();
+      heading.dispatchEvent(new PointerEvent('pointerdown',{pointerId:81,pointerType:'touch',button:0,clientX:before.left+80,clientY:before.top+18,bubbles:true,cancelable:true}));
+      heading.dispatchEvent(new PointerEvent('pointermove',{pointerId:81,pointerType:'touch',button:0,clientX:before.left+45,clientY:before.top+54,bubbles:true,cancelable:true}));
+      heading.dispatchEvent(new PointerEvent('pointerup',{pointerId:81,pointerType:'touch',button:0,clientX:before.left+45,clientY:before.top+54,bubbles:true,cancelable:true}));
+      const after=panel.getBoundingClientRect(),moved=Math.hypot(after.left-before.left,after.top-before.top)>15;
+      const close=heading.querySelector('[data-action="close-upgrades"]');close?.click();
+      const closed=panel.classList.contains('tower-upgrades-dismissed');
+      game.upgradePanelDismissed=false;renderCommandPanel();
+      const reopened=panel.classList.contains('tower-upgrades-open')&&!panel.classList.contains('tower-upgrades-dismissed');
+      return {errors:[...(!moved?['Touch dragging did not move the panel']:[]),...(!closed?['Mobile close button did not close the panel']:[]),...(!reopened?['Mobile panel did not reopen after tower selection']:[])],moved,closed,reopened};
+    });
+    assert(mobileUpgradePanel.errors.length===0,'Mobile Tower Upgrades controls failed: '+JSON.stringify(mobileUpgradePanel));
     await mobileContext.close();
 
     assert(pageErrors.length === 0, 'Browser page errors: ' + pageErrors.join('\n\n'));
