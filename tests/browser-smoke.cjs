@@ -125,7 +125,7 @@ async function startMission(page, mode, mapId) {
       const errors = [];
       const close = (a,b,epsilon=.02) => Math.abs(a-b) <= epsilon;
       const cv = document.querySelector('#battlefield');
-      if (!cv || !window.VFX) return {errors:['Camera or battlefield canvas missing.']};
+      if (!cv || typeof VFX === 'undefined') return {errors:['Camera or battlefield canvas missing.']};
       cv.setPointerCapture = () => {};
       VFX.resetCamera();
 
