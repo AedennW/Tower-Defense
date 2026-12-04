@@ -105,6 +105,11 @@
   mirror_king:'walker',hive_mother:'crawler',commander:'tracked',secret_boss:'hover',
   micro_interceptor:'flight'
  };
+ for(const id of Object.keys(ENEMIES)){
+  if(!DRIVE[id])DRIVE[id]=ENEMIES[id].flying?'flight':ENEMIES[id].mechanical?'tracked':
+   (ENEMIES[id].stealth||ENEMIES[id].phase||ENEMIES[id].teleport)?'hover':
+   (['swarm','splitter','mini','burrower','parasite','swarmqueen','swarm_queen','swarmqueen'].includes(id)?'crawler':'walker');
+ }
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  const mapProfile=map=>{
   const id=map?.id||'meadow';
@@ -435,7 +440,7 @@
   minWaves:MIN_WAVES,
   mapProfiles:Object.keys(WAVE_PROFILES),
   muzzleTypes:Object.keys(MUZZLE),
-  enemyDriveTypes:Object.keys(DRIVE),
+  enemyDriveTypes:Object.keys(DRIVE),enemyDriveCount:Object.keys(ENEMIES).length,
   buildWaveQueue,
   muzzleFor,
   activateBossAbility,
