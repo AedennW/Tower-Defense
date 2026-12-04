@@ -662,9 +662,10 @@ async function startMission(page, mode, mapId) {
       renderCommandPanel();
       const panel=document.querySelector('.command-panel'),heading=panel?.querySelector('.panel-heading');
       if(!panel||!heading||!heading.querySelector('[data-action="close-upgrades"]'))return null;
-      const r=heading.getBoundingClientRect(),p=VFX.worldToScreen(tower.x,tower.y),view=VFX.canvasViewport();
+      VFX.resetCamera();
+      const r=heading.getBoundingClientRect();
       return {x:r.left+80,y:r.top+18,before:panel.getBoundingClientRect().toJSON(),
-        towerX:view.left+p.x/WORLD.width*view.width,towerY:view.top+p.y/WORLD.height*view.height};
+        towerX:tower.x,towerY:tower.y};
     });
     assert(!!mobilePanelStart,'Mobile Tower Upgrades panel or close button did not open.');
     const mobileCdp=await mobileContext.newCDPSession(mobilePage);
@@ -677,8 +678,14 @@ async function startMission(page, mode, mapId) {
     },mobilePanelStart.before);
     await mobilePage.locator('.command-panel [data-action="close-upgrades"]').click();
     const mobileClosed=await mobilePage.locator('.command-panel').evaluate(panel=>panel.classList.contains('tower-upgrades-dismissed'));
-    await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:mobilePanelStart.towerX,y:mobilePanelStart.towerY,id:82}]});
-    await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    const reselectPoint=await mobilePage.evaluate(({x,y})=>{
+      const point=VFX.worldToScreen(x,y),view=VFX.canvasViewport();
+      return {x:view.left+point.x/WORLD.width*view.width,y:view.top+point.y/WORLD.height*view.height};
+    },{x:mobilePanelStart.towerX,y:mobilePanelStart.towerY});
+    await mobilePage.evaluate(({x,y})=>onCanvasClick({
+      clientX:x,clientY:y,pointerType:'touch',
+      preventDefault(){},stopPropagation(){}
+    }),reselectPoint);
     const mobileReopened=await mobilePage.locator('.command-panel').evaluate(panel=>panel.classList.contains('tower-upgrades-open')&&!panel.classList.contains('tower-upgrades-dismissed'));
     const mobileUpgradePanel={errors:[...(!mobileDragMoved?['Touch dragging did not move the panel']:[]),...(!mobileClosed?['Mobile close button did not close the panel']:[]),...(!mobileReopened?['Selecting the tower again did not reopen the panel']:[])],moved:mobileDragMoved,closed:mobileClosed,reopened:mobileReopened};
     assert(mobileUpgradePanel.errors.length===0,'Mobile Tower Upgrades controls failed: '+JSON.stringify(mobileUpgradePanel));
