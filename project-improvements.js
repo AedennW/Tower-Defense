@@ -9,75 +9,75 @@
    ['brute','shield','flyer'],['splitter','healer','runner'],['saboteur','brute','shield'],['flyer','splitter','regen'],
    ['juggernaut','healerelite','runner'],['swarmqueen','swarm','flyer'],['shieldedelite','splitterelite','brute'],
    ['mechguard','healerelite','saboteur'],['titan','regen','flyer'],['frostguard','juggernaut','splitter'],
-   ['frost_titan','shieldedelite','brute'],['voidbeast','healerelite','swarmqueen'],
-   ['iron_colossus','mechguard','flyerelite'],['splitterelite','frostguard','titan'],
-   ['void_destroyer','juggernaut','shieldedelite'],['final_architect','swarmqueen','frostguard','mechguard']
+   ['shieldedelite','brute'],['voidbeast','healerelite','swarmqueen'],
+   ['mechguard','flyerelite'],['splitterelite','frostguard','titan'],
+   ['juggernaut','shieldedelite'],['final_architect','swarmqueen','frostguard','mechguard']
   ],
   dunes: [
    ['runner','grunt'],['runner','swarm','grunt'],['brute','runner','explosive'],['burrower','shield','grunt'],
-   ['inferno_dragon','explosive','runner'],['siege','brute','burrower'],['parasite','healer','shieldedelite'],
-   ['juggernaut','explosive','flyerelite'],['devourer','brute','regen'],['void_destroyer','burrower','parasite'],
-   ['siege','healerelite','explosive'],['titan','shieldedelite','runner'],['inferno_dragon','juggernaut','burrower'],
-   ['voidbeast','parasite','splitterelite'],['devourer','siege','healerelite'],
-   ['frostguard','explosive','mechguard'],['inferno_dragon','titan','shieldedelite'],
-   ['burrower','parasite','splitterelite'],['void_destroyer','devourer','juggernaut'],
+   ['explosive','runner'],['siege','brute','burrower'],['parasite','healer','shieldedelite'],
+   ['juggernaut','explosive','flyerelite'],['brute','regen'],['burrower','parasite'],
+   ['siege','healerelite','explosive'],['titan','shieldedelite','runner'],['juggernaut','burrower'],
+   ['voidbeast','parasite','splitterelite'],['siege','healerelite'],
+   ['frostguard','explosive','mechguard'],['titan','shieldedelite'],
+   ['burrower','parasite','splitterelite'],['juggernaut','healerelite'],
    ['final_architect','inferno_dragon','siege','voidbeast']
   ],
   neon: [
    ['runner','grunt'],['swarm','runner','grunt'],['flyer','shield','grunt'],['invisible','teleporter','runner'],
-   ['cyber_overlord','phase','flyerelite'],['explosive','healerelite','shield'],['phase','burrower','parasite'],
-   ['splitterelite','mechguard','flyerelite'],['storm_leviathan','invisible','teleporter'],
-   ['cyber_overlord','shieldedelite','generator'],['wraith','phase','flyerelite'],
-   ['titan','parasite','mimic'],['storm_leviathan','mechguard','explosive'],
-   ['voidbeast','teleporter','splitterelite'],['ancient_guardian','phase','shieldedelite'],
-   ['cyber_overlord','wraith','generator'],['storm_leviathan','titan','flyerelite'],
-   ['mimic','parasite','frostguard'],['ancient_guardian','voidbeast','mechguard'],
-   ['final_architect','cyber_overlord','storm_leviathan','wraith']
+   ['phase','flyerelite'],['explosive','healerelite','shield'],['phase','burrower','parasite'],
+   ['splitterelite','mechguard','flyerelite'],['invisible','teleporter'],
+   ['shieldedelite','generator'],['wraith','phase','flyerelite'],
+   ['titan','parasite','mimic'],['mechguard','explosive'],
+   ['voidbeast','teleporter','splitterelite'],['phase','shieldedelite'],
+   ['wraith','generator'],['titan','flyerelite'],
+   ['mimic','parasite','frostguard'],['voidbeast','mechguard'],
+   ['wraith','shieldedelite','mechguard']
   ],
   frozen: [
    ['runner','grunt'],['swarm','frostguard','runner'],['shield','regen','frostguard'],['brute','frostguard','flyer'],
-   ['frost_titan','shield','runner'],['frostguard','splitter','healer'],['ancient_guardian','brute','shieldedelite'],
-   ['frostguard','mechguard','flyerelite'],['voidbeast','regen','splitterelite'],['ancient_guardian','frostguard','juggernaut'],
-   ['wraith','phase','shieldedelite'],['titan','healerelite','frostguard'],['frost_titan','voidbeast','mechguard'],
-   ['splitterelite','frostguard','parasite'],['void_destroyer','ancient_guardian','shieldedelite'],
-   ['wraith','titan','healerelite'],['frost_titan','juggernaut','flyerelite'],['phase','voidbeast','mechguard'],
-   ['ancient_guardian','frostguard','splitterelite'],['final_architect','frost_titan','void_destroyer','wraith']
+   ['frost_titan','shield','runner'],['frostguard','splitter','healer'],['brute','shieldedelite'],
+   ['frostguard','mechguard','flyerelite'],['voidbeast','regen','splitterelite'],['frostguard','juggernaut'],
+   ['wraith','phase','shieldedelite'],['titan','healerelite','frostguard'],['voidbeast','mechguard'],
+   ['splitterelite','frostguard','parasite'],['voidbeast','shieldedelite'],
+   ['wraith','titan','healerelite'],['juggernaut','flyerelite'],['phase','voidbeast','mechguard'],
+   ['frostguard','splitterelite'],['final_architect','frost_titan','void_destroyer','wraith']
   ],
   volcanic: [
    ['runner','grunt'],['explosive','swarm','runner'],['brute','explosive','shield'],['inferno_dragon','runner','grunt'],
-   ['inferno_dragon','brute','explosive'],['siege','burrower','shield'],['juggernaut','explosive','healerelite'],
-   ['devourer','brute','flyerelite'],['inferno_dragon','parasite','splitterelite'],['iron_colossus','siege','explosive'],
-   ['titan','juggernaut','healerelite'],['inferno_dragon','shieldedelite','burrower'],['devourer','explosive','mechguard'],
+   ['brute','explosive'],['siege','burrower','shield'],['juggernaut','explosive','healerelite'],
+   ['brute','flyerelite'],['parasite','splitterelite'],['iron_colossus','siege','explosive'],
+   ['titan','juggernaut','healerelite'],['shieldedelite','burrower'],['explosive','mechguard'],
    ['voidbeast','siege','splitterelite'],['inferno_dragon','iron_colossus','juggernaut'],
-   ['parasite','explosive','flyerelite'],['devourer','titan','healerelite'],['inferno_dragon','mechguard','shieldedelite'],
-   ['iron_colossus','void_destroyer','siege'],['final_architect','inferno_dragon','devourer','explosive']
+   ['parasite','explosive','flyerelite'],['titan','healerelite'],['mechguard','shieldedelite'],
+   ['juggernaut','siege'],['mechguard','juggernaut','explosive']
   ],
   alien: [
    ['runner','swarm'],['parasite','swarm','grunt'],['flyer','healer','swarm'],['splitter','parasite','shield'],
-   ['swarm_queen','flyer','parasite'],['swarmqueen','healerelite','splitter'],['voidbeast','parasite','flyerelite'],
-   ['swarm_queen','shieldedelite','swarm'],['devourer','parasite','splitterelite'],['hive_mother','swarmqueen','flyerelite'],
-   ['mimic','voidbeast','parasite'],['swarm_queen','healerelite','juggernaut'],['devourer','titan','splitterelite'],
-   ['wraith','parasite','shieldedelite'],['storm_leviathan','swarm_queen','voidbeast'],
-   ['hive_mother','flyerelite','parasite'],['devourer','juggernaut','swarmqueen'],['titan','splitterelite','healerelite'],
-   ['swarm_queen','storm_leviathan','voidbeast'],['final_architect','hive_mother','devourer','swarmqueen']
+   ['flyer','parasite'],['swarmqueen','healerelite','splitter'],['voidbeast','parasite','flyerelite'],
+   ['shieldedelite','swarm'],['parasite','splitterelite'],['swarmqueen','flyerelite'],
+   ['mimic','voidbeast','parasite'],['swarm_queen','healerelite','juggernaut'],['titan','splitterelite'],
+   ['wraith','parasite','shieldedelite'],['voidbeast','splitterelite'],
+   ['flyerelite','parasite'],['juggernaut','swarmqueen'],['titan','splitterelite','healerelite'],
+   ['swarmqueen','voidbeast'],['swarmqueen','voidbeast','flyerelite']
   ],
   haunted: [
    ['runner','grunt'],['wraith','swarm','runner'],['invisible','mimic','grunt'],['phase','wraith','shield'],
-   ['void_destroyer','wraith','mimic'],['burrower','parasite','splitter'],['eclipse','phase','invisible'],
-   ['wraith','voidbeast','healerelite'],['mirror_king','mimic','phase'],['eclipse','mirror_king','wraith'],
-   ['voidbeast','parasite','splitterelite'],['hive_mother','wraith','invisible'],['mirror_king','phase','juggernaut'],
-   ['eclipse','void_destroyer','wraith'],['devourer','mimic','parasite'],
-   ['wraith','voidbeast','healerelite'],['eclipse','mirror_king','hive_mother'],['phase','invisible','splitterelite'],
-   ['void_destroyer','devourer','wraith'],['final_architect','eclipse','mirror_king','hive_mother']
+   ['wraith','mimic'],['burrower','parasite','splitter'],['phase','invisible'],
+   ['wraith','voidbeast','healerelite'],['mimic','phase'],['wraith','phase'],
+   ['voidbeast','parasite','splitterelite'],['wraith','invisible'],['phase','juggernaut'],
+   ['wraith','voidbeast'],['mimic','parasite'],
+   ['wraith','voidbeast','healerelite'],['wraith','mimic','phase'],['phase','invisible','splitterelite'],
+   ['voidbeast','wraith'],['wraith','mimic','phase']
   ],
   space: [
    ['runner','grunt'],['flyer','swarm','runner'],['micro_interceptor','shield','grunt'],['teleporter','phase','flyerelite'],
-   ['cyber_overlord','micro_interceptor','flyerelite'],['generator','explosive','shieldedelite'],['phase','teleporter','parasite'],
-   ['storm_leviathan','mechguard','flyerelite'],['cyber_overlord','wraith','teleporter'],['ancient_guardian','phase','generator'],
-   ['titan','parasite','micro_interceptor'],['storm_leviathan','shieldedelite','explosive'],['cyber_overlord','juggernaut','flyerelite'],
-   ['void_destroyer','teleporter','splitterelite'],['ancient_guardian','storm_leviathan','phase'],
+   ['micro_interceptor','flyerelite'],['generator','explosive','shieldedelite'],['phase','teleporter','parasite'],
+   ['mechguard','flyerelite'],['wraith','teleporter'],['phase','generator'],
+   ['titan','parasite','micro_interceptor'],['shieldedelite','explosive'],['juggernaut','flyerelite'],
+   ['void_destroyer','teleporter','splitterelite'],['phase','generator','flyerelite'],
    ['micro_interceptor','wraith','generator'],['cyber_overlord','titan','flyerelite'],['mimic','parasite','frostguard'],
-   ['ancient_guardian','voidbeast','mechguard'],['final_architect','cyber_overlord','storm_leviathan','micro_interceptor']
+   ['voidbeast','mechguard'],['voidbeast','mechguard','micro_interceptor']
   ]
  };
  const MAP_BOSSES = {
