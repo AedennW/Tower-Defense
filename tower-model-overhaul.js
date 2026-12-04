@@ -706,6 +706,8 @@
     c.restore();
   }
 
+  window.TOWER_VEHICLE_FRAME_AUDIT = Object.keys(VEHICLE_FRAMES);
+
   function render(c, t) {
     const d = getTower(t.type);
     if (!d) return;
