@@ -248,6 +248,43 @@ async function startMission(page, mode, mapId) {
     assert(upgradeUi.vehicleFrames === 50 && upgradeUi.modelCount === 50,
       'Every tower must have a dedicated vehicle chassis profile: ' + JSON.stringify(upgradeUi));
 
+    const allTowerUpgradeUi = await page.evaluate(() => {
+      const errors = [];
+      const ids = window.TOWER_MODEL_OVERHAUL_AUDIT || [];
+      for (const type of ids) {
+        try {
+          const tower = {
+            uid: 980000 + ids.indexOf(type), type, x: 250, y: 190, level: 2, invested: 300,
+            upgrades: { damage: 1, speed: 0, special: 0 },
+            treeRanks: { path0: 0, path1: 0, path2: 0 },
+            targeting: 'First', evolved: false, cooldown: 0, rotation: 0
+          };
+          game.towers = [tower];
+          game.selectedTowerUid = tower.uid;
+          renderCommandPanel();
+          const body = document.querySelector('.command-panel .tower-upgrade-console');
+          const branches = body?.querySelectorAll('.mastery-branch').length || 0;
+          const preview = body?.querySelector('.upgrade-preview');
+          if (!body || branches !== 3 || !preview) errors.push(type + ': missing panel, branch cards, or preview');
+        } catch (error) {
+          errors.push(type + ': ' + (error.stack || error.message || String(error)));
+        }
+      }
+      const tesla = getTower('tesla');
+      const finalTower = {
+        uid: 987654, type: 'tesla', x: 280, y: 210, level: 4, invested: 620,
+        upgrades: { damage: 1, speed: 1, special: 0 },
+        treeRanks: { path0: 1, path1: 1, path2: 0 },
+        targeting: 'First', evolved: false, cooldown: 0, rotation: 0
+      };
+      game.towers = [finalTower];
+      game.selectedTowerUid = finalTower.uid;
+      renderCommandPanel();
+      return { tested: ids.length, errors };
+    });
+    assert(allTowerUpgradeUi.tested === 50 && allTowerUpgradeUi.errors.length === 0,
+      'Tower Upgrades panel failed for one or more tower types: ' + JSON.stringify(allTowerUpgradeUi));
+
     await page.screenshot({ path: path.join(artifactDir, 'tower-upgrades-desktop.png'), fullPage: false });
     for (const viewport of [{width:1024,height:768},{width:900,height:700}]) {
       await page.setViewportSize(viewport);
