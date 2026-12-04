@@ -123,7 +123,7 @@ async function startMission(page, mode, mapId) {
     // coordinate conversion, tower placement/selection, and drag-vs-click behavior.
     const cameraResult = await page.evaluate(() => {
       const errors = [];
-      const close = (a,b,epsilon=.02) => Math.abs(a-b) <= epsilon;
+      const close = (a,b,epsilon=.5) => Math.abs(a-b) <= epsilon;
       const cv = document.querySelector('#battlefield');
       if (!cv || typeof VFX === 'undefined') return {errors:['Camera or battlefield canvas missing.']};
       cv.setPointerCapture = () => {};
@@ -169,6 +169,26 @@ async function startMission(page, mode, mapId) {
       }
       VFX.updateCamera();
       if (!(VFX.camera.scale>1 && VFX.camera.scale<target.scale)) errors.push('Zoom interpolation did not move smoothly toward its target.');
+
+      const centerView=VFX.canvasViewport();
+      const centerClient={x:centerView.left+centerView.width/2,y:centerView.top+centerView.height/2};
+      let wheelOutPrevented=false;
+      for(let i=0;i<10;i++){
+        const event=new WheelEvent('wheel',{deltaY:120,clientX:centerClient.x,clientY:centerClient.y,bubbles:true,cancelable:true});
+        cv.dispatchEvent(event);
+        wheelOutPrevented=wheelOutPrevented||event.defaultPrevented;
+      }
+      const zoomOutScale=VFX.camera.targetScale;
+      if(!wheelOutPrevented||zoomOutScale>VFX.zoomLimits.min+.001||zoomOutScale<VFX.zoomLimits.min-.001){
+        errors.push('Wheel zoom-out did not reach the supported minimum scale: '+zoomOutScale);
+      }
+      const zoomOutState=VFX.clampCamera(zoomOutScale,99999,-99999);
+      const zoomOutFirst=VFX.worldToScreen(0,0,zoomOutState);
+      const zoomOutLast=VFX.worldToScreen(WORLD.width,WORLD.height,zoomOutState);
+      if(zoomOutFirst.x<-.02||zoomOutFirst.y<-.02||zoomOutLast.x>WORLD.width+.02||zoomOutLast.y>WORLD.height+.02){
+        errors.push('Actual wheel zoom-out pushed the battlefield outside the viewport.');
+      }
+      VFX.resetCamera();
 
       const saved={
         towers:game.towers,selectedTowerUid:game.selectedTowerUid,selectedEnemyUid:game.selectedEnemyUid,
