@@ -240,6 +240,7 @@
    slowTowers(enemy,138,3.2);
    game.effects.push({type:'burst',x:enemy.x,y:enemy.y,life:.6,max:.6,color:'#ff8b52'});
   }else if(id==='iron_colossus'){
+   enemy.bossSpeedOriginal=enemy.speed;
    enemy.speedBoostUntil=game.time+2.8;
    enemy.speedBoostMultiplier=1.35;
    bossEffect(enemy,'SIEGE SURGE','#ff8a78');
@@ -256,7 +257,7 @@
   }else if(id==='void_destroyer'){
    const path=enemy.path||game.map.path;
    enemy.waypoint=Math.min(path.length-1,enemy.waypoint+1);
-   enemy.x=path[Math.max(0,enemy.waypoint-1)][0];enemy.y=path[Math.max(0,enemy.waypoint-1)][1];
+   enemy.x=path[enemy.waypoint][0];enemy.y=path[enemy.waypoint][1];
    bossEffect(enemy,'PHASE SHIFT','#b99aff');
   }else{
    slowTowers(enemy,150,2.5);
@@ -277,7 +278,8 @@
     enemy.speed=Math.max(enemy.speed||0,(ENEMIES[enemy.type]?.speed||18)*1.35);
    }else if(enemy.speedBoostUntil){
     enemy.speedBoostUntil=0;
-    if(enemy.baseSpeed)enemy.speed=enemy.baseSpeed;
+    enemy.speed=enemy.bossSpeedOriginal||ENEMIES[enemy.type]?.speed||enemy.speed;
+    enemy.bossSpeedOriginal=0;
    }
   }
  };
