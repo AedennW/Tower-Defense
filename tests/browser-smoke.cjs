@@ -470,17 +470,23 @@ async function startMission(page, mode, mapId) {
     assert(upgradeUi.vehicleFrames === 50 && upgradeUi.modelCount === 50,
       'Every tower must have a dedicated vehicle chassis profile: ' + JSON.stringify(upgradeUi));
 
+    const desktopDragStart=await page.evaluate(()=>{
+      const heading=document.querySelector('.command-panel .panel-heading');
+      if(!heading||!heading.querySelector('[data-action="close-upgrades"]'))return null;
+      const r=heading.getBoundingClientRect();
+      window.__upgradeDragBefore=document.querySelector('.command-panel').getBoundingClientRect().toJSON();
+      return {x:r.left+120,y:r.top+20};
+    });
+    assert(!!desktopDragStart,'Desktop Tower Upgrades header or close button is missing.');
+    await page.mouse.move(desktopDragStart.x,desktopDragStart.y);
+    await page.mouse.down();
+    await page.mouse.move(desktopDragStart.x+45,desktopDragStart.y+38,{steps:5});
+    await page.mouse.up();
     const upgradePanelDesktop=await page.evaluate(()=>{
-      const panel=document.querySelector('.command-panel'),heading=panel?.querySelector('.panel-heading');
-      const close=heading?.querySelector('[data-action="close-upgrades"]');
-      if(!panel||!heading||!close)return {errors:['Movable panel or close button is missing.']};
-      const before=panel.getBoundingClientRect();
-      heading.dispatchEvent(new PointerEvent('pointerdown',{pointerId:91,pointerType:'mouse',button:0,clientX:before.left+120,clientY:before.top+20,bubbles:true,cancelable:true}));
-      heading.dispatchEvent(new PointerEvent('pointermove',{pointerId:91,pointerType:'mouse',button:0,clientX:before.left+165,clientY:before.top+58,bubbles:true,cancelable:true}));
-      heading.dispatchEvent(new PointerEvent('pointerup',{pointerId:91,pointerType:'mouse',button:0,clientX:before.left+165,clientY:before.top+58,bubbles:true,cancelable:true}));
-      const after=panel.getBoundingClientRect(),moved=Math.hypot(after.left-before.left,after.top-before.top)>20;
-      close.click();
-      const closed=panel.classList.contains('tower-upgrades-dismissed');
+      const panel=document.querySelector('.command-panel'),close=panel?.querySelector('[data-action="close-upgrades"]');
+      const moved=!!panel&&Math.hypot(panel.getBoundingClientRect().left-(window.__upgradeDragBefore.left),panel.getBoundingClientRect().top-(window.__upgradeDragBefore.top))>20;
+      close?.click();
+      const closed=panel?.classList.contains('tower-upgrades-dismissed');
       const tower=game.towers.find(t=>t.uid===game.selectedTowerUid);
       if(tower){
         const point=VFX.worldToScreen(tower.x,tower.y),view=VFX.canvasViewport();
@@ -489,7 +495,7 @@ async function startMission(page, mode, mapId) {
         cv.dispatchEvent(new PointerEvent('pointerdown',{pointerId:92,pointerType:'mouse',button:0,buttons:1,clientX:x,clientY:y,bubbles:true,cancelable:true}));
         cv.dispatchEvent(new PointerEvent('pointerup',{pointerId:92,pointerType:'mouse',button:0,buttons:0,clientX:x,clientY:y,bubbles:true,cancelable:true}));
       }
-      const reopened=panel.classList.contains('tower-upgrades-open')&&!panel.classList.contains('tower-upgrades-dismissed');
+      const reopened=panel?.classList.contains('tower-upgrades-open')&&!panel?.classList.contains('tower-upgrades-dismissed');
       return {errors:[...(!moved?['Mouse dragging did not move the panel']:[]),...(!closed?['Close button did not close the panel']:[]),...(!reopened?['Selecting the tower again did not reopen the panel']:[])],moved,closed,reopened};
     });
     assert(upgradePanelDesktop.errors.length===0,'Desktop Tower Upgrades controls failed: '+JSON.stringify(upgradePanelDesktop));
@@ -649,24 +655,32 @@ async function startMission(page, mode, mapId) {
     });
     assert(mobileTap===1,'A normal single-finger tap was not delivered to the battlefield.');
 
-    const mobileUpgradePanel=await mobilePage.evaluate(()=>{
+    const mobilePanelStart=await mobilePage.evaluate(()=>{
       const tower={uid:991122,type:'sniper',x:430,y:260,level:2,invested:500,cooldown:0,
         upgrades:{damage:0,speed:0,special:0},treeRanks:{path0:0,path1:0,path2:0},targeting:'First',rotation:0};
       game.towers=[tower];game.selectedTowerUid=tower.uid;game.selectedEnemyUid=null;game.upgradePanelDismissed=false;
       renderCommandPanel();
       const panel=document.querySelector('.command-panel'),heading=panel?.querySelector('.panel-heading');
-      if(!panel||!heading)return {errors:['Mobile upgrade panel did not open.']};
-      const before=panel.getBoundingClientRect();
-      heading.dispatchEvent(new PointerEvent('pointerdown',{pointerId:81,pointerType:'touch',button:0,clientX:before.left+80,clientY:before.top+18,bubbles:true,cancelable:true}));
-      heading.dispatchEvent(new PointerEvent('pointermove',{pointerId:81,pointerType:'touch',button:0,clientX:before.left+45,clientY:before.top+54,bubbles:true,cancelable:true}));
-      heading.dispatchEvent(new PointerEvent('pointerup',{pointerId:81,pointerType:'touch',button:0,clientX:before.left+45,clientY:before.top+54,bubbles:true,cancelable:true}));
-      const after=panel.getBoundingClientRect(),moved=Math.hypot(after.left-before.left,after.top-before.top)>15;
-      const close=heading.querySelector('[data-action="close-upgrades"]');close?.click();
-      const closed=panel.classList.contains('tower-upgrades-dismissed');
-      game.upgradePanelDismissed=false;renderCommandPanel();
-      const reopened=panel.classList.contains('tower-upgrades-open')&&!panel.classList.contains('tower-upgrades-dismissed');
-      return {errors:[...(!moved?['Touch dragging did not move the panel']:[]),...(!closed?['Mobile close button did not close the panel']:[]),...(!reopened?['Mobile panel did not reopen after tower selection']:[])],moved,closed,reopened};
+      if(!panel||!heading||!heading.querySelector('[data-action="close-upgrades"]'))return null;
+      const r=heading.getBoundingClientRect(),p=VFX.worldToScreen(tower.x,tower.y),view=VFX.canvasViewport();
+      return {x:r.left+80,y:r.top+18,before:panel.getBoundingClientRect().toJSON(),
+        towerX:view.left+p.x/WORLD.width*view.width,towerY:view.top+p.y/WORLD.height*view.height};
     });
+    assert(!!mobilePanelStart,'Mobile Tower Upgrades panel or close button did not open.');
+    const mobileCdp=await mobileContext.newCDPSession(mobilePage);
+    await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:mobilePanelStart.x,y:mobilePanelStart.y,id:81}]});
+    await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:mobilePanelStart.x-35,y:mobilePanelStart.y+36,id:81}]});
+    await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    const mobileDragMoved=await mobilePage.evaluate(before=>{
+      const r=document.querySelector('.command-panel').getBoundingClientRect();
+      return Math.hypot(r.left-before.left,r.top-before.top)>15;
+    },mobilePanelStart.before);
+    await mobilePage.locator('.command-panel [data-action="close-upgrades"]').click();
+    const mobileClosed=await mobilePage.locator('.command-panel').evaluate(panel=>panel.classList.contains('tower-upgrades-dismissed'));
+    await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:mobilePanelStart.towerX,y:mobilePanelStart.towerY,id:82}]});
+    await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    const mobileReopened=await mobilePage.locator('.command-panel').evaluate(panel=>panel.classList.contains('tower-upgrades-open')&&!panel.classList.contains('tower-upgrades-dismissed'));
+    const mobileUpgradePanel={errors:[...(!mobileDragMoved?['Touch dragging did not move the panel']:[]),...(!mobileClosed?['Mobile close button did not close the panel']:[]),...(!mobileReopened?['Selecting the tower again did not reopen the panel']:[])],moved:mobileDragMoved,closed:mobileClosed,reopened:mobileReopened};
     assert(mobileUpgradePanel.errors.length===0,'Mobile Tower Upgrades controls failed: '+JSON.stringify(mobileUpgradePanel));
     await mobileContext.close();
 
