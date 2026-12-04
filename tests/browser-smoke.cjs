@@ -338,6 +338,27 @@ async function startMission(page, mode, mapId) {
       fireTower(frozenTower,.2);
       if(freezeDuration<3.2)errors.push('Frost Titan freeze lasted less than three seconds');
       if(frozenTower.cooldown!==.4)errors.push('Frozen tower cooldown advanced while disabled');
+      const towerIds=TOWER_MODEL_OVERHAUL_AUDIT||[];
+      const missingMuzzles=towerIds.filter(id=>!TOWER_IMPROVEMENTS_AUDIT.muzzleTypes.includes(id));
+      if(missingMuzzles.length)errors.push('Tower models without individual muzzle profiles: '+missingMuzzles.join(','));
+
+      game.time=frozenTower.frozenUntil+.01;
+      frozenTower.cooldown=.4;
+      fireTower(frozenTower,.2);
+      if(frozenTower.cooldown>=.4)errors.push('A frozen tower did not recover after its freeze expired.');
+
+      game.time=20;frozenTower.frozenUntil=0;frozenTower.attackSlowUntil=0;frozenTower.jammed=0;
+      TOWER_IMPROVEMENTS_AUDIT.activateBossAbility({uid:9003,type:'cyber_overlord',x:300,y:260,hp:3000,maxHp:3000,boss:true});
+      if(frozenTower.attackSlowUntil<game.time+4.4)errors.push('Cyber Overlord did not apply its attack-speed disruption.');
+      TOWER_IMPROVEMENTS_AUDIT.activateBossAbility({uid:9004,type:'storm_leviathan',x:300,y:260,hp:3000,maxHp:3000,boss:true});
+      if(frozenTower.jammed<1.4)errors.push('Storm Leviathan did not apply its EMP disruption.');
+      const beforeSummon=game.enemies.length;
+      TOWER_IMPROVEMENTS_AUDIT.activateBossAbility({uid:9005,type:'swarm_queen',x:300,y:260,hp:2200,maxHp:2200,boss:true});
+      if(game.enemies.length<beforeSummon+3)errors.push('Swarm Queen did not summon reinforcements.');
+      const guardian={uid:9006,type:'ancient_guardian',x:300,y:260,hp:3500,maxHp:3500,boss:true,shield:0};
+      TOWER_IMPROVEMENTS_AUDIT.activateBossAbility(guardian);
+      if(guardian.shield<180)errors.push('Ancient Guardian did not recharge its shield.');
+
       const driveIds=TOWER_ENEMY_DRIVE_AUDIT;
       if(driveIds.length!==Object.keys(ENEMIES).length)errors.push('Enemy movement profiles do not cover every enemy definition');
       const allowed=new Set(['walker','tracked','crawler','flight','hover']);
@@ -680,7 +701,7 @@ async function startMission(page, mode, mapId) {
       document.dispatchEvent(new PointerEvent('pointermove',{pointerId:81,pointerType:'touch',button:0,clientX:x-35,clientY:y+36,bubbles:true,cancelable:true}));
       document.dispatchEvent(new PointerEvent('pointerup',{pointerId:81,pointerType:'touch',button:0,clientX:x-35,clientY:y+36,bubbles:true,cancelable:true}));
       const r=document.querySelector('.command-panel').getBoundingClientRect();
-      return {moved:Math.hypot(r.left-before.left,r.top-before.top)>15,before,after:r.toJSON(),debug:window.__UPGRADE_DRAG_DEBUG};
+      return {moved:Math.hypot(r.left-before.left,r.top-before.top)>15,before,after:r.toJSON()};
     },mobilePanelStart);
     await mobilePage.locator('.command-panel [data-action="close-upgrades"]').click();
     const mobileClosed=await mobilePage.locator('.command-panel').evaluate(panel=>panel.classList.contains('tower-upgrades-dismissed'));
