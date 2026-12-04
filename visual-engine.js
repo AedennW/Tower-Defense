@@ -1,7 +1,7 @@
 /* TOWER DEFENSE ULTIMATE — procedural visual engine.
    Retains the existing game data and simulation; replaces only presentation and input scaling. */
 const VFX={
- quality:'high',camera:{scale:1,x:0,y:0},particles:[],pool:[],maxParticles:620,
+ quality:'high',camera:{scale:1,x:0,y:0,targetScale:1,targetX:0,targetY:0,lastFrame:0},cameraGame:null,zoomLimits:{min:.78,max:1.85},particles:[],pool:[],maxParticles:620,
  colors:{meadow:['#183e34','#285a42','#6d9660','#9ac875'],dunes:['#503a2b','#785438','#b98b56','#dcb67a'],
  neon:['#091b32','#152d48','#27556d','#52a9b9'],frozen:['#25475a','#47758d','#8fc4d5','#d6f3f7'],
  volcanic:['#211f27','#3d3537','#765247','#da7951'],alien:['#153c38','#26645a','#6a9d72','#a7cf86'],
@@ -437,7 +437,7 @@ const VFX={
   }
  },
  draw(){
-  if(!ctx||!game)return;const c=ctx,w=WORLD.width,h=WORLD.height,map=game.map;
+  if(!ctx||!game)return;this.updateCamera();const c=ctx,w=WORLD.width,h=WORLD.height,map=game.map;
   c.save();
   if(game.shake>0&&meta.settings.shake!==false&&!meta.settings.reducedMotion){const m=game.shake*15;c.translate((Math.random()-.5)*m,(Math.random()-.5)*m);}
   c.translate(w/2+this.camera.x,h/2+this.camera.y);c.scale(this.camera.scale,this.camera.scale);c.translate(-w/2,-h/2);
@@ -459,50 +459,180 @@ const VFX={
   if(this.screenFlash>0){c.fillStyle='rgba(255,225,151,'+this.screenFlash*.12*(meta.settings.visualFlash??.55)/.55+')';c.fillRect(0,0,w,h);}
   c.restore();
  },
+ canvasViewport(){
+  const el=this.canvas;
+  if(!el)return {left:0,top:0,width:WORLD.width,height:WORLD.height};
+  const rect=el.getBoundingClientRect();
+  const insetX=el.clientLeft||0,insetY=el.clientTop||0;
+  const boxWidth=el.clientWidth||Math.max(0,rect.width-insetX*2);
+  const boxHeight=el.clientHeight||Math.max(0,rect.height-insetY*2);
+  if(!boxWidth||!boxHeight)return {left:rect.left,top:rect.top,width:rect.width||1,height:rect.height||1};
+  const fit=Math.min(boxWidth/WORLD.width,boxHeight/WORLD.height);
+  const width=WORLD.width*fit,height=WORLD.height*fit;
+  return {left:rect.left+insetX+(boxWidth-width)/2,top:rect.top+insetY+(boxHeight-height)/2,width,height};
+ },
+ clientToScreen(clientX,clientY){
+  const view=this.canvasViewport();
+  return {x:(clientX-view.left)/view.width*WORLD.width,y:(clientY-view.top)/view.height*WORLD.height};
+ },
+ screenToWorld(screenX,screenY,camera=this.camera){
+  const cx=WORLD.width/2,cy=WORLD.height/2;
+  return {x:(screenX-cx-camera.x)/camera.scale+cx,y:(screenY-cy-camera.y)/camera.scale+cy};
+ },
+ worldToScreen(worldX,worldY,camera=this.camera){
+  const cx=WORLD.width/2,cy=WORLD.height/2;
+  return {x:cx+camera.x+(worldX-cx)*camera.scale,y:cy+camera.y+(worldY-cy)*camera.scale};
+ },
+ cameraOffsetLimits(scale){
+  return {x:Math.abs(1-scale)*WORLD.width/2,y:Math.abs(1-scale)*WORLD.height/2};
+ },
+ clampCamera(scale,x,y){
+  const s=Math.max(this.zoomLimits.min,Math.min(this.zoomLimits.max,Number(scale)||1));
+  const limit=this.cameraOffsetLimits(s);
+  return {scale:s,x:Math.max(-limit.x,Math.min(limit.x,Number(x)||0)),y:Math.max(-limit.y,Math.min(limit.y,Number(y)||0))};
+ },
+ setCameraTarget(scale,x,y){
+  const next=this.clampCamera(scale,x,y);
+  this.camera.targetScale=next.scale;this.camera.targetX=next.x;this.camera.targetY=next.y;
+  return next;
+ },
+ stopCameraMotion(){
+  this.camera.targetScale=this.camera.scale;this.camera.targetX=this.camera.x;this.camera.targetY=this.camera.y;
+ },
+ resetCamera(){
+  this.camera.scale=1;this.camera.x=0;this.camera.targetScale=1;this.camera.targetX=0;this.camera.targetY=0;this.camera.lastFrame=0;
+ },
+ updateCamera(){
+  const now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+  const dt=this.camera.lastFrame?Math.min(.05,Math.max(0,(now-this.camera.lastFrame)/1000)):1/60;
+  this.camera.lastFrame=now;
+  const amount=1-Math.exp(-16*dt);
+  this.camera.scale+=(this.camera.targetScale-this.camera.scale)*amount;
+  this.camera.x+=(this.camera.targetX-this.camera.x)*amount;
+  this.camera.y+=(this.camera.targetY-this.camera.y)*amount;
+  const safe=this.clampCamera(this.camera.scale,this.camera.x,this.camera.y);
+  this.camera.scale=safe.scale;this.camera.x=safe.x;this.camera.y=safe.y;
+  if(Math.abs(this.camera.targetScale-this.camera.scale)<.0005)this.camera.scale=this.camera.targetScale;
+  if(Math.abs(this.camera.targetX-this.camera.x)<.02)this.camera.x=this.camera.targetX;
+  if(Math.abs(this.camera.targetY-this.camera.y)<.02)this.camera.y=this.camera.targetY;
+ },
+ zoomAt(scale,screenX,screenY){
+  const anchor=this.screenToWorld(screenX,screenY);
+  const safeScale=Math.max(this.zoomLimits.min,Math.min(this.zoomLimits.max,scale));
+  const cx=WORLD.width/2,cy=WORLD.height/2;
+  return this.setCameraTarget(safeScale,screenX-cx-(anchor.x-cx)*safeScale,screenY-cy-(anchor.y-cy)*safeScale);
+ },
+ beginPinch(points){
+  this.stopCameraMotion();
+  const a=points[0].last,b=points[1].last;
+  const midpoint={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+  return {mode:'pinch',startDistance:Math.max(1,this.distance(a,b)),startScale:this.camera.scale,anchorWorld:this.screenToWorld(midpoint.x,midpoint.y)};
+ },
  attach(canvasEl){
   if(!canvasEl||canvasEl.dataset.visualAttached)return;
   canvasEl.dataset.visualAttached='1';canvasEl.style.touchAction='none';this.canvas=canvasEl;
-  const active=new Map(),getPoint=e=>({x:e.clientX,y:e.clientY});
-  const logical=(pt)=>{const r=canvasEl.getBoundingClientRect();let x=(pt.x-r.left)/r.width*WORLD.width,y=(pt.y-r.top)/r.height*WORLD.height;return {x:(x-WORLD.width/2-this.camera.x)/this.camera.scale+WORLD.width/2,y:(y-WORLD.height/2-this.camera.y)/this.camera.scale+WORLD.height/2};};
+  const active=new Map(),getPoint=e=>this.clientToScreen(e.clientX,e.clientY);
+  let mouseGesture=null;
+  const capture=id=>{try{canvasEl.setPointerCapture(id);}catch(error){}};
   canvasEl.addEventListener('pointerdown',e=>{
-   if(e.pointerType!=='touch')return;
-   e.preventDefault();e.stopImmediatePropagation();canvasEl.setPointerCapture(e.pointerId);active.set(e.pointerId,{start:getPoint(e),last:getPoint(e),moved:false});
-   this.gesture={active:true,startDistance:active.size===2?this.distance([...active.values()][0].last,[...active.values()][1].last):0,startScale:this.camera.scale,startX:this.camera.x,startY:this.camera.y};
+   if(e.pointerType==='touch'){
+    e.preventDefault();e.stopImmediatePropagation();capture(e.pointerId);
+    const point=getPoint(e),item={start:point,last:point,moved:false};
+    active.set(e.pointerId,item);
+    if(active.size===1){
+     this.stopCameraMotion();
+     this.gesture={mode:'tap',startPoint:point,startX:this.camera.x,startY:this.camera.y};
+    }else if(active.size===2){
+     active.forEach(p=>p.moved=true);
+     this.gesture=this.beginPinch([...active.values()]);
+    }else{
+     active.forEach(p=>p.moved=true);
+    }
+    return;
+   }
+   if(e.button!==0&&e.button!==1&&e.button!==2)return;
+   e.preventDefault();e.stopImmediatePropagation();capture(e.pointerId);
+   this.stopCameraMotion();
+   const point=getPoint(e);
+   mouseGesture={pointerId:e.pointerId,button:e.button,mode:e.button===0?'click':'pan',startPoint:point,startX:this.camera.x,startY:this.camera.y};
   },true);
   canvasEl.addEventListener('pointermove',e=>{
-   if(e.pointerType!=='touch'||!active.has(e.pointerId))return;
-   e.preventDefault();e.stopImmediatePropagation();const item=active.get(e.pointerId),now=getPoint(e);
-   if(Math.hypot(now.x-item.start.x,now.y-item.start.y)>7)item.moved=true;
-   item.last=now;
-   if(active.size===2){
-    const pts=[...active.values()],dist=this.distance(pts[0].last,pts[1].last),mid={x:(pts[0].last.x+pts[1].last.x)/2,y:(pts[0].last.y+pts[1].last.y)/2};
-    if(this.gesture?.startDistance){const old=this.camera.scale;this.camera.scale=Math.max(.78,Math.min(1.85,this.gesture.startScale*dist/this.gesture.startDistance));this.camera.x=this.gesture.startX+(mid.x-this.canvasCenter().x)*(1-this.camera.scale/old);this.camera.y=this.gesture.startY+(mid.y-this.canvasCenter().y)*(1-this.camera.scale/old);}
-    pts.forEach(p=>p.moved=true);
-   }else if(active.size===1&&item.moved){
-    const r=canvasEl.getBoundingClientRect();const dx=(now.x-item.start.x)/r.width*WORLD.width,dy=(now.y-item.start.y)/r.height*WORLD.height;
-    this.camera.x=Math.max(-300,Math.min(300,(this.gesture?.startX||0)+dx));this.camera.y=Math.max(-220,Math.min(220,(this.gesture?.startY||0)+dy));
+   if(e.pointerType==='touch'&&active.has(e.pointerId)){
+    e.preventDefault();e.stopImmediatePropagation();
+    const item=active.get(e.pointerId),now=getPoint(e);
+    if(Math.hypot(now.x-item.start.x,now.y-item.start.y)>6)item.moved=true;
+    item.last=now;
+    if(active.size>=2){
+     if(this.gesture?.mode!=='pinch')this.gesture=this.beginPinch([...active.values()]);
+     const points=[...active.values()].slice(0,2),a=points[0].last,b=points[1].last;
+     const midpoint={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+     const distance=Math.max(1,this.distance(a,b));
+     const scale=this.gesture.startScale*distance/this.gesture.startDistance;
+     const safeScale=Math.max(this.zoomLimits.min,Math.min(this.zoomLimits.max,scale));
+     const cx=WORLD.width/2,cy=WORLD.height/2,anchor=this.gesture.anchorWorld;
+     this.setCameraTarget(safeScale,midpoint.x-cx-(anchor.x-cx)*safeScale,midpoint.y-cy-(anchor.y-cy)*safeScale);
+     points.forEach(p=>p.moved=true);
+    }else if(active.size===1){
+     if(item.moved&&this.gesture?.mode==='tap')this.gesture.mode='pan';
+     if(this.gesture?.mode==='pan'){
+      this.setCameraTarget(this.camera.targetScale,this.gesture.startX+now.x-this.gesture.startPoint.x,this.gesture.startY+now.y-this.gesture.startPoint.y);
+     }else{
+      this.pointerMove(e);
+     }
+    }
+    return;
+   }
+   if(mouseGesture&&mouseGesture.pointerId===e.pointerId){
+    e.preventDefault();e.stopImmediatePropagation();
+    const now=getPoint(e);
+    if(mouseGesture.mode==='click'&&Math.hypot(now.x-mouseGesture.startPoint.x,now.y-mouseGesture.startPoint.y)>6)mouseGesture.mode='pan';
+    if(mouseGesture.mode==='pan'){
+     this.setCameraTarget(this.camera.targetScale,mouseGesture.startX+now.x-mouseGesture.startPoint.x,mouseGesture.startY+now.y-mouseGesture.startPoint.y);
+    }else this.pointerMove(e);
    }
   },true);
   const finish=e=>{
-   if(e.pointerType!=='touch'||!active.has(e.pointerId))return;
-   e.preventDefault();e.stopImmediatePropagation();const item=active.get(e.pointerId);active.delete(e.pointerId);
-   if(active.size===0&&item&&!item.moved&&this.camera.scale>=.78){
-    const p=logical(getPoint(e));pointer.x=p.x;pointer.y=p.y;pointer.inside=true;
-    if(typeof onCanvasClick==='function')onCanvasClick({clientX:e.clientX,clientY:e.clientY,pointerType:'touch',preventDefault(){},stopPropagation(){}});
+   if(e.pointerType==='touch'&&active.has(e.pointerId)){
+    e.preventDefault();e.stopImmediatePropagation();
+    const item=active.get(e.pointerId),endingGesture=this.gesture;
+    active.delete(e.pointerId);
+    if(active.size===1&&endingGesture?.mode==='pinch'){
+     const remaining=[...active.values()][0];
+     this.stopCameraMotion();remaining.moved=true;
+     this.gesture={mode:'pan',startPoint:remaining.last,startX:this.camera.targetX,startY:this.camera.targetY};
+    }else if(active.size===0){
+     if(e.type==='pointerup'&&endingGesture?.mode==='tap'&&item&&!item.moved){
+      this.pointerMove(e);
+      if(typeof onCanvasClick==='function')onCanvasClick({clientX:e.clientX,clientY:e.clientY,pointerType:'touch',preventDefault(){},stopPropagation(){}});
+     }
+     this.gesture=null;
+    }
+    return;
    }
-   if(active.size===0)this.gesture=null;
+   if(mouseGesture&&mouseGesture.pointerId===e.pointerId){
+    e.preventDefault();e.stopImmediatePropagation();
+    const ending=mouseGesture;mouseGesture=null;
+    if(e.type==='pointerup'&&ending.mode==='click'){
+     this.pointerMove(e);
+     if(typeof onCanvasClick==='function')onCanvasClick({clientX:e.clientX,clientY:e.clientY,pointerType:e.pointerType,preventDefault(){},stopPropagation(){}});
+    }
+   }
   };
-  canvasEl.addEventListener('pointerup',finish,true);canvasEl.addEventListener('pointercancel',finish,true);
-  canvasEl.addEventListener('wheel',e=>{e.preventDefault();const old=this.camera.scale,next=Math.max(.78,Math.min(1.85,old*(e.deltaY<0?1.08:.92)));this.camera.scale=next;}, {passive:false});
-  if(this.attached)return;this.attached=true;
+  canvasEl.addEventListener('pointerup',finish,true);
+  canvasEl.addEventListener('pointercancel',finish,true);
+  canvasEl.addEventListener('wheel',e=>{
+   e.preventDefault();
+   const point=this.clientToScreen(e.clientX,e.clientY);
+   const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?WORLD.height:1);
+   this.zoomAt(this.camera.targetScale*Math.exp(-delta*.00125),point.x,point.y);
+  },{passive:false});
+  canvasEl.addEventListener('contextmenu',e=>e.preventDefault());
  },
  distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);},
- canvasCenter(){const r=this.canvas?.getBoundingClientRect();return r?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:0,y:0};},
  pointerMove(event){
   VFX_BASE_MOVE(event);
-  if(this.camera.scale!==1||this.camera.x!==0||this.camera.y!==0){
-   const x=pointer.x,y=pointer.y;pointer.x=(x-WORLD.width/2-this.camera.x)/this.camera.scale+WORLD.width/2;pointer.y=(y-WORLD.height/2-this.camera.y)/this.camera.scale+WORLD.height/2;
-  }
+  const point=this.clientToScreen(event.clientX,event.clientY),world=this.screenToWorld(point.x,point.y);
+  pointer.x=world.x;pointer.y=world.y;pointer.inside=true;
  },
  setQuality(q){
   if(!this.qualityScale[q])return;this.quality=q;meta.settings.graphicsQuality=q;this.cache.clear();ultSave();toast('Graphics quality set to '+q.toUpperCase()+'.','good');this.updateDeviceClass();
@@ -580,7 +710,7 @@ updateGame=function(dt){
   if(VFX.lastCelebratedWave!==wave){VFX.lastCelebratedWave=wave;VFX.rewardBanner('WAVE '+wave+' CLEARED','Defense line holding');VFX.emit(450,85,'#75edbc',22,115,.55,3,true);}
  }
 };
-renderGame=function(){VFX_BASE_RENDER();VFX.camera={scale:1,x:0,y:0};VFX.attach(canvas);VFX.updateDeviceClass();};
+renderGame=function(){const nextGame=game;VFX_BASE_RENDER();if(nextGame&&VFX.cameraGame!==nextGame){VFX.cameraGame=nextGame;VFX.resetCamera();}VFX.attach(canvas);VFX.updateDeviceClass();};
 renderTowerList=function(){
  VFX_BASE_TOWERLIST();
  const list=document.getElementById('tower-list');if(!list)return;
