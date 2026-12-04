@@ -293,7 +293,7 @@ async function startMission(page, mode, mapId) {
           if(unknown.length)errors.push(map.id+' wave '+wave+' contains undefined enemies: '+unknown.join(','));
           if(!game.spawnQueue.length)errors.push(map.id+' wave '+wave+' has no enemies');
           if([5,10,15,20].includes(wave)){
-            const expected=MAP_BOSSES[map.id][wave];
+            const expected=TOWER_IMPROVEMENTS_AUDIT.mapBosses[map.id][wave];
             if(!game.spawnQueue.includes(expected))errors.push(map.id+' wave '+wave+' is missing boss '+expected);
           }
           rows.push(game.spawnQueue.join(','));
@@ -335,7 +335,7 @@ async function startMission(page, mode, mapId) {
       const driveIds=TOWER_ENEMY_DRIVE_AUDIT;
       if(driveIds.length!==Object.keys(ENEMIES).length)errors.push('Enemy movement profiles do not cover every enemy definition');
       const allowed=new Set(['walker','tracked','crawler','flight','hover']);
-      if(driveIds.some(id=>!allowed.has(DRIVE[id])))errors.push('An enemy has an invalid movement profile');
+      if(driveIds.some(id=>!allowed.has(TOWER_IMPROVEMENTS_AUDIT.enemyDriveProfiles[id])))errors.push('An enemy has an invalid movement profile');
       game=savedGame;ULT.selectedMission=savedMission;renderGame();
       return {errors,campaignTarget,waveAudit,projectileAudit,freezeDuration,enemyDriveCount:driveIds.length,enemyCount:Object.keys(ENEMIES).length};
     });
