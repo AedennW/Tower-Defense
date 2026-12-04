@@ -421,7 +421,9 @@
   if(!panel.dataset.dragReady){
    panel.dataset.dragReady='1';
    let drag=null;
-   heading.addEventListener('pointerdown',event=>{
+   const beginPointer=event=>{
+    if(!panel.isConnected||!panel.classList.contains('tower-upgrades-open'))return;
+    if(event.target.closest('.upgrade-panel-drag-handle')!==heading)return;
     if(event.target.closest('button,input,select,textarea,a,[data-action]'))return;
     if(event.button!==0&&event.pointerType!=='touch')return;
     const rect=panel.getBoundingClientRect();
@@ -430,7 +432,9 @@
     drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top};
     try{heading.setPointerCapture(event.pointerId);}catch(error){}
     event.preventDefault();
-   });
+   };
+   heading.addEventListener('pointerdown',beginPointer);
+   document.addEventListener('pointerdown',beginPointer,true);
    const movePointer=event=>{
     if(!drag||drag.id!==event.pointerId)return;
     const rect=panel.getBoundingClientRect(),left=drag.left+event.clientX-drag.startX,top=drag.top+event.clientY-drag.startY;
