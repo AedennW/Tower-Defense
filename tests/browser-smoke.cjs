@@ -162,7 +162,10 @@ async function startMission(page, mode, mapId) {
       const target={scale:VFX.camera.targetScale,x:VFX.camera.targetX,y:VFX.camera.targetY};
       const anchored=VFX.worldToScreen(wheelWorld.x,wheelWorld.y,target);
       if (!firstWheelPrevented || target.scale<=1 || !close(anchored.x,screen.x) || !close(anchored.y,screen.y)) {
-        errors.push('Repeated wheel zoom did not keep the cursor anchor fixed.');
+        errors.push('Repeated wheel zoom did not keep the cursor anchor fixed: '+JSON.stringify({
+          firstWheelPrevented,target,screen,wheelWorld,anchored,view,client,
+          camera:{scale:VFX.camera.scale,x:VFX.camera.x,y:VFX.camera.y}
+        }));
       }
       VFX.updateCamera();
       if (!(VFX.camera.scale>1 && VFX.camera.scale<target.scale)) errors.push('Zoom interpolation did not move smoothly toward its target.');
