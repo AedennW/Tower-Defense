@@ -422,9 +422,8 @@
    panel.dataset.dragReady='1';
    let drag=null;
    heading.addEventListener('pointerdown',event=>{
-    if(event.pointerType==='touch')return;
     if(event.target.closest('button,input,select,textarea,a,[data-action]'))return;
-    if(event.button!==0)return;
+    if(event.button!==0&&event.pointerType!=='touch')return;
     const rect=panel.getBoundingClientRect();
     panel.style.position='fixed';panel.style.transform='none';
     panel.style.left=rect.left+'px';panel.style.top=rect.top+'px';panel.style.right='auto';panel.style.bottom='auto';
@@ -442,6 +441,7 @@
    document.addEventListener('pointermove',movePointer);
    const stop=event=>{if(drag&&drag.id===event.pointerId)drag=null;};
    heading.addEventListener('pointerup',stop);heading.addEventListener('pointercancel',stop);
+   document.addEventListener('pointerup',stop);document.addEventListener('pointercancel',stop);
    let touchDrag=null;
    const startTouch=event=>{
     if(!panel.isConnected||!panel.classList.contains('tower-upgrades-open'))return;
