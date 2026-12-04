@@ -195,6 +195,87 @@ async function startMission(page, mode, mapId) {
       await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
     }
 
+    // Exercise the desktop Tower Upgrades console with a representative selected platform.
+    const upgradeUi = await page.evaluate(() => {
+      window.__upgradeUiRestore = { towers: game.towers, selected: game.selectedTowerUid };
+      const tower = {
+        uid: 987654, type: 'tesla', x: 280, y: 210, level: 4, invested: 620,
+        upgrades: { damage: 1, speed: 1, special: 0 },
+        treeRanks: { path0: 1, path1: 1, path2: 0 },
+        targeting: 'First', evolved: false, cooldown: 0, rotation: 0
+      };
+      game.towers = [...game.towers, tower];
+      game.selectedTowerUid = tower.uid;
+      renderCommandPanel();
+      const panel = document.querySelector('.command-panel');
+      const body = panel?.querySelector('.tower-upgrade-console');
+      const rect = panel?.getBoundingClientRect();
+      const sections = [...(body?.children || [])].map(node => {
+        const r = node.getBoundingClientRect();
+        return { left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height };
+      });
+      const overlaps = [];
+      for (let a=0;a<sections.length;a++) for(let b=a+1;b<sections.length;b++) {
+        const x = Math.min(sections[a].right,sections[b].right)-Math.max(sections[a].left,sections[b].left);
+        const y = Math.min(sections[a].bottom,sections[b].bottom)-Math.max(sections[a].top,sections[b].top);
+        if(x>1 && y>1) overlaps.push([a,b]);
+      }
+      const preview = body?.querySelector('.upgrade-preview');
+      let previewPixels = 0;
+      if(preview) {
+        const data = preview.getContext('2d').getImageData(0,0,preview.width,preview.height).data;
+        for(let i=3;i<data.length;i+=4) if(data[i]>0) previewPixels++;
+      }
+      return {
+        opened: !!body && panel.classList.contains('tower-upgrades-open'),
+        title: panel?.querySelector('.panel-heading h3')?.textContent,
+        rect: rect ? {x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null,
+        sectionCount: sections.length, sections, overlaps, previewPixels,
+        actionCount: body?.querySelectorAll('[data-action]').length || 0,
+        vehicleFrames: window.TOWER_VEHICLE_FRAME_AUDIT?.length || 0,
+        modelCount: window.TOWER_MODEL_OVERHAUL_AUDIT?.length || 0
+      };
+    });
+    assert(upgradeUi.opened && upgradeUi.title === 'Tower Upgrades',
+      'Desktop Tower Upgrades panel did not open or rename correctly: ' + JSON.stringify(upgradeUi));
+    assert(upgradeUi.sectionCount === 3 && upgradeUi.overlaps.length === 0,
+      'Desktop Tower Upgrades sections overlap or are missing: ' + JSON.stringify(upgradeUi));
+    assert(upgradeUi.rect.width <= 1160 && upgradeUi.rect.width < 1440 &&
+      upgradeUi.rect.x >= 0 && upgradeUi.rect.y >= 0,
+      'Desktop Tower Upgrades panel exceeds the viewport: ' + JSON.stringify(upgradeUi.rect));
+    assert(upgradeUi.previewPixels > 100 && upgradeUi.actionCount >= 8,
+      'Tower preview or upgrade actions did not render: ' + JSON.stringify(upgradeUi));
+    assert(upgradeUi.vehicleFrames === 50 && upgradeUi.modelCount === 50,
+      'Every tower must have a dedicated vehicle chassis profile: ' + JSON.stringify(upgradeUi));
+
+    await page.screenshot({ path: path.join(artifactDir, 'tower-upgrades-desktop.png'), fullPage: false });
+    for (const viewport of [{width:1024,height:768},{width:900,height:700}]) {
+      await page.setViewportSize(viewport);
+      await page.evaluate(() => renderCommandPanel());
+      const layout = await page.evaluate(() => {
+        const panel=document.querySelector('.command-panel'),body=panel?.querySelector('.tower-upgrade-console');
+        const r=panel?.getBoundingClientRect();
+        const cards=[...(body?.children||[])].map(n=>n.getBoundingClientRect());
+        const overlap=cards.some((a,i)=>cards.slice(i+1).some(b=>
+          Math.min(a.right,b.right)-Math.max(a.left,b.left)>1 &&
+          Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1));
+        return {width:innerWidth,height:innerHeight,panelWidth:r?.width,panelLeft:r?.left,
+          panelRight:r?.right,sections:cards.length,overlap};
+      });
+      assert(layout.sections===3 && !layout.overlap && layout.panelLeft>=0 &&
+        layout.panelRight<=layout.width+1,
+        'Responsive desktop Tower Upgrades layout failed at '+viewport.width+'px: '+JSON.stringify(layout));
+    }
+    await page.evaluate(() => {
+      if(window.__upgradeUiRestore) {
+        game.towers=window.__upgradeUiRestore.towers;
+        game.selectedTowerUid=window.__upgradeUiRestore.selected;
+        delete window.__upgradeUiRestore;
+        renderCommandPanel();
+      }
+    });
+    await page.setViewportSize({width:1440,height:960});
+
     // Verify the same renderer in the other operation modes.
     results.push(await startMission(page, 'endless', 'meadow'));
     await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
