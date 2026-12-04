@@ -310,7 +310,7 @@ async function startMission(page, mode, mapId) {
         const tower={uid:7000+towerTypes.indexOf(type),type,x:250,y:250,level:1,
           invested:500,cooldown:.01,upgrades:{damage:0,speed:0,special:0},
           treeRanks:{path0:0,path1:0,path2:0},targeting:'First',rotation:0};
-        const enemy={uid:8000+projectileAudit.length,type:'grunt',x:390,y:295,
+        const enemy={uid:8000+projectileAudit.length,type:'grunt',x:330,y:280,
           waypoint:1,hp:300,maxHp:300,speed:50,armor:0,shield:0,progress:80,
           slow:0,burn:0,poison:0,alive:true,boss:false};
         game.towers=[tower];game.enemies=[enemy];game.projectiles=[];game.effects=[];
