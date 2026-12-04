@@ -282,6 +282,7 @@ async function startMission(page, mode, mapId) {
       const campaignTarget=game.targetWaves;
       const official=MAPS.filter(m=>!m.custom);
       const waveAudit={};
+      if(campaignTarget!==20)errors.push('Campaign start did not expose the required 20-wave total.');
       for(const map of official){
         game=createGame('campaign',map.id);
         game.targetWaves=20;
@@ -294,13 +295,18 @@ async function startMission(page, mode, mapId) {
           if(!game.spawnQueue.length)errors.push(map.id+' wave '+wave+' has no enemies');
           if([5,10,15,20].includes(wave)){
             const expected=TOWER_IMPROVEMENTS_AUDIT.mapBosses[TOWER_IMPROVEMENTS_AUDIT.mapProfile(map)][wave];
+            const bosses=game.spawnQueue.filter(id=>ENEMIES[id]?.boss);
             if(!game.spawnQueue.includes(expected))errors.push(map.id+' wave '+wave+' is missing boss '+expected);
+            if(bosses.length!==1)errors.push(map.id+' wave '+wave+' should have exactly one boss encounter, found '+bosses.length);
           }
           rows.push(game.spawnQueue.join(','));
           game.waveActive=false;
         }
         if(new Set(rows).size<18)errors.push(map.id+' does not have enough distinct wave compositions');
-        waveAudit[map.id]={waves:rows.length,distinct:new Set(rows).size};
+        game.wave=24;game.waveActive=false;startWave();
+        const cycleBoss=TOWER_IMPROVEMENTS_AUDIT.mapBosses[TOWER_IMPROVEMENTS_AUDIT.mapProfile(map)][5];
+        if(!game.spawnQueue.includes(cycleBoss))errors.push(map.id+' endless wave 25 did not cycle to its map boss.');
+        waveAudit[map.id]={waves:rows.length,distinct:new Set(rows).size,cycleWave:25};
       }
       const towerTypes=['sniper','cannon','rapid','missile'];
       const projectileAudit=[];
