@@ -680,7 +680,7 @@ async function startMission(page, mode, mapId) {
       document.dispatchEvent(new PointerEvent('pointermove',{pointerId:81,pointerType:'touch',button:0,clientX:x-35,clientY:y+36,bubbles:true,cancelable:true}));
       document.dispatchEvent(new PointerEvent('pointerup',{pointerId:81,pointerType:'touch',button:0,clientX:x-35,clientY:y+36,bubbles:true,cancelable:true}));
       const r=document.querySelector('.command-panel').getBoundingClientRect();
-      return {moved:Math.hypot(r.left-before.left,r.top-before.top)>15,before,after:r.toJSON()};
+      return {moved:Math.hypot(r.left-before.left,r.top-before.top)>15,before,after:r.toJSON(),debug:window.__UPGRADE_DRAG_DEBUG};
     },mobilePanelStart);
     await mobilePage.locator('.command-panel [data-action="close-upgrades"]').click();
     const mobileClosed=await mobilePage.locator('.command-panel').evaluate(panel=>panel.classList.contains('tower-upgrades-dismissed'));
