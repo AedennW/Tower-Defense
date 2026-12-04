@@ -188,7 +188,7 @@ renderCommandPanel=function(){
   '<div class="upgrade-progress-label"><span>Mastery progression</span><b>'+total+'/5</b></div><div class="upgrade-progress-track"><i style="width:'+Math.min(100,total/5*100)+'%"></i></div>'+
   '<p class="upgrade-progression-note">'+(t.evolved?'Evolution unlocked and active.':total>=5?'Evolution requirements met.':'Research '+(5-total)+' more branch rank'+(5-total===1?'':'s')+' to unlock evolution.')+'</p>'+
   '<div class="upgrade-mini-stat"><span>Credits invested</span><b>'+money(t.invested)+'</b></div>'+
-  '<div class="upgrade-mini-stat"><span>Experience</span><b>Not tracked</b></div>'+
+  '<div class="upgrade-mini-stat"><span>Evolution status</span><b>'+(t.evolved?'ACTIVE':total>=5?'READY':'LOCKED')+'</b></div>'+
  '</section>'+
  '<section class="tower-upgrade-paths"><div class="upgrade-section-heading"><div><span class="upgrade-section-kicker">RESEARCH TREE</span><h3>Signature upgrades</h3></div><span class="upgrade-rank-pill">'+total+'/6 RANKS</span></div>'+
  '<div class="mastery-branches">'+branches+'</div>'+
