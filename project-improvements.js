@@ -448,5 +448,5 @@
   activateBossAbility,
   freezeTowers
  };
- window.TOWER_ENEMY_DRIVE_AUDIT=Object.keys(DRIVE);
+ window.TOWER_ENEMY_DRIVE_AUDIT=Object.keys(ENEMIES);
 })();
