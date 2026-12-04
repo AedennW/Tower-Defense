@@ -431,12 +431,14 @@
     try{heading.setPointerCapture(event.pointerId);}catch(error){}
     event.preventDefault();
    });
-   heading.addEventListener('pointermove',event=>{
+   const movePointer=event=>{
     if(!drag||drag.id!==event.pointerId)return;
     const rect=panel.getBoundingClientRect(),left=drag.left+event.clientX-drag.startX,top=drag.top+event.clientY-drag.startY;
     panel.style.left=clamp(left,8,Math.max(8,innerWidth-rect.width-8))+'px';
     panel.style.top=clamp(top,8,Math.max(8,innerHeight-rect.height-8))+'px';
-   });
+   };
+   heading.addEventListener('pointermove',movePointer);
+   document.addEventListener('pointermove',movePointer);
    const stop=event=>{if(drag&&drag.id===event.pointerId)drag=null;};
    heading.addEventListener('pointerup',stop);heading.addEventListener('pointercancel',stop);
    let touchDrag=null;
@@ -447,14 +449,16 @@
     touchDrag={startX:point.clientX,startY:point.clientY,left:rect.left,top:rect.top};
     event.preventDefault();
    },{passive:false});
-   heading.addEventListener('touchmove',event=>{
+   const moveTouch=event=>{
     if(!touchDrag)return;
     const point=event.touches[0];if(!point)return;
     const rect=panel.getBoundingClientRect();
     panel.style.left=clamp(touchDrag.left+point.clientX-touchDrag.startX,8,Math.max(8,innerWidth-rect.width-8))+'px';
     panel.style.top=clamp(touchDrag.top+point.clientY-touchDrag.startY,8,Math.max(8,innerHeight-rect.height-8))+'px';
     event.preventDefault();
-   },{passive:false});
+   };
+   heading.addEventListener('touchmove',moveTouch,{passive:false});
+   document.addEventListener('touchmove',moveTouch,{passive:false});
    const stopTouch=()=>{touchDrag=null;};
    heading.addEventListener('touchend',stopTouch,{passive:true});
    heading.addEventListener('touchcancel',stopTouch,{passive:true});
