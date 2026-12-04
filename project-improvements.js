@@ -56,7 +56,7 @@
    ['runner','swarm'],['parasite','swarm','grunt'],['flyer','healer','swarm'],['splitter','parasite','shield'],
    ['flyer','parasite'],['swarmqueen','healerelite','splitter'],['voidbeast','parasite','flyerelite'],
    ['shieldedelite','swarm'],['parasite','splitterelite'],['swarmqueen','flyerelite'],
-   ['mimic','voidbeast','parasite'],['swarm_queen','healerelite','juggernaut'],['titan','splitterelite'],
+   ['mimic','voidbeast','parasite'],['healerelite','juggernaut','parasite'],['titan','splitterelite'],
    ['wraith','parasite','shieldedelite'],['voidbeast','splitterelite'],
    ['flyerelite','parasite'],['juggernaut','swarmqueen'],['titan','splitterelite','healerelite'],
    ['swarmqueen','voidbeast'],['swarmqueen','voidbeast','flyerelite']
@@ -75,7 +75,7 @@
    ['micro_interceptor','flyerelite'],['generator','explosive','shieldedelite'],['phase','teleporter','parasite'],
    ['mechguard','flyerelite'],['wraith','teleporter'],['phase','generator'],
    ['titan','parasite','micro_interceptor'],['shieldedelite','explosive'],['juggernaut','flyerelite'],
-   ['void_destroyer','teleporter','splitterelite'],['phase','generator','flyerelite'],
+   ['teleporter','splitterelite','mechguard'],['phase','generator','flyerelite'],
    ['micro_interceptor','wraith','generator'],['titan','flyerelite','shieldedelite'],['mimic','parasite','frostguard'],
    ['voidbeast','mechguard'],['voidbeast','mechguard','micro_interceptor']
   ]
