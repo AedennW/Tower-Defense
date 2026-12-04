@@ -368,6 +368,34 @@ async function startMission(page, mode, mapId) {
     });
     assert(systemsResult.errors.length===0,'Gameplay improvements failed: '+JSON.stringify(systemsResult));
 
+    const enemyVisualResult=await page.evaluate(()=>{
+      const errors=[],ids=Object.keys(ENEMIES),canvas=document.createElement('canvas');
+      canvas.width=140;canvas.height=140;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true}),oldTime=VFX.time,oldSelected=game.selectedEnemyUid;
+      let visible=0,animated=0;
+      for(let i=0;i<ids.length;i++){
+        const type=ids[i],enemy={uid:12000+i,type,x:70,y:70,hp:100,maxHp:100,
+          radius:ENEMIES[type].radius||12,boss:!!ENEMIES[type].boss,progress:0,
+          waypoint:1,hidden:false,phased:false,flash:0};
+        try{
+          ctx.clearRect(0,0,140,140);VFX.time=.15;VFX.drawEnemy(ctx,enemy);
+          const first=ctx.getImageData(0,0,140,140).data;
+          let pixels=0;for(let p=3;p<first.length;p+=4)if(first[p]>0)pixels++;
+          if(pixels>12)visible++;
+          else errors.push(type+' did not render visible pixels.');
+          ctx.clearRect(0,0,140,140);VFX.time=1.15;VFX.drawEnemy(ctx,enemy);
+          const second=ctx.getImageData(0,0,140,140).data;
+          let changed=0;for(let p=0;p<first.length;p+=4)if(first[p]!==second[p]||first[p+1]!==second[p+1]||first[p+2]!==second[p+2]||first[p+3]!==second[p+3])changed++;
+          if(changed>3)animated++;
+          else errors.push(type+' movement animation did not change between frames.');
+        }catch(error){errors.push(type+' render failed: '+(error.stack||error.message||String(error)));}
+      }
+      VFX.time=oldTime;game.selectedEnemyUid=oldSelected;
+      return {errors,enemyCount:ids.length,visible,animated};
+    });
+    assert(enemyVisualResult.errors.length===0&&enemyVisualResult.enemyCount===48&&enemyVisualResult.visible===48&&enemyVisualResult.animated===48,
+      'One or more enemy movement models failed rendering or animation checks: '+JSON.stringify(enemyVisualResult));
+
     // Render every current tower model on the active battlefield without changing map or gameplay code.
     const towerAudit = await page.evaluate(() => {
       const ids = window.TOWER_MODEL_OVERHAUL_AUDIT || [];
