@@ -27,8 +27,8 @@ No package installation or build command is needed.
 - **50 tower platforms:** 47 regular platforms plus three secret unlockable towers. Towers have role-specific damage, speed, and special upgrade branches, critical hits, evolution, prestige, repositioning, and rotation.
 - **48 enemy entries:** specialized armor, shields, stealth, phasing, burrowing, teleporting, regeneration, saboteur disruption, and other behaviors, with multi-phase boss encounters and resistance profiles.
 - **Eight official battlefields** across four regions, plus a custom multi-path map editor with waypoint editing, terrain painting, blocked/building cells, map validation, previews, save/load, and test play.
-- **Campaign:** 24 sequential regional missions, including reconnaissance, supply, and boss operations, each with optional objectives and bonus rewards.
-- **Challenges:** ten rule-based challenge operations with restrictions such as limited towers, no upgrades, boss rush, randomized towers, fog, and multiple routes.
+- **Campaign:** 24 sequential regional missions across eight maps. Every individual Recon, Supply, and Boss mission has its own 20-wave progression, map-specific enemy combinations, four boss encounters, optional objectives, and bonus rewards.
+- **Challenges:** ten rule-based challenge operations, each with 20 waves and its own enemy progression. Restrictions include limited towers, no upgrades, boss rush, randomized towers, fog, and multiple routes.
 - **Combat:** projectiles, splash damage, chain attacks, piercing beams, EMP effects, sonic pulses, burn/poison damage, armor penetration, resistances, tower synergies, terrain hazards, and dynamic weather.
 - **Progression:** commander levels, six unlockable commanders with passive and active skills, six research branches plus advanced nodes, daily and weekly goals, achievements, relics, loadouts, and roguelite reward choices.
 - **Records and economy:** local endless leaderboard, career statistics, credits, research, materials, energy cells, and one-way resource exchange.
@@ -57,3 +57,26 @@ These checks do not replace a full manual gameplay and touch-device playthrough 
 ## Individual tower mastery
 
 All 47 current tower types have their own named three-branch mastery tree. Each branch has two ranks with tower-specific names and a signature gameplay effect such as chain attacks, splash, piercing, status application, support aura, objective repair, or match-credit income. Mastery ranks change combat stats and attack behavior; five ranks unlock a paid evolution that changes the model and grants a periodic signature strike. The selected tower panel shows branch costs, rank progress, and evolution requirements. The mobile build tray also renders a small Canvas model preview for each tower.
+
+## Code layout and formatting
+
+The game uses plain HTML, CSS, and JavaScript. The main files are separated by responsibility:
+
+- `index.html` loads the page, styles, and game scripts in the required order.
+- `data.js` contains the original map, tower, enemy, and upgrade data.
+- `game-setup.js` creates a match, starts the game, starts waves, and spawns enemies.
+- `combat.js` and `battle-ui.js` handle targeting, attacks, match updates, rewards, and the HUD.
+- `advanced.js` contains additional towers, enemies, modes, and progression systems.
+- `completion-systems.js` contains campaign missions, challenge rules, unlocks, rewards, and save data.
+- `completion-ui.js` displays campaign, challenge, progression, and result screens.
+- `project-improvements.js` contains the map-specific wave lists, mission and challenge enemy mixes, boss order, and focused gameplay fixes.
+- `visual-engine.js`, `model-redesign.js`, and `tower-model-overhaul.js` contain battlefield and unit drawing.
+- `tests/` contains browser and visual regression checks.
+
+The repository uses the settings in `.prettierrc.json` for consistent spacing, indentation, and line length. GitHub Actions formats the source files with Prettier, checks JavaScript syntax, verifies the local assets, and runs the regression tests. Formatting only changes code layout; it does not replace the game systems.
+
+To format the project locally, run:
+
+```sh
+npx prettier@3.6.2 --write "*.js" "*.css" "*.html" "*.md" "tests/*.js" "tests/*.cjs"
+```
