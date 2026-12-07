@@ -612,7 +612,9 @@ async function startMission(page, mode, mapId) {
 
         const unknown = game.spawnQueue.filter((id) => !ENEMIES[id]);
         if (unknown.length) {
-          errors.push('Roguelite wave ' + wave + ' contains undefined enemies: ' + unknown.join(','));
+          errors.push(
+            'Roguelite wave ' + wave + ' contains undefined enemies: ' + unknown.join(',')
+          );
         }
         if (!game.spawnQueue.length) {
           errors.push('Roguelite wave ' + wave + ' has no enemies.');
