@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate:
@@ -16,6 +16,19 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Format project source files
+        run: |
+          npx --yes prettier@3.6.2 --write \
+            "*.js" "*.css" "*.html" "*.md" \
+            "tests/*.js" "tests/*.cjs" \
+            ".github/workflows/*.yml" ".prettierrc.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git add -- '*.js' '*.css' '*.html' '*.md' 'tests/*.js' 'tests/*.cjs' '.github/workflows/*.yml' '.prettierrc.json'
+            git commit -m "Format project code for readability"
+            git push origin HEAD:main
+          fi
       - name: Check JavaScript syntax
         run: |
           for file in *.js; do
@@ -49,30 +62,32 @@ jobs:
           if (!mastery.includes('TREE_PROFILES') || !mastery.includes('tower-tree-upgrade') || !mastery.includes('mastery-evolution')) {
             throw new Error('Individual tower mastery systems are missing');
           }
-          const baseTowers = fs.readFileSync('data.js', 'utf8').match(/const TOWERS = \[([\s\S]*?)\n\];/)[1];
-          const advancedTowers = fs.readFileSync('advanced.js', 'utf8').match(/const ADV_TOWERS = \[([\s\S]*?)\n\];/)[1];
-          const towerIds = [...baseTowers.matchAll(/id:'([^']+)'/g), ...advancedTowers.matchAll(/id:'([^']+)'/g)].map(match => match[1]);
-          const profileBlock = mastery.match(/const TREE_PROFILES=\{([\s\S]*?)\n\};/)[1];
-          const profileIds = [...profileBlock.matchAll(/^\s*([a-zA-Z0-9_]+):\[/gm)].map(match => match[1]);
+          const baseTowers = fs.readFileSync('data.js', 'utf8').match(/const TOWERS\s*=\s*\[([\s\S]*?)\n\];/)[1];
+          const advancedTowers = fs.readFileSync('advanced.js', 'utf8').match(/const ADV_TOWERS\s*=\s*\[([\s\S]*?)\n\];/)[1];
+          const towerIds = [...baseTowers.matchAll(/\bid\s*:\s*'([^']+)'/g), ...advancedTowers.matchAll(/\bid\s*:\s*'([^']+)'/g)].map(match => match[1]);
+          const profileBlock = mastery.match(/const TREE_PROFILES\s*=\s*\{([\s\S]*?)\n\};/)[1];
+          const profileIds = [...profileBlock.matchAll(/^\s*([a-zA-Z0-9_]+)\s*:\s*\[/gm)].map(match => match[1]);
           const missingTrees = towerIds.filter(id => !profileIds.includes(id));
           if (missingTrees.length) throw new Error('Missing tower-specific trees: ' + missingTrees.join(', '));
           const models = fs.readFileSync('model-redesign.js', 'utf8');
           const expectedTowers = ['scout','rapid','cannon','sniper','frost','flame','tesla','mortar','poison','support','laser','drone','arc','railgun','plasma','orbital','gravity','chrono','mine','shield','emp','phoenix','void','quantum','storm','bio','war','arcane','crystal','sentinel','guardian','blackhole','meteor','antiair','healer','artillery','soundwave','mirror','portal','summoner','mech','missile','magnetic','radiation','timebomb','swarm','flak','ghost','singularity','sunforge'];
           const expectedEnemies = ['runner','grunt','brute','swarm','shield','regen','flyer','splitter','healer','saboteur','mini','boss','invisible','teleporter','burrower','parasite','mimic','juggernaut','wraith','voidbeast','titan','swarmqueen','healerelite','shieldedelite','flyerelite','splitterelite','frostguard','mechguard','iron_colossus','swarm_queen','frost_titan','void_destroyer','inferno_dragon','cyber_overlord','ancient_guardian','storm_leviathan','devourer','final_architect'];
-          const towerAudit = models.slice(models.indexOf('window.TOWER_MODEL_AUDIT='), models.indexOf('window.ENEMY_MODEL_AUDIT='));
+          const towerAudit = models.slice(models.indexOf('window.TOWER_MODEL_AUDIT'), models.indexOf('window.ENEMY_MODEL_AUDIT'));
           const enemyAudit = models.slice(models.indexOf('window.ENEMY_MODEL_AUDIT='));
           for (const id of expectedTowers) if (!towerAudit.includes("'" + id + "'")) throw new Error('Missing bespoke tower model: ' + id);
           for (const id of expectedEnemies) if (!enemyAudit.includes("'" + id + "'")) throw new Error('Missing bespoke enemy model: ' + id);
-          if (!models.includes('VFX.drawTower=function(c,t){M.tower(c,t)') || !models.includes('VFX.drawEnemy=function(c,e){M.enemy(c,e)')) throw new Error('Bespoke model renderer is not installed');
+          if (!/VFX\.drawTower\s*=\s*function\s*\(\s*c,\s*t\s*\)\s*\{\s*M\.tower\s*\(\s*c,\s*t\s*\)/.test(models) || !/VFX\.drawEnemy\s*=\s*function\s*\(\s*c,\s*e\s*\)\s*\{\s*M\.enemy\s*\(\s*c,\s*e\s*\)/.test(models)) throw new Error('Bespoke model renderer is not installed');
           const towerOverhaul = fs.readFileSync('tower-model-overhaul.js', 'utf8');
           if (scripts.indexOf('tower-model-overhaul.js') <= scripts.indexOf('visual-fixes.js')) {
             throw new Error('tower-model-overhaul.js must load after the existing visual layers');
           }
-          const overhaulAudit = towerOverhaul.slice(towerOverhaul.indexOf('const IDS = ['), towerOverhaul.indexOf('];', towerOverhaul.indexOf('const IDS = [')));
+          const overhaulStart = towerOverhaul.indexOf('const IDS');
+          const overhaulEnd = towerOverhaul.indexOf('];', overhaulStart);
+          const overhaulAudit = towerOverhaul.slice(overhaulStart, overhaulEnd);
           for (const id of expectedTowers) {
             if (!overhaulAudit.includes("'" + id + "'")) throw new Error('Tower overhaul is missing model: ' + id);
           }
-          if (!towerOverhaul.includes('VFX.drawTower = function(c, t) { render(c, t); }')) {
+          if (!/VFX\.drawTower\s*=\s*function\s*\(\s*c,\s*t\s*\)\s*\{\s*render\s*\(\s*c,\s*t\s*\)\s*;?\s*\}/.test(towerOverhaul)) {
             throw new Error('Dedicated tower model renderer is not installed');
           }
           if (missing.length) throw new Error('Missing local assets: ' + missing.join(', '));
