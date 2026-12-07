@@ -559,6 +559,8 @@ ULT.getActiveCommanderSkill = function () {
     }
   );
 };
+// CHALLENGE DEFINITIONS
+// Each challenge has its own rules, reward, and twenty-wave schedule.
 ULT.challenges = [
   {
     id: 'one_tower',
@@ -668,6 +670,8 @@ ULT.regions = [
     desc: 'An alien biosphere and orbital fortress.',
   },
 ];
+// CAMPAIGN MISSIONS
+// Every map has three separate levels: Recon, Supply, and Boss Incursion.
 ULT.missions = [];
 ULT.regions.forEach((r, ri) =>
   r.maps.forEach((mapId, mi) => {
@@ -750,6 +754,8 @@ ULT.regions.forEach((r, ri) =>
   })
 );
 ULT.challengeById = (id) => ULT.challenges.find((x) => x.id === id);
+// CAMPAIGN PROGRESSION
+// A mission unlocks after the previous mission has been completed.
 ULT.missionUnlocked = (m) => {
   const i = ULT.missions.findIndex((x) => x.id === m.id);
   return i === 0 || meta.campaignCleared.includes(ULT.missions[i - 1]?.id);
