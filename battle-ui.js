@@ -1,3 +1,5 @@
+// MAIN GAME UPDATE
+// Update the match, move units, and check whether the current wave is complete.
 function updateGame(dt) {
   if (!game || game.status !== 'playing') return;
   const step = dt * game.speed;
@@ -51,6 +53,8 @@ function updateGame(dt) {
     checkAchievements();
   }
 }
+// MATCH RESULTS
+// Save the rewards and show the correct victory or defeat screen.
 function endGame(won) {
   if (!game || game.status !== 'playing') return;
   game.status = won ? 'won' : 'lost';
@@ -216,6 +220,8 @@ function onCanvasClick(event) {
   renderCommandPanel();
 }
 
+// HUD UPDATE
+// Keep the wave counter, credits, health, energy, and buttons in sync.
 function syncHud() {
   if (!game) return;
   const set = (id, val) => {
