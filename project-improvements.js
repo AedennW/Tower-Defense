@@ -2,6 +2,8 @@
 (() => {
   'use strict';
 
+  // WAVE CONFIGURATION
+  // Each playable map uses a separate twenty-wave enemy profile.
   const MIN_WAVES = 20;
   const WAVE_PROFILES = {
     meadow: [
@@ -340,6 +342,8 @@
         : 'meadow';
   };
   // Extra enemies make each campaign mission and challenge feel different.
+  // MISSION-SPECIFIC WAVE CONTENT
+  // Recon, Supply, and Boss missions get different enemy combinations.
   const MISSION_WAVE_EXTRAS = {
     Recon: [
       [],
@@ -540,6 +544,8 @@
     return bossList[bossOrder[bossNumber]] || bosses[20];
   }
 
+  // BUILD A WAVE
+  // Combine the map profile with the selected mission or challenge rules.
   function buildWaveQueue(g) {
     const mapId = mapProfile(g.map);
     const profile = WAVE_PROFILES[mapId];
@@ -625,6 +631,8 @@
     if (typeof syncHud === 'function') syncHud();
   };
 
+  // PROJECTILE START POSITION
+  // Find the correct muzzle point for the selected tower model.
   function muzzleFor(tower, angle = tower.rotation || 0) {
     const spec = MUZZLE[tower.type] || { pivot: [-4, -13], tip: [35, 0] };
     const [px, py] = spec.pivot,
