@@ -1378,6 +1378,8 @@ async function startMission(page, mode, mapId) {
       });
     });
     results.push(await startMission(page, 'campaign', 'browser_smoke_custom'));
+    const customMapTarget = await page.evaluate(() => game?.targetWaves);
+    assert(customMapTarget === 20, 'Custom maps must also have twenty playable waves.');
     await page.evaluate(() => document.getElementById('toast-region')?.replaceChildren());
 
     await page.screenshot({ path: path.join(artifactDir, 'desktop-game.png'), fullPage: true });
