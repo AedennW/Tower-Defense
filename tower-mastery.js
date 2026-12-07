@@ -430,8 +430,7 @@
     const legacyBranch = branch === 'path0' ? 'damage' : branch === 'path1' ? 'speed' : 'special';
     t.upgrades[legacyBranch] = Math.min(3, (t.upgrades[legacyBranch] || 0) + 1);
     t.advancedUpgrades = { ...t.upgrades };
-    if (t.level >= 7 && getTotalTreeRanks(ranks) >= 5 && !t.evolved)
-      t.masteryReady = true;
+    if (t.level >= 7 && getTotalTreeRanks(ranks) >= 5 && !t.evolved) t.masteryReady = true;
     game.effects.push({
       type: 'upgrade',
       x: t.x,

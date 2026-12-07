@@ -578,11 +578,7 @@ ULT.saveMap = function (test) {
     1,
     Math.min(
       10,
-      Math.round(
-        getTotalPathLength(map.paths) /
-          400 +
-          Math.max(0, 16 - buildAllowed.length / 8)
-      )
+      Math.round(getTotalPathLength(map.paths) / 400 + Math.max(0, 16 - buildAllowed.length / 8))
     )
   );
   map.difficulty = difficulty;
