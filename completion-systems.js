@@ -1306,7 +1306,15 @@ applyDamage = function (e, amount, type, tower = null) {
 function ultPrestige(t) {
   const p = meta.towerPrestige[t.type] || 0,
     cost = 1200 + p * 650 + getTower(t.type).cost * 2;
-  if (t.level < 7 || Object.values(t.upgrades).reduce((a, b) => a + b, 0) < 6) {
+
+  const upgradeValues = Object.values(t.upgrades);
+  let upgradeTotal = 0;
+
+  for (let i = 0; i < upgradeValues.length; i++) {
+    upgradeTotal += upgradeValues[i];
+  }
+
+  if (t.level < 7 || upgradeTotal < 6) {
     toast('Prestige requires level 7 and six branch upgrades.', 'bad');
     return;
   }
@@ -1812,8 +1820,14 @@ endGame = function (won) {
   if (won && g.campaignMission) {
     const m = g.campaignMission,
       done = meta.campaignCleared.includes(m.id),
-      results = m.objectives.map((o) => ({ ...o, complete: !!o.test(g) })),
-      bonus = results.filter((x) => x.complete).reduce((a, b) => a + b.reward, 0);
+      results = m.objectives.map((o) => ({ ...o, complete: !!o.test(g) }));
+
+    let bonus = 0;
+    for (let i = 0; i < results.length; i++) {
+      if (results[i].complete) {
+        bonus += results[i].reward;
+      }
+    }
     g.optionalResults = results;
     g.missionStars = 1 + Math.min(2, results.filter((x) => x.complete).length);
     g.runMissionBonus = done ? 0 : m.reward + bonus;
