@@ -2520,6 +2520,24 @@ function advEditorScreen() {
     advDrawEditor();
   });
 }
+// Get the total score from the selected mission modifiers.
+function advGetModifierScore() {
+  let score = 0;
+
+  for (let i = 0; i < advDeployment.modifiers.length; i++) {
+    const modifierId = advDeployment.modifiers[i];
+
+    for (let j = 0; j < ADV_MODIFIERS.length; j++) {
+      if (ADV_MODIFIERS[j].id === modifierId) {
+        score += ADV_MODIFIERS[j].score;
+        break;
+      }
+    }
+  }
+
+  return score;
+}
+
 function advDeploymentScreen() {
   const mode = selectedMode || 'campaign',
     map = getMap(selectedMapId);
@@ -2578,10 +2596,7 @@ function advDeploymentScreen() {
     '</div></section><section class="content-card"><div class="eyebrow">Optional modifiers</div><h3>Threat profile</h3><p>Positive score increases the challenge. Negative score grants an advantage.</p>' +
     mods +
     '<div class="stat-row"><span>Modifier score</span><b id="adv-modifier-score">' +
-    advDeployment.modifiers.reduce(
-      (s, id) => s + (ADV_MODIFIERS.find((m) => m.id === id)?.score || 0),
-      0
-    ) +
+    advGetModifierScore() +
     '</b></div></section></div><div class="deployment-actions">' +
     advOriginalButton('menu', '', 'Back') +
     advOriginalButton('adv-launch', '', '▶ Begin mission', 'primary') +
@@ -2607,10 +2622,7 @@ function advDeploymentScreen() {
       advDeployment.modifiers = el.checked
         ? [...advDeployment.modifiers, id]
         : advDeployment.modifiers.filter((x) => x !== id);
-      document.getElementById('adv-modifier-score').textContent = advDeployment.modifiers.reduce(
-        (s, x) => s + (ADV_MODIFIERS.find((m) => m.id === x)?.score || 0),
-        0
-      );
+      document.getElementById('adv-modifier-score').textContent = advGetModifierScore();
     })
   );
 }
