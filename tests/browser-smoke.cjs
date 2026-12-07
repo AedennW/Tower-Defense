@@ -272,46 +272,256 @@ async function startMission(page, mode, mapId) {
     });
     assert(cameraResult.errors.length===0,'Camera regression failed: '+JSON.stringify(cameraResult));
 
-    // Project-improvement regression: every official map gets 20 varied waves,
-    // firing starts at each model's muzzle, bosses activate abilities, and all enemies have propulsion.
+    // Wave regression: check every campaign mission, every challenge, every official map,
+    // named boss waves, and the campaign unlock sequence.
     const systemsResult=await page.evaluate(()=>{
       const errors=[];
-      const savedGame=game,savedMission=ULT.selectedMission;
-      ULT.selectedMission=null;
-      startGame('campaign','meadow');
-      const campaignTarget=game.targetWaves;
-      const official=MAPS.filter(m=>!m.custom);
+      const savedGame=game;
+      const savedMission=ULT.selectedMission;
+      const savedChallenge=ULT.selectedChallenge;
+      const savedMode=selectedMode;
+      const savedMapId=selectedMapId;
+      const savedCampaign=meta.campaignCleared.slice();
+      const savedChallengeCleared=meta.challengeCleared.slice();
+      const campaignTarget=20;
+      const official=MAPS.filter(map=>!map.custom);
+      const missionAudit=[];
+      const challengeAudit=[];
       const waveAudit={};
-      if(campaignTarget!==20)errors.push('Campaign start did not expose the required 20-wave total.');
-      for(const map of official){
-        game=createGame('campaign',map.id);
-        game.targetWaves=20;
+
+      if(ULT.missions.length!==24){
+        errors.push('Expected 24 individual campaign missions, found '+ULT.missions.length);
+      }
+
+      if(ULT.challenges.length!==10){
+        errors.push('Expected 10 challenge operations, found '+ULT.challenges.length);
+      }
+
+      if(ULT.missions.some(mission=>mission.waves<20)){
+        errors.push('At least one campaign mission is configured for fewer than 20 waves.');
+      }
+
+      if(ULT.challenges.some(challenge=>challenge.waves<20)){
+        errors.push('At least one challenge is configured for fewer than 20 waves.');
+      }
+
+      // Each campaign mission gets its own target and its own 20-wave progression.
+      for(const mission of ULT.missions){
+        ULT.selectedMission=mission;
+        ULT.selectedChallenge=null;
+        selectedMode='campaign';
+        selectedMapId=mission.mapId;
+        startGame('campaign',mission.mapId);
+
+        if(game.targetWaves!==20){
+          errors.push(mission.id+' has an incorrect in-game target of '+game.targetWaves);
+        }
+        if(game.campaignMission?.id!==mission.id){
+          errors.push(mission.id+' was not attached to the active game.');
+        }
+        if(game.waveProgressionKey!==mission.id){
+          errors.push(mission.id+' does not have an individual progression key.');
+        }
+
+        const rows=[];
+        const profile=TOWER_IMPROVEMENTS_AUDIT.mapProfile(game.map);
+
+        for(let wave=1;wave<=20;wave++){
+          game.waveActive=false;
+          startWave();
+
+          const queue=game.spawnQueue;
+          const unknown=queue.filter(id=>!ENEMIES[id]);
+          if(unknown.length){
+            errors.push(mission.id+' wave '+wave+' contains undefined enemies: '+unknown.join(','));
+          }
+          if(queue.length===0){
+            errors.push(mission.id+' wave '+wave+' has no playable enemies.');
+          }
+
+          if([5,10,15,20].includes(wave)){
+            const expected=TOWER_IMPROVEMENTS_AUDIT.getMissionBoss(profile,mission.type,wave);
+            const bosses=queue.filter(id=>ENEMIES[id]?.boss);
+            if(!queue.includes(expected)){
+              errors.push(mission.id+' wave '+wave+' is missing its named boss '+expected);
+            }
+            if(bosses.length!==1){
+              errors.push(mission.id+' wave '+wave+' should contain exactly one boss, found '+bosses.length);
+            }
+          }
+
+          rows.push(queue.join(','));
+        }
+
+        const distinct=new Set(rows).size;
+        if(distinct<18){
+          errors.push(mission.id+' has only '+distinct+' distinct wave compositions.');
+        }
+
+        missionAudit.push({
+          id:mission.id,
+          type:mission.type,
+          waves:rows.length,
+          distinct,
+          target:game.targetWaves
+        });
+      }
+
+      // Each challenge must also provide a full progression and its own enemy schedule.
+      for(const challenge of ULT.challenges){
+        ULT.selectedMission=null;
+        ULT.selectedChallenge=challenge.id;
+        selectedMode='challenge';
+        selectedMapId='meadow';
+        startGame('challenge','meadow');
+
+        if(game.targetWaves!==20){
+          errors.push(challenge.id+' has an incorrect in-game target of '+game.targetWaves);
+        }
+        if(game.challenge?.id!==challenge.id){
+          errors.push(challenge.id+' was not attached to the active game.');
+        }
+        if(game.waveProgressionKey!==challenge.id){
+          errors.push(challenge.id+' does not have an individual progression key.');
+        }
+
         const rows=[];
         for(let wave=1;wave<=20;wave++){
           game.waveActive=false;
           startWave();
-          const unknown=game.spawnQueue.filter(id=>!ENEMIES[id]);
-          if(unknown.length)errors.push(map.id+' wave '+wave+' contains undefined enemies: '+unknown.join(','));
-          if(!game.spawnQueue.length)errors.push(map.id+' wave '+wave+' has no enemies');
-          if([5,10,15,20].includes(wave)){
-            const expected=TOWER_IMPROVEMENTS_AUDIT.mapBosses[TOWER_IMPROVEMENTS_AUDIT.mapProfile(map)][wave];
-            const bosses=game.spawnQueue.filter(id=>ENEMIES[id]?.boss);
-            if(!game.spawnQueue.includes(expected))errors.push(map.id+' wave '+wave+' is missing boss '+expected);
-            if(bosses.length!==1)errors.push(map.id+' wave '+wave+' should have exactly one boss encounter, found '+bosses.length+': '+JSON.stringify({bosses,queue:game.spawnQueue,profile:TOWER_IMPROVEMENTS_AUDIT.mapProfile(map)}));
+
+          const queue=game.spawnQueue;
+          const unknown=queue.filter(id=>!ENEMIES[id]);
+          if(unknown.length){
+            errors.push(challenge.id+' wave '+wave+' contains undefined enemies: '+unknown.join(','));
           }
-          rows.push(game.spawnQueue.join(','));
-          game.waveActive=false;
+          if(queue.length===0){
+            errors.push(challenge.id+' wave '+wave+' has no playable enemies.');
+          }
+          if([5,10,15,20].includes(wave)&&!queue.some(id=>ENEMIES[id]?.boss)){
+            errors.push(challenge.id+' wave '+wave+' is missing a boss encounter.');
+          }
+
+          rows.push(queue.join(','));
         }
-        if(new Set(rows).size<18)errors.push(map.id+' does not have enough distinct wave compositions');
-        game.wave=24;game.waveActive=false;startWave();
-        const cycleBoss=TOWER_IMPROVEMENTS_AUDIT.mapBosses[TOWER_IMPROVEMENTS_AUDIT.mapProfile(map)][5];
-        if(!game.spawnQueue.includes(cycleBoss))errors.push(map.id+' endless wave 25 did not cycle to its map boss.');
-        waveAudit[map.id]={waves:rows.length,distinct:new Set(rows).size,cycleWave:25};
+
+        const distinct=new Set(rows).size;
+        if(distinct<18){
+          errors.push(challenge.id+' has only '+distinct+' distinct wave compositions.');
+        }
+
+        challengeAudit.push({
+          id:challenge.id,
+          waves:rows.length,
+          distinct,
+          target:game.targetWaves
+        });
       }
+
+      // Test the official maps separately from the campaign mission list.
+      ULT.selectedMission=null;
+      ULT.selectedChallenge=null;
+      for(const map of official){
+        game=createGame('campaign',map.id);
+        game.targetWaves=20;
+        const rows=[];
+
+        for(let wave=1;wave<=20;wave++){
+          game.waveActive=false;
+          startWave();
+
+          const unknown=game.spawnQueue.filter(id=>!ENEMIES[id]);
+          if(unknown.length){
+            errors.push(map.id+' wave '+wave+' contains undefined enemies: '+unknown.join(','));
+          }
+          if(!game.spawnQueue.length){
+            errors.push(map.id+' wave '+wave+' has no enemies');
+          }
+
+          if([5,10,15,20].includes(wave)){
+            const expected=TOWER_IMPROVEMENTS_AUDIT.mapBosses[
+              TOWER_IMPROVEMENTS_AUDIT.mapProfile(map)
+            ][wave];
+            const bosses=game.spawnQueue.filter(id=>ENEMIES[id]?.boss);
+            if(!game.spawnQueue.includes(expected)){
+              errors.push(map.id+' wave '+wave+' is missing boss '+expected);
+            }
+            if(bosses.length!==1){
+              errors.push(map.id+' wave '+wave+' should have exactly one boss encounter.');
+            }
+          }
+
+          rows.push(game.spawnQueue.join(','));
+        }
+
+        const distinct=new Set(rows).size;
+        if(distinct<18){
+          errors.push(map.id+' does not have enough distinct wave compositions.');
+        }
+
+        game.wave=24;
+        game.waveActive=false;
+        startWave();
+        const cycleBoss=TOWER_IMPROVEMENTS_AUDIT.mapBosses[
+          TOWER_IMPROVEMENTS_AUDIT.mapProfile(map)
+        ][5];
+        if(!game.spawnQueue.includes(cycleBoss)){
+          errors.push(map.id+' endless wave 25 did not cycle to its map boss.');
+        }
+
+        waveAudit[map.id]={waves:rows.length,distinct,cycleWave:25};
+      }
+
+      // Verify that clearing a mission unlocks the next campaign mission.
+      meta.campaignCleared=[];
+      if(!ULT.missionUnlocked(ULT.missions[0])){
+        errors.push('The first campaign mission is not unlocked.');
+      }
+      for(let i=0;i<ULT.missions.length-1;i++){
+        meta.campaignCleared.push(ULT.missions[i].id);
+        if(!ULT.missionUnlocked(ULT.missions[i+1])){
+          errors.push('Completing '+ULT.missions[i].id+' did not unlock '+ULT.missions[i+1].id);
+        }
+      }
+
+      // Verify that the actual final-wave completion path records and unlocks a mission.
+      const firstMission=ULT.missions[0];
+      meta.campaignCleared=[];
+      ULT.selectedMission=firstMission;
+      game=createGame('campaign',firstMission.mapId);
+      game.campaignMission=firstMission;
+      game.targetWaves=20;
+      game.wave=20;
+      game.waveActive=true;
+      game.status='playing';
+      game.spawnQueue=[];
+      game.enemies=[];
+      endGame(true);
+
+      if(game.status!=='won'){
+        errors.push('Completing wave 20 did not show the victory state.');
+      }
+      if(!meta.campaignCleared.includes(firstMission.id)){
+        errors.push('Winning the first mission did not save campaign completion.');
+      }
+      if(!ULT.missionUnlocked(ULT.missions[1])){
+        errors.push('Winning a campaign mission did not unlock the next level.');
+      }
+
+      // Restore the player's existing local progress before continuing other tests.
+      meta.campaignCleared=savedCampaign;
+      meta.challengeCleared=savedChallengeCleared;
+      ULT.selectedMission=savedMission;
+      ULT.selectedChallenge=savedChallenge;
+      selectedMode=savedMode;
+      selectedMapId=savedMapId;
+
+      const savedMeta=JSON.parse(JSON.stringify(meta));
       const towerTypes=['sniper','cannon','rapid','missile'];
       const projectileAudit=[];
       game=createGame('campaign','meadow');
-      game.wave=6;game.time=0;
+      game.wave=6;
+      game.time=0;
       for(const type of towerTypes){
         const tower={uid:7000+towerTypes.indexOf(type),type,x:250,y:250,level:1,
           invested:500,cooldown:.01,upgrades:{damage:0,speed:0,special:0},
@@ -363,8 +573,28 @@ async function startMission(page, mode, mapId) {
       if(driveIds.length!==Object.keys(ENEMIES).length)errors.push('Enemy movement profiles do not cover every enemy definition');
       const allowed=new Set(['walker','tracked','crawler','flight','hover']);
       if(driveIds.some(id=>!allowed.has(TOWER_IMPROVEMENTS_AUDIT.enemyDriveProfiles[id])))errors.push('An enemy has an invalid movement profile');
-      game=savedGame;ULT.selectedMission=savedMission;renderGame();
-      return {errors,campaignTarget,waveAudit,projectileAudit,freezeDuration,enemyDriveCount:driveIds.length,enemyCount:Object.keys(ENEMIES).length};
+      Object.keys(meta).forEach(key=>delete meta[key]);
+      Object.assign(meta,savedMeta);
+      saveMeta();
+      game=savedGame;
+      ULT.selectedMission=savedMission;
+      ULT.selectedChallenge=savedChallenge;
+      selectedMode=savedMode;
+      selectedMapId=savedMapId;
+      renderGame();
+      return {
+        errors,
+        campaignTarget,
+        missionCount:missionAudit.length,
+        missionAudit,
+        challengeCount:challengeAudit.length,
+        challengeAudit,
+        waveAudit,
+        projectileAudit,
+        freezeDuration,
+        enemyDriveCount:driveIds.length,
+        enemyCount:Object.keys(ENEMIES).length
+      };
     });
     assert(systemsResult.errors.length===0,'Gameplay improvements failed: '+JSON.stringify(systemsResult));
 
