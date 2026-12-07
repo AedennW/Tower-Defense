@@ -1,3 +1,5 @@
+// GAME SETUP
+// Create the starting game state for the selected mode and map.
 function createGame(mode, mapId) {
   const map = getMap(mapId);
   const challenge = mode === 'challenge';
@@ -43,6 +45,8 @@ function createGame(mode, mapId) {
     placementMessage: 'Select a tower, then click an open area to build.',
   };
 }
+// START A MATCH
+// Load the selected map and display the battlefield.
 function startGame(mode = selectedMode, mapId = selectedMapId) {
   selectedMode = mode;
   selectedMapId = mapId;
@@ -51,6 +55,8 @@ function startGame(mode = selectedMode, mapId = selectedMapId) {
   toast(`${game.map.name} deployment ready. Build your defenses.`, 'good');
   playTone(520, 0.12, 'triangle');
 }
+// WAVE SYSTEM
+// Start the next wave and prepare the enemies that will spawn.
 function startWave() {
   if (!game || game.status !== 'playing' || game.waveActive) return;
   game.wave++;
@@ -93,6 +99,8 @@ function startWave() {
   playTone(260, 0.22, 'sawtooth');
   syncHud();
 }
+// ENEMY SPAWNING
+// Create one enemy at the beginning of its selected path.
 function spawnEnemy(type) {
   const def = ENEMIES[type] || ENEMIES.grunt;
   const scale = 1 + (game.wave - 1) * 0.115;
