@@ -527,18 +527,17 @@
   function getMissionBoss(mapId, missionType, cycleWave) {
     const bosses = MAP_BOSSES[mapId] || MAP_BOSSES.meadow;
     const bossNumber = Math.floor(cycleWave / 5) - 1;
+    const bossList = [bosses[5], bosses[10], bosses[15], bosses[20]];
+    let bossOrder = [0, 1, 2, 3];
 
+    // Supply and Boss missions use a different order for their main encounters.
     if (missionType === 'Supply') {
-      const supplyOrder = [1, 2, 0, 3];
-      return bosses[supplyOrder[bossNumber]] || bosses[3];
+      bossOrder = [1, 2, 0, 3];
+    } else if (missionType === 'Boss') {
+      bossOrder = [2, 0, 1, 3];
     }
 
-    if (missionType === 'Boss') {
-      const bossOrder = [2, 0, 1, 3];
-      return bosses[bossOrder[bossNumber]] || bosses[3];
-    }
-
-    return bosses[bossNumber] || bosses[3];
+    return bossList[bossOrder[bossNumber]] || bosses[20];
   }
 
   function buildWaveQueue(g) {
