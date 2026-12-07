@@ -8,7 +8,7 @@ function createGame(mode, mapId) {
     modeLabel: mode === 'campaign' ? 'Campaign' : mode === 'endless' ? 'Endless' : 'Challenge',
     map,
     difficulty: challenge ? 'Hard' : 'Normal',
-    targetWaves: mode === 'campaign' ? 8 : mode === 'challenge' ? 6 : Infinity,
+    targetWaves: mode === 'endless' ? Infinity : 20,
     wave: 0,
     waveActive: false,
     spawnQueue: [],
