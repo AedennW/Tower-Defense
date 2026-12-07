@@ -52,15 +52,15 @@ for (const [width, height] of [[29, 29], [30, 32], [34, 34], [36, 36], [42, 42],
 
 const baseTowers = data.match(/const TOWERS = \[([\s\S]*?)\n\];/)?.[1] || '';
 const advancedTowers = advanced.match(/const ADV_TOWERS = \[([\s\S]*?)\n\];/)?.[1] || '';
-const secretStart = completions.indexOf('ULT.extraTowers=[');
+const secretMatch = completions.match(/ULT\.extraTowers\s*=\s*\[/);\nconst secretStart = secretMatch?.index ?? -1;
 const secretEnd = completions.indexOf('];', secretStart);
 const secretTowers = secretStart >= 0 ? completions.slice(secretStart, secretEnd) : '';
 const towerIds = [...new Set([
-  ...[...baseTowers.matchAll(/id:'([^']+)'/g)].map(match => match[1]),
-  ...[...advancedTowers.matchAll(/id:'([^']+)'/g)].map(match => match[1]),
-  ...[...secretTowers.matchAll(/id:'([^']+)'/g)].map(match => match[1])
+  ...[...baseTowers.matchAll(/\\bid\\s*:\\s*'([^']+)'/g)].map(match => match[1]),
+  ...[...advancedTowers.matchAll(/\\bid\\s*:\\s*'([^']+)'/g)].map(match => match[1]),
+  ...[...secretTowers.matchAll(/\\bid\\s*:\\s*'([^']+)'/g)].map(match => match[1])
 ])];
-const auditBlock = renderer.match(/window\.TOWER_MODEL_AUDIT=(\[[\s\S]*?\]);/)?.[1];
+const auditBlock = renderer.match(/window\.TOWER_MODEL_AUDIT\s*=\s*(\[[\s\S]*?\]);/)?.[1];
 assert.ok(auditBlock, 'tower model audit exists');
 const auditedTowers = vm.runInNewContext(auditBlock);
 for (const id of towerIds) {
