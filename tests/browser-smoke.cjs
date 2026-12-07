@@ -597,6 +597,37 @@ async function startMission(page, mode, mapId) {
         });
       }
 
+      // Roguelite is finite too, so it must use the same twenty-wave target.
+      ULT.selectedMission = null;
+      ULT.selectedChallenge = null;
+      startGame('roguelite', 'meadow');
+      if (game.targetWaves !== 20) {
+        errors.push('Roguelite mode does not have a twenty-wave target.');
+      }
+
+      const rogueRows = [];
+      for (let wave = 1; wave <= 20; wave++) {
+        game.waveActive = false;
+        startWave();
+
+        const unknown = game.spawnQueue.filter((id) => !ENEMIES[id]);
+        if (unknown.length) {
+          errors.push('Roguelite wave ' + wave + ' contains undefined enemies: ' + unknown.join(','));
+        }
+        if (!game.spawnQueue.length) {
+          errors.push('Roguelite wave ' + wave + ' has no enemies.');
+        }
+        if ([5, 10, 15, 20].includes(wave) && !game.spawnQueue.some((id) => ENEMIES[id]?.boss)) {
+          errors.push('Roguelite wave ' + wave + ' is missing a boss encounter.');
+        }
+        rogueRows.push(game.spawnQueue.join(','));
+      }
+
+      const rogueDistinct = new Set(rogueRows).size;
+      if (rogueDistinct < 18) {
+        errors.push('Roguelite only has ' + rogueDistinct + ' distinct wave compositions.');
+      }
+
       // Test the official maps separately from the campaign mission list.
       ULT.selectedMission = null;
       ULT.selectedChallenge = null;
