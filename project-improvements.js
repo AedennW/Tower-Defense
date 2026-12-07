@@ -167,21 +167,173 @@
   const hint=(map?.biome+' '+map?.art+' '+map?.name).toLowerCase();
   return /desert|dune|sand/.test(hint)?'dunes':/cyber|neon|city/.test(hint)?'neon':'meadow';
  };
- function buildWaveQueue(g) {
-  const id=mapProfile(g.map),profile=WAVE_PROFILES[id],wave=Math.max(1,Math.floor(g.wave||1));
-  const cycleWave=((wave-1)%MIN_WAVES)+1;
-  const pool=profile[cycleWave-1]||profile[profile.length-1];
-  const count=Math.min(12+Math.floor(wave*1.25),36);
-  const queue=Array.from({length:count},(_,i)=>pool[(i*3+wave)%pool.length]);
-  const boss=wave%5===0?MAP_BOSSES[id][cycleWave]:null;
-  if(boss)queue.splice(Math.floor(queue.length*.72),0,boss);
-  if(g.challenge?.bossRush){
-   queue.splice(Math.floor(queue.length*.5),0,wave%2===0?'frost_titan':'iron_colossus');
+ // Extra enemies make each campaign mission and challenge feel different.
+ const MISSION_WAVE_EXTRAS = {
+  Recon: [
+   [], ['runner'], ['swarm'], ['flyer'], ['shield'], ['splitter'], ['regen'], ['saboteur'],
+   ['flyerelite'], ['healerelite'], ['juggernaut'], ['titan'], ['shieldedelite'], ['splitterelite'],
+   ['mechguard'], ['frostguard'], ['voidbeast'], ['wraith'], ['flyerelite','juggernaut'],
+   ['healerelite','mechguard']
+  ],
+  Supply: [
+   ['grunt'], ['runner','swarm'], ['shield','regen'], ['healer','flyer'], ['splitter','shield'],
+   ['saboteur','regen'], ['healerelite'], ['generator','shieldedelite'], ['parasite','flyerelite'],
+   ['juggernaut','healerelite'], ['mechguard','regen'], ['titan','shieldedelite'],
+   ['splitterelite','healerelite'], ['frostguard','parasite'], ['voidbeast','mechguard'],
+   ['juggernaut','flyerelite'], ['wraith','shieldedelite'], ['titan','healerelite'],
+   ['mechguard','splitterelite'], ['voidbeast','frostguard']
+  ],
+  Boss: [
+   ['brute'], ['shield','runner'], ['flyer','brute'], ['healer','splitter'], ['juggernaut'],
+   ['shieldedelite','flyerelite'], ['mechguard','healerelite'], ['frostguard','titan'],
+   ['voidbeast','splitterelite'], ['juggernaut','mechguard'], ['wraith','flyerelite'],
+   ['titan','healerelite'], ['shieldedelite','frostguard'], ['voidbeast','mechguard'],
+   ['juggernaut','splitterelite'], ['titan','flyerelite'], ['wraith','healerelite'],
+   ['voidbeast','shieldedelite'], ['mechguard','frostguard'], ['titan','juggernaut','flyerelite']
+  ]
+ };
+
+ // Each challenge gets its own set of enemy types as the waves get harder.
+ const CHALLENGE_WAVE_EXTRAS = {
+  one_tower: [
+   ['runner','swarm'], ['brute','shield'], ['healerelite','juggernaut'], ['titan','frostguard']
+  ],
+  limited_budget: [
+   ['grunt','runner'], ['splitter','regen'], ['flyerelite','healerelite'], ['mechguard','voidbeast']
+  ],
+  no_upgrades: [
+   ['swarm','shield'], ['brute','healer'], ['shieldedelite','flyerelite'], ['titan','juggernaut']
+  ],
+  speed_trial: [
+   ['runner','flyer'], ['saboteur','splitter'], ['flyerelite','wraith'], ['juggernaut','titan']
+  ],
+  boss_rush: [
+   ['brute','flyer'], ['juggernaut','healerelite'], ['titan','mechguard'], ['voidbeast','frostguard']
+  ],
+  randomizer: [
+   ['swarm','splitter'], ['parasite','mimic'], ['shieldedelite','splitterelite'], ['wraith','mechguard']
+  ],
+  survival_night: [
+   ['wraith','invisible'], ['phase','burrower'], ['voidbeast','parasite'], ['eclipse','wraith']
+  ],
+  no_abilities: [
+   ['brute','shield'], ['regen','healer'], ['juggernaut','shieldedelite'], ['titan','mechguard']
+  ],
+  double_trouble: [
+   ['runner','flyer'], ['splitter','parasite'], ['flyerelite','saboteur'], ['voidbeast','juggernaut']
+  ],
+  economy_trial: [
+   ['swarm','grunt'], ['regen','healer'], ['generator','healerelite'], ['mechguard','titan']
+  ]
+ };
+
+ const ROGUELITE_WAVE_EXTRAS = [
+  ['runner','swarm'], ['shield','splitter'], ['flyer','healer'], ['brute','saboteur'],
+  ['flyerelite','regen'], ['healerelite','parasite'], ['juggernaut','shieldedelite'],
+  ['mechguard','splitterelite'], ['titan','frostguard'], ['voidbeast','wraith']
+ ];
+
+ // Campaign missions and challenge operations all use a full 20-wave schedule.
+ if (typeof ULT !== 'undefined') {
+  ULT.missions.forEach(mission => {
+   mission.waves = MIN_WAVES;
+  });
+  ULT.challenges.forEach(challenge => {
+   challenge.waves = MIN_WAVES;
+  });
+ }
+
+ function addWaveEnemies(pool, extraEnemies) {
+  for (const enemyId of extraEnemies) {
+   if (ENEMIES[enemyId] && !pool.includes(enemyId)) {
+    pool.push(enemyId);
+   }
   }
-  if(g.modifiers?.includes('elite'))queue.splice(Math.floor(queue.length*.7),0,'juggernaut','healerelite','flyerelite');
-  if(g.modifiers?.includes('dense'))queue.push(...queue.slice(0,Math.ceil(queue.length*.3)));
-  if(g.modifiers?.includes('swift'))queue.push('runner','flyer');
-  if(g.secretBossPending)queue.unshift('secret_boss');
+ }
+
+ function getWavePool(g, profile, cycleWave) {
+  const basePool = profile[cycleWave - 1] || profile[profile.length - 1];
+  const pool = basePool.slice();
+
+  if (g.campaignMission) {
+   const missionType = g.campaignMission.type;
+   const missionExtras = MISSION_WAVE_EXTRAS[missionType] || MISSION_WAVE_EXTRAS.Recon;
+   addWaveEnemies(pool, missionExtras[cycleWave - 1] || []);
+  } else if (g.challenge) {
+   const challengeExtras = CHALLENGE_WAVE_EXTRAS[g.challenge.id] || [];
+   const stage = Math.min(3, Math.floor((cycleWave - 1) / 5));
+   addWaveEnemies(pool, challengeExtras[stage] || []);
+  } else if (g.mode === 'roguelite') {
+   const stage = Math.min(ROGUELITE_WAVE_EXTRAS.length - 1, Math.floor((cycleWave - 1) / 2));
+   addWaveEnemies(pool, ROGUELITE_WAVE_EXTRAS[stage] || []);
+  }
+
+  return pool;
+ }
+
+ function getMissionBoss(mapId, missionType, cycleWave) {
+  const bosses = MAP_BOSSES[mapId] || MAP_BOSSES.meadow;
+  const bossNumber = Math.floor(cycleWave / 5) - 1;
+
+  if (missionType === 'Supply') {
+   const supplyOrder = [1, 2, 0, 3];
+   return bosses[supplyOrder[bossNumber]] || bosses[3];
+  }
+
+  if (missionType === 'Boss') {
+   const bossOrder = [2, 0, 1, 3];
+   return bosses[bossOrder[bossNumber]] || bosses[3];
+  }
+
+  return bosses[bossNumber] || bosses[3];
+ }
+
+ function buildWaveQueue(g) {
+  const mapId = mapProfile(g.map);
+  const profile = WAVE_PROFILES[mapId];
+  const wave = Math.max(1, Math.floor(g.wave || 1));
+  const cycleWave = ((wave - 1) % MIN_WAVES) + 1;
+  const pool = getWavePool(g, profile, cycleWave);
+  const count = Math.min(12 + Math.floor(wave * 1.25), 36);
+  const queue = [];
+
+  // Rotate through every enemy type so a wave contains a real mix.
+  for (let i = 0; i < count; i++) {
+   const enemyIndex = (i + cycleWave - 1) % pool.length;
+   queue.push(pool[enemyIndex]);
+  }
+
+  // Every fifth wave introduces a major boss encounter.
+  if (cycleWave % 5 === 0) {
+   const missionType = g.campaignMission?.type || 'Recon';
+   const boss = getMissionBoss(mapId, missionType, cycleWave);
+   const bossPosition = Math.floor(queue.length * 0.72);
+   queue.splice(bossPosition, 0, boss);
+  }
+
+  // Boss Rush adds another boss on alternating waves.
+  if (g.challenge?.bossRush && cycleWave % 2 === 0) {
+   const rushBoss = cycleWave % 4 === 0 ? 'frost_titan' : 'iron_colossus';
+   queue.splice(Math.floor(queue.length * 0.5), 0, rushBoss);
+  }
+
+  if (g.modifiers?.includes('elite')) {
+   queue.splice(Math.floor(queue.length * 0.7), 0, 'juggernaut', 'healerelite', 'flyerelite');
+  }
+
+  if (g.modifiers?.includes('dense')) {
+   const extraCount = Math.ceil(queue.length * 0.3);
+   queue.push(...queue.slice(0, extraCount));
+  }
+
+  if (g.modifiers?.includes('swift')) {
+   queue.push('runner', 'flyer');
+  }
+
+  if (g.secretBossPending) {
+   queue.unshift('secret_boss');
+  }
+
   return queue;
  }
 
@@ -189,12 +341,20 @@
  startGame=function(mode=selectedMode,mapId=selectedMapId){
   previousStartGame(mode,mapId);
   if(!game)return;
-  if(game.mode!=='endless'){
-   game.targetWaves=MIN_WAVES;
-   if(game.campaignMission)game.campaignMission.waves=MIN_WAVES;
-   if(game.challenge)game.challenge.waves=MIN_WAVES;
+  if (game.mode !== 'endless') {
+   game.targetWaves = MIN_WAVES;
+
+   if (game.campaignMission) {
+    game.campaignMission.waves = MIN_WAVES;
+   }
+
+   if (game.challenge) {
+    game.challenge.waves = MIN_WAVES;
+   }
   }
-  game.waveProfile=mapProfile(game.map);
+
+  game.waveProfile = mapProfile(game.map);
+  game.waveProgressionKey = game.campaignMission?.id || game.challenge?.id || game.map.id;
   game.upgradePanelDismissed=false;
   if(typeof syncHud==='function')syncHud();
  };
@@ -523,9 +683,17 @@
   },true);
  }
  window.TOWER_IMPROVEMENTS_AUDIT={
-  minWaves:MIN_WAVES,
-  mapProfiles:Object.keys(WAVE_PROFILES),mapBosses:MAP_BOSSES,mapProfile,
-  muzzleTypes:Object.keys(MUZZLE),
+  minWaves: MIN_WAVES,
+  mapProfiles: Object.keys(WAVE_PROFILES),
+  mapBosses: MAP_BOSSES,
+  mapProfile,
+  missionCount: ULT.missions.length,
+  challengeCount: ULT.challenges.length,
+  missionWaveCounts: ULT.missions.map(mission => ({ id: mission.id, waves: mission.waves })),
+  challengeWaveCounts: ULT.challenges.map(challenge => ({ id: challenge.id, waves: challenge.waves })),
+  getWavePool,
+  getMissionBoss,
+  muzzleTypes: Object.keys(MUZZLE),
   enemyDriveTypes:Object.keys(DRIVE),enemyDriveProfiles:DRIVE,enemyDriveCount:Object.keys(ENEMIES).length,
   buildWaveQueue,
   muzzleFor,
