@@ -1633,7 +1633,7 @@ createGame = function (mode, mapId) {
   g.coins = Math.floor(g.coins * d.start);
   g.enemyScale = d.enemy;
   g.rewardScale = d.reward * (1 + (tech.economy1 || 0) * 0.03);
-  if (g.mode === 'roguelite') g.targetWaves = 12;
+  if (g.mode === 'roguelite') g.targetWaves = 20;
   g.modifiers.forEach((id) => {
     if (id === 'swift') g.enemyScale *= 1.2;
     if (id === 'armored') g.enemyScale *= 1.25;
