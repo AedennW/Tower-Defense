@@ -17,6 +17,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Format project source files
+        if: github.event_name == 'push'
         run: |
           npx --yes prettier@3.6.2 --write \
             "*.js" "*.css" "*.html" "*.md" \
@@ -27,7 +28,9 @@ jobs:
           if ! git diff --quiet; then
             git add -- '*.js' '*.css' '*.html' '*.md' 'tests/*.js' 'tests/*.cjs' '.github/workflows/*.yml' '.prettierrc.json'
             git commit -m "Format project code for readability"
-            git push origin HEAD:main
+            if ! git push origin HEAD:main; then
+              echo "::warning::Another formatter run updated main first. This run will continue testing its formatted workspace."
+            fi
           fi
       - name: Check JavaScript syntax
         run: |
