@@ -2529,7 +2529,7 @@ function advGetModifierScore() {
 
     for (let j = 0; j < ADV_MODIFIERS.length; j++) {
       if (ADV_MODIFIERS[j].id === modifierId) {
-        score += ADV_MODIFIERS[j].score;
+        score += ADV_MODIFIERS[j].score || 0;
         break;
       }
     }
