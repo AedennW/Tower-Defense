@@ -54,7 +54,6 @@ GitHub Actions checks JavaScript syntax, verifies every local asset referenced b
 
 These checks do not replace a full manual gameplay and touch-device playthrough across different browsers and phones.
 
-
 ## Individual tower mastery
 
 All 47 current tower types have their own named three-branch mastery tree. Each branch has two ranks with tower-specific names and a signature gameplay effect such as chain attacks, splash, piercing, status application, support aura, objective repair, or match-credit income. Mastery ranks change combat stats and attack behavior; five ranks unlock a paid evolution that changes the model and grants a periodic signature strike. The selected tower panel shows branch costs, rank progress, and evolution requirements. The mobile build tray also renders a small Canvas model preview for each tower.

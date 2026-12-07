@@ -14,36 +14,39 @@
     max-width: 1160px !important;
     max-height: min(690px, calc(100dvh - 36px)) !important;
     overflow: hidden !important;
-    border: 1px solid rgba(88, 218, 235, .38) !important;
+    border: 1px solid rgba(88, 218, 235, 0.38) !important;
     border-radius: 18px !important;
-    background: rgba(7, 22, 39, .985) !important;
-    box-shadow: 0 28px 100px rgba(0,0,0,.7), 0 0 0 1px rgba(76,192,218,.08), 0 0 44px rgba(35,180,208,.12) !important;
+    background: rgba(7, 22, 39, 0.985) !important;
+    box-shadow:
+      0 28px 100px rgba(0, 0, 0, 0.7),
+      0 0 0 1px rgba(76, 192, 218, 0.08),
+      0 0 44px rgba(35, 180, 208, 0.12) !important;
     backdrop-filter: blur(22px);
   }
   body:not(.visual-mobile) .command-panel.tower-upgrades-open > .panel-heading {
     flex: 0 0 auto;
     min-height: 48px;
     padding: 10px 16px !important;
-    border-bottom: 1px solid rgba(126,195,220,.18) !important;
-    background: linear-gradient(90deg,rgba(17,61,82,.72),rgba(12,30,52,.92)) !important;
+    border-bottom: 1px solid rgba(126, 195, 220, 0.18) !important;
+    background: linear-gradient(90deg, rgba(17, 61, 82, 0.72), rgba(12, 30, 52, 0.92)) !important;
   }
   body:not(.visual-mobile) .command-panel.tower-upgrades-open > .panel-heading h3 {
     color: #b8f5ff;
-    font-size: .78rem;
-    letter-spacing: .14em;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
   }
   body:not(.visual-mobile) .command-panel.tower-upgrades-open > .panel-heading span {
     margin-left: auto;
     color: #8baec1;
-    font-size: .62rem;
-    letter-spacing: .1em;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
   body:not(.visual-mobile) .command-panel.tower-upgrades-open .command-body.tower-upgrade-console {
     display: grid !important;
     flex: 1 1 auto;
     min-height: 0;
-    grid-template-columns: minmax(175px, .78fr) minmax(0, 1.85fr) minmax(205px, .92fr);
+    grid-template-columns: minmax(175px, 0.78fr) minmax(0, 1.85fr) minmax(205px, 0.92fr);
     align-items: stretch;
     gap: 12px;
     padding: 13px !important;
@@ -55,16 +58,16 @@
   .tower-upgrade-intel {
     min-width: 0;
     padding: 12px;
-    border: 1px solid rgba(132,190,218,.17);
+    border: 1px solid rgba(132, 190, 218, 0.17);
     border-radius: 13px;
-    background: linear-gradient(155deg,rgba(18,43,66,.88),rgba(8,24,42,.9));
+    background: linear-gradient(155deg, rgba(18, 43, 66, 0.88), rgba(8, 24, 42, 0.9));
   }
   .upgrade-section-kicker {
     display: block;
     color: #76d9e9;
-    font-size: .57rem;
+    font-size: 0.57rem;
     font-weight: 950;
-    letter-spacing: .15em;
+    letter-spacing: 0.15em;
     line-height: 1.35;
   }
   .upgrade-preview-wrap {
@@ -72,11 +75,11 @@
     place-items: center;
     min-height: 124px;
     margin: 8px 0 4px;
-    border: 1px solid rgba(91,198,222,.13);
+    border: 1px solid rgba(91, 198, 222, 0.13);
     border-radius: 11px;
     background:
-      radial-gradient(ellipse at 50% 56%,rgba(49,166,190,.18),transparent 65%),
-      linear-gradient(145deg,rgba(7,20,35,.9),rgba(17,43,65,.68));
+      radial-gradient(ellipse at 50% 56%, rgba(49, 166, 190, 0.18), transparent 65%),
+      linear-gradient(145deg, rgba(7, 20, 35, 0.9), rgba(17, 43, 65, 0.68));
   }
   .upgrade-preview {
     display: block;
@@ -90,7 +93,7 @@
     color: #f1f9ff;
     font-size: 1.08rem;
     line-height: 1.15;
-    letter-spacing: -.035em;
+    letter-spacing: -0.035em;
   }
   .upgrade-identity-meta {
     display: flex;
@@ -102,13 +105,13 @@
     display: inline-flex;
     align-items: center;
     padding: 4px 7px;
-    border: 1px solid rgba(101,207,225,.2);
+    border: 1px solid rgba(101, 207, 225, 0.2);
     border-radius: 999px;
     color: #a9dce8;
-    background: rgba(28,106,125,.15);
-    font-size: .53rem;
+    background: rgba(28, 106, 125, 0.15);
+    font-size: 0.53rem;
     font-weight: 900;
-    letter-spacing: .08em;
+    letter-spacing: 0.08em;
   }
   .upgrade-progress-label {
     display: flex;
@@ -116,29 +119,34 @@
     gap: 8px;
     margin-top: 17px;
     color: #9ab4c8;
-    font-size: .62rem;
+    font-size: 0.62rem;
   }
-  .upgrade-progress-label b { color: #ffe09a; font-variant-numeric: tabular-nums; }
+  .upgrade-progress-label b {
+    color: #ffe09a;
+    font-variant-numeric: tabular-nums;
+  }
   .upgrade-progress-track,
   .mastery-track {
     height: 6px;
     overflow: hidden;
     border-radius: 20px;
-    background: rgba(151,187,211,.14);
+    background: rgba(151, 187, 211, 0.14);
   }
-  .upgrade-progress-track { margin-top: 7px; }
+  .upgrade-progress-track {
+    margin-top: 7px;
+  }
   .upgrade-progress-track i {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg,#2baecb,#9cf5ef);
-    box-shadow: 0 0 12px rgba(55,217,232,.32);
+    background: linear-gradient(90deg, #2baecb, #9cf5ef);
+    box-shadow: 0 0 12px rgba(55, 217, 232, 0.32);
   }
   .upgrade-progression-note {
     min-height: 34px;
     margin: 7px 0 12px;
     color: #91aabe;
-    font-size: .59rem;
+    font-size: 0.59rem;
     line-height: 1.45;
   }
   .upgrade-mini-stat,
@@ -148,15 +156,15 @@
     justify-content: space-between;
     gap: 8px;
     padding: 8px 0;
-    border-top: 1px solid rgba(135,181,215,.1);
+    border-top: 1px solid rgba(135, 181, 215, 0.1);
     color: #91aabe;
-    font-size: .61rem;
+    font-size: 0.61rem;
   }
   .upgrade-mini-stat b,
   .upgrade-trait b {
     color: #e6f4fc;
     text-align: right;
-    font-size: .63rem;
+    font-size: 0.63rem;
   }
   .upgrade-section-heading {
     display: flex;
@@ -169,11 +177,11 @@
   .tower-upgrade-intel h3 {
     margin: 4px 0 0;
     color: #edf8ff;
-    font-size: .88rem;
-    letter-spacing: -.02em;
+    font-size: 0.88rem;
+    letter-spacing: -0.02em;
   }
   .tower-upgrade-paths .mastery-branches {
-    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     align-items: stretch;
     gap: 7px;
     margin-top: 0;
@@ -183,42 +191,48 @@
     min-width: 0;
     flex-direction: column;
     padding: 9px;
-    border-color: rgba(126,190,216,.18);
-    background: linear-gradient(160deg,rgba(11,29,48,.96),rgba(8,20,35,.92));
+    border-color: rgba(126, 190, 216, 0.18);
+    background: linear-gradient(160deg, rgba(11, 29, 48, 0.96), rgba(8, 20, 35, 0.92));
   }
   .tower-upgrade-paths .mastery-branch-head {
     align-items: flex-start;
     min-height: 33px;
   }
   .tower-upgrade-paths .mastery-branch-head strong {
-    font-size: .65rem;
+    font-size: 0.65rem;
     overflow-wrap: anywhere;
   }
   .tower-upgrade-paths .mastery-branch-head span {
     flex: 0 0 auto;
     padding: 3px 5px;
     border-radius: 6px;
-    background: rgba(55,217,232,.1);
-    font-size: .56rem;
+    background: rgba(55, 217, 232, 0.1);
+    font-size: 0.56rem;
   }
   .tower-upgrade-paths .mastery-branch p {
     flex: 1 1 auto;
     min-height: 70px;
     margin: 7px 0;
     color: #9db4c7;
-    font-size: .59rem;
+    font-size: 0.59rem;
     line-height: 1.45;
   }
-  .tower-upgrade-paths .mastery-track { margin: 5px 0 8px; }
+  .tower-upgrade-paths .mastery-track {
+    margin: 5px 0 8px;
+  }
   .tower-upgrade-paths .mastery-buy {
     min-height: 33px !important;
     margin-top: auto;
     padding: 7px 4px !important;
-    font-size: .55rem !important;
+    font-size: 0.55rem !important;
     white-space: normal;
   }
-  .legacy-upgrade-heading { margin: 15px 0 7px; }
-  .legacy-upgrade-heading h3 { font-size: .76rem; }
+  .legacy-upgrade-heading {
+    margin: 15px 0 7px;
+  }
+  .legacy-upgrade-heading h3 {
+    font-size: 0.76rem;
+  }
   .tower-upgrade-paths .upgrade-list {
     display: grid !important;
     grid-template-columns: 1fr;
@@ -226,51 +240,53 @@
     margin: 0;
   }
   .tower-upgrade-paths .upgrade-choice {
-    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     padding: 7px 8px;
   }
-  .tower-upgrade-paths .upgrade-choice b { font-size: .61rem; }
+  .tower-upgrade-paths .upgrade-choice b {
+    font-size: 0.61rem;
+  }
   .tower-upgrade-paths .upgrade-choice small {
-    font-size: .55rem;
+    font-size: 0.55rem;
     line-height: 1.35;
   }
   .tower-upgrade-paths .upgrade-choice .button {
     min-width: 65px;
     padding: 7px 8px;
-    font-size: .58rem;
+    font-size: 0.58rem;
   }
   .upgrade-stat-grid {
     display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
     margin: 11px 0;
   }
   .upgrade-stat-grid > div {
     min-width: 0;
     padding: 9px;
-    border: 1px solid rgba(133,188,213,.13);
+    border: 1px solid rgba(133, 188, 213, 0.13);
     border-radius: 9px;
-    background: rgba(4,17,31,.48);
+    background: rgba(4, 17, 31, 0.48);
   }
   .upgrade-stat-grid span {
     display: block;
     color: #8faabd;
-    font-size: .53rem;
-    letter-spacing: .08em;
+    font-size: 0.53rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
   .upgrade-stat-grid b {
     display: block;
     margin-top: 5px;
     color: #f1f9ff;
-    font-size: .9rem;
+    font-size: 0.9rem;
     font-variant-numeric: tabular-nums;
   }
   .upgrade-description {
     margin: 10px 0;
     color: #a6bbcd;
-    font-size: .62rem;
+    font-size: 0.62rem;
     line-height: 1.5;
   }
   .upgrade-trait {
@@ -281,14 +297,14 @@
     display: block;
     margin-bottom: 4px;
     color: #70cadc;
-    font-size: .52rem;
+    font-size: 0.52rem;
     font-weight: 900;
-    letter-spacing: .12em;
+    letter-spacing: 0.12em;
   }
   .upgrade-trait b {
     display: block;
     text-align: left;
-    font-size: .61rem;
+    font-size: 0.61rem;
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
@@ -296,7 +312,7 @@
     min-height: 34px;
     margin: 7px 0 10px;
     padding: 7px 8px;
-    font-size: .59rem;
+    font-size: 0.59rem;
   }
   .upgrade-evolution-card {
     display: flex;
@@ -305,46 +321,56 @@
     gap: 7px;
     margin-top: 9px;
     padding: 9px;
-    border: 1px solid rgba(180,145,255,.2);
+    border: 1px solid rgba(180, 145, 255, 0.2);
     border-radius: 10px;
-    background: rgba(122,90,195,.12);
+    background: rgba(122, 90, 195, 0.12);
   }
-  .upgrade-evolution-card > div { min-width: 0; }
+  .upgrade-evolution-card > div {
+    min-width: 0;
+  }
   .upgrade-evolution-card b {
     display: block;
     color: #d9c7ff;
-    font-size: .57rem;
-    letter-spacing: .07em;
+    font-size: 0.57rem;
+    letter-spacing: 0.07em;
   }
   .upgrade-evolution-card small {
     display: block;
     margin-top: 4px;
     color: #a99bc8;
-    font-size: .54rem;
+    font-size: 0.54rem;
     line-height: 1.4;
   }
   .upgrade-evolution-card .button {
     flex: 0 0 auto;
     min-height: 33px;
     padding: 7px 8px;
-    font-size: .58rem;
+    font-size: 0.58rem;
   }
   .upgrade-sell-button {
     min-height: 34px;
     margin-top: 8px;
     padding: 7px 8px;
-    font-size: .59rem;
+    font-size: 0.59rem;
   }
 }
 @media (min-width: 900px) and (max-width: 1080px) and (hover: hover) and (pointer: fine) {
   body:not(.visual-mobile) .command-panel.tower-upgrades-open .command-body.tower-upgrade-console {
-    grid-template-columns: minmax(150px,.7fr) minmax(0,1.7fr) minmax(185px,.85fr);
+    grid-template-columns: minmax(150px, 0.7fr) minmax(0, 1.7fr) minmax(185px, 0.85fr);
     gap: 8px;
     padding: 9px !important;
   }
-  .tower-upgrade-identity,.tower-upgrade-paths,.tower-upgrade-intel { padding: 9px; }
-  .tower-upgrade-paths .mastery-branches { gap: 5px; }
-  .tower-upgrade-paths .mastery-branch { padding: 7px; }
+  .tower-upgrade-identity,
+  .tower-upgrade-paths,
+  .tower-upgrade-intel {
+    padding: 9px;
+  }
+  .tower-upgrade-paths .mastery-branches {
+    gap: 5px;
+  }
+  .tower-upgrade-paths .mastery-branch {
+    padding: 7px;
+  }
 }
 
 /* Compact desktop Tower Upgrades console: constrain height and prevent stretched cards. */
@@ -355,7 +381,7 @@
     max-height: min(620px, calc(100dvh - 48px)) !important;
   }
   body:not(.visual-mobile) .command-panel.tower-upgrades-open .command-body.tower-upgrade-console {
-    grid-template-columns: minmax(165px, .76fr) minmax(0, 1.82fr) minmax(195px, .9fr);
+    grid-template-columns: minmax(165px, 0.76fr) minmax(0, 1.82fr) minmax(195px, 0.9fr);
     grid-template-rows: minmax(0, 1fr);
     align-items: start;
     min-height: 0;

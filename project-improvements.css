@@ -1,75 +1,79 @@
 /* Movable Tower Upgrades panel controls. */
 .command-panel.tower-upgrades-movable {
- position:fixed !important;
- z-index:180 !important;
- top:50%;
- left:50%;
- right:auto !important;
- bottom:auto !important;
- transform:translate(-50%,-50%) !important;
- width:min(1100px,calc(100vw - 24px)) !important;
- max-width:1100px !important;
- max-height:min(680px,calc(100dvh - 24px)) !important;
- overflow:hidden !important;
- touch-action:auto;
+  position: fixed !important;
+  z-index: 180 !important;
+  top: 50%;
+  left: 50%;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(1100px, calc(100vw - 24px)) !important;
+  max-width: 1100px !important;
+  max-height: min(680px, calc(100dvh - 24px)) !important;
+  overflow: hidden !important;
+  touch-action: auto;
 }
 .command-panel.tower-upgrades-movable > .panel-heading {
- display:flex;
- align-items:center;
- gap:12px;
- min-height:48px;
- cursor:grab;
- touch-action:none;
- user-select:none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
-.command-panel.tower-upgrades-movable > .panel-heading:active { cursor:grabbing; }
+.command-panel.tower-upgrades-movable > .panel-heading:active {
+  cursor: grabbing;
+}
 .command-panel.tower-upgrades-movable .upgrade-panel-close {
- flex:0 0 30px;
- width:30px;
- height:30px;
- margin-left:8px;
- border:1px solid rgba(255,139,157,.48);
- border-radius:9px;
- color:#ffdbe2;
- background:rgba(148,48,70,.3);
- font-size:23px;
- line-height:1;
- cursor:pointer;
- touch-action:manipulation;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  margin-left: 8px;
+  border: 1px solid rgba(255, 139, 157, 0.48);
+  border-radius: 9px;
+  color: #ffdbe2;
+  background: rgba(148, 48, 70, 0.3);
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 .command-panel.tower-upgrades-movable .upgrade-panel-close:hover {
- background:rgba(193,62,88,.55);
- border-color:rgba(255,164,180,.8);
+  background: rgba(193, 62, 88, 0.55);
+  border-color: rgba(255, 164, 180, 0.8);
 }
-.command-panel.tower-upgrades-dismissed { display:none !important; }
+.command-panel.tower-upgrades-dismissed {
+  display: none !important;
+}
 .command-panel.tower-upgrades-movable .command-body.tower-upgrade-console {
- min-height:0;
- overflow:auto;
- overscroll-behavior:contain;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 @media (max-width: 899px) {
- .command-panel.tower-upgrades-movable {
-  width:min(440px,calc(100vw - 16px)) !important;
-  max-height:min(72dvh,620px) !important;
-  left:8px !important;
-  top:calc(env(safe-area-inset-top,0px) + 8px) !important;
-  right:auto !important;
-  bottom:auto !important;
-  transform:none !important;
-  border-radius:14px;
- }
- .command-panel.tower-upgrades-movable > .panel-heading {
-  min-height:44px;
-  padding:8px 10px;
- }
- .command-panel.tower-upgrades-movable .command-body.tower-upgrade-console {
-  display:block !important;
-  max-height:calc(72dvh - 54px);
-  padding:10px !important;
- }
- .command-panel.tower-upgrades-movable .tower-upgrade-identity,
- .command-panel.tower-upgrades-movable .tower-upgrade-paths,
- .command-panel.tower-upgrades-movable .tower-upgrade-intel {
-  margin-bottom:9px;
- }
+  .command-panel.tower-upgrades-movable {
+    width: min(440px, calc(100vw - 16px)) !important;
+    max-height: min(72dvh, 620px) !important;
+    left: 8px !important;
+    top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    border-radius: 14px;
+  }
+  .command-panel.tower-upgrades-movable > .panel-heading {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+  .command-panel.tower-upgrades-movable .command-body.tower-upgrade-console {
+    display: block !important;
+    max-height: calc(72dvh - 54px);
+    padding: 10px !important;
+  }
+  .command-panel.tower-upgrades-movable .tower-upgrade-identity,
+  .command-panel.tower-upgrades-movable .tower-upgrade-paths,
+  .command-panel.tower-upgrades-movable .tower-upgrade-intel {
+    margin-bottom: 9px;
+  }
 }

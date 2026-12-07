@@ -1,4 +1,6 @@
-.mobile-shop-button{display:none}
+.mobile-shop-button {
+  display: none;
+}
 /* Unified mobile battlefield HUD. Loaded after the legacy stylesheet so older
    mobile experiments cannot reserve space or collide with this layout. */
 @media (max-width: 900px), (pointer: coarse) {
@@ -13,7 +15,9 @@
     min-height: 100dvh;
     overflow: hidden;
   }
-  body.visual-mobile:has(.game-page) .topbar { display: none !important; }
+  body.visual-mobile:has(.game-page) .topbar {
+    display: none !important;
+  }
   body.visual-mobile:has(.game-page) .game-page {
     position: fixed !important;
     inset: 0 !important;
@@ -49,7 +53,9 @@
     border-radius: 0 !important;
     background: #081a2d;
   }
-  body.visual-mobile .battle-topline { display: none !important; }
+  body.visual-mobile .battle-topline {
+    display: none !important;
+  }
   body.visual-mobile .canvas-shell {
     position: absolute !important;
     inset: 0 !important;
@@ -60,8 +66,7 @@
     padding: 0 !important;
     overflow: hidden !important;
     background:
-      radial-gradient(ellipse at center, rgba(24,67,91,.34), transparent 70%),
-      #061525 !important;
+      radial-gradient(ellipse at center, rgba(24, 67, 91, 0.34), transparent 70%), #061525 !important;
   }
   body.visual-mobile .canvas-shell #battlefield {
     position: absolute !important;
@@ -98,23 +103,23 @@
     min-height: 35px !important;
     padding: 5px 7px !important;
     overflow: hidden !important;
-    border: 1px solid rgba(137,205,230,.2) !important;
+    border: 1px solid rgba(137, 205, 230, 0.2) !important;
     border-radius: 9px !important;
-    background: rgba(4,17,31,.84) !important;
+    background: rgba(4, 17, 31, 0.84) !important;
     backdrop-filter: blur(12px);
   }
   body.visual-mobile .game-hud .hud-label {
     overflow: hidden;
-    font-size: clamp(.42rem, 1.45vw, .58rem) !important;
+    font-size: clamp(0.42rem, 1.45vw, 0.58rem) !important;
     line-height: 1.1;
-    letter-spacing: .045em !important;
+    letter-spacing: 0.045em !important;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   body.visual-mobile .game-hud .hud-value {
     overflow: hidden;
     margin-top: 3px !important;
-    font-size: clamp(.62rem, 2.3vw, .82rem) !important;
+    font-size: clamp(0.62rem, 2.3vw, 0.82rem) !important;
     line-height: 1.1;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -146,9 +151,9 @@
     gap: 5px !important;
     min-width: 0;
     padding: 5px !important;
-    border: 1px solid rgba(137,205,230,.2) !important;
+    border: 1px solid rgba(137, 205, 230, 0.2) !important;
     border-radius: 11px !important;
-    background: rgba(4,17,31,.84) !important;
+    background: rgba(4, 17, 31, 0.84) !important;
     backdrop-filter: blur(12px);
     pointer-events: auto;
   }
@@ -160,12 +165,17 @@
     min-width: 36px !important;
     min-height: 38px !important;
     padding: 7px 9px !important;
-    font-size: clamp(.57rem, 1.8vw, .68rem) !important;
+    font-size: clamp(0.57rem, 1.8vw, 0.68rem) !important;
     white-space: nowrap;
     touch-action: manipulation;
   }
-  body.visual-mobile .battle-controls .speed-select { display: flex; gap: 4px; }
-  body.visual-mobile .battle-controls .hud-label { display: none !important; }
+  body.visual-mobile .battle-controls .speed-select {
+    display: flex;
+    gap: 4px;
+  }
+  body.visual-mobile .battle-controls .hud-label {
+    display: none !important;
+  }
 
   /* Ability tray floats just above the build toolbar. */
   body.visual-mobile .battle-panel > .ability-row {
@@ -181,9 +191,9 @@
     padding: 5px !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
-    border: 1px solid rgba(137,205,230,.2) !important;
+    border: 1px solid rgba(137, 205, 230, 0.2) !important;
     border-radius: 12px !important;
-    background: rgba(4,17,31,.84) !important;
+    background: rgba(4, 17, 31, 0.84) !important;
     backdrop-filter: blur(12px);
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
@@ -197,13 +207,13 @@
   }
   body.visual-mobile .ability-button strong {
     overflow: hidden;
-    font-size: .61rem !important;
+    font-size: 0.61rem !important;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   body.visual-mobile .ability-button span {
     overflow: hidden;
-    font-size: .5rem !important;
+    font-size: 0.5rem !important;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -221,11 +231,11 @@
     max-height: 94px !important;
     margin: 0 !important;
     overflow: hidden !important;
-    border: 1px solid rgba(137,205,230,.25) !important;
+    border: 1px solid rgba(137, 205, 230, 0.25) !important;
     border-radius: 13px !important;
-    background: rgba(4,17,31,.91) !important;
+    background: rgba(4, 17, 31, 0.91) !important;
     backdrop-filter: blur(14px);
-    box-shadow: 0 12px 35px rgba(0,0,0,.42);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.42);
   }
   body.visual-mobile .game-layout > .game-panel:first-child .panel-heading {
     display: flex !important;
@@ -234,11 +244,11 @@
     border: 0 !important;
   }
   body.visual-mobile .game-layout > .game-panel:first-child .panel-heading h3 {
-    font-size: .59rem !important;
-    letter-spacing: .08em;
+    font-size: 0.59rem !important;
+    letter-spacing: 0.08em;
   }
   body.visual-mobile .game-layout > .game-panel:first-child .panel-heading span {
-    font-size: .55rem !important;
+    font-size: 0.55rem !important;
   }
   body.visual-mobile .mobile-shop-button {
     display: inline-flex !important;
@@ -247,11 +257,11 @@
     min-height: 27px;
     margin-left: auto;
     padding: 4px 9px;
-    border: 1px solid rgba(55,217,232,.35);
+    border: 1px solid rgba(55, 217, 232, 0.35);
     border-radius: 8px;
     color: #bdf7ff;
-    background: rgba(26,116,137,.3);
-    font-size: .59rem;
+    background: rgba(26, 116, 137, 0.3);
+    font-size: 0.59rem;
     font-weight: 850;
     touch-action: manipulation;
   }
@@ -276,7 +286,7 @@
     min-width: 116px !important;
     max-width: 116px !important;
     min-height: 52px !important;
-    grid-template-columns: 32px minmax(0,1fr) !important;
+    grid-template-columns: 32px minmax(0, 1fr) !important;
     grid-template-rows: 1fr auto;
     column-gap: 6px !important;
     row-gap: 1px !important;
@@ -306,12 +316,18 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  body.visual-mobile .tower-option b { font-size: .62rem !important; }
-  body.visual-mobile .tower-option small { font-size: .49rem !important; }
+  body.visual-mobile .tower-option b {
+    font-size: 0.62rem !important;
+  }
+  body.visual-mobile .tower-option small {
+    font-size: 0.49rem !important;
+  }
   body.visual-mobile .tower-option em {
     display: none !important;
   }
-  body.visual-mobile .tower-option .visual-tower-tier { display: none !important; }
+  body.visual-mobile .tower-option .visual-tower-tier {
+    display: none !important;
+  }
 
   /* Context panel is a dismissible floating sheet, never a third column. */
   body.visual-mobile .command-panel {
@@ -328,13 +344,15 @@
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
-    border: 1px solid rgba(137,205,230,.34) !important;
+    border: 1px solid rgba(137, 205, 230, 0.34) !important;
     border-radius: 15px !important;
-    background: rgba(5,17,31,.96) !important;
+    background: rgba(5, 17, 31, 0.96) !important;
     backdrop-filter: blur(18px);
-    box-shadow: 0 22px 60px rgba(0,0,0,.56);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.56);
   }
-  body.visual-mobile .command-panel:not(.mobile-expanded) { display: none !important; }
+  body.visual-mobile .command-panel:not(.mobile-expanded) {
+    display: none !important;
+  }
   body.visual-mobile .command-panel .panel-heading {
     flex: 0 0 auto;
     min-height: 42px;
@@ -348,8 +366,12 @@
     padding: 10px !important;
     -webkit-overflow-scrolling: touch;
   }
-  body.visual-mobile .command-panel .mastery-branches { grid-template-columns: 1fr !important; }
-  body.visual-mobile .command-panel .mastery-branch p { min-height: 0 !important; }
+  body.visual-mobile .command-panel .mastery-branches {
+    grid-template-columns: 1fr !important;
+  }
+  body.visual-mobile .command-panel .mastery-branch p {
+    min-height: 0 !important;
+  }
   body.visual-mobile .visual-command-close {
     display: inline-flex;
     align-items: center;
@@ -357,10 +379,10 @@
     width: 34px;
     height: 34px;
     margin-left: auto;
-    border: 1px solid rgba(137,205,230,.25);
+    border: 1px solid rgba(137, 205, 230, 0.25);
     border-radius: 9px;
     color: #eafaff;
-    background: rgba(255,255,255,.06);
+    background: rgba(255, 255, 255, 0.06);
     touch-action: manipulation;
   }
   body.visual-mobile:has(.command-panel.mobile-expanded) .battle-panel > .ability-row {
@@ -372,10 +394,12 @@
     bottom: calc(208px + env(safe-area-inset-bottom)) !important;
     max-width: min(54vw, 260px) !important;
     padding: 6px 8px !important;
-    font-size: .53rem !important;
+    font-size: 0.53rem !important;
     pointer-events: none;
   }
-  body.visual-mobile .overlay-state { z-index: 100 !important; }
+  body.visual-mobile .overlay-state {
+    z-index: 100 !important;
+  }
   body.visual-mobile .overlay-card {
     max-height: calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     overflow: auto;
@@ -389,7 +413,8 @@
 }
 
 /* Short landscape phones: compress the rails, not the map or the buttons. */
-@media (max-width: 900px) and (max-height: 520px) and (orientation: landscape), (pointer: coarse) and (max-height: 520px) and (orientation: landscape) {
+@media (max-width: 900px) and (max-height: 520px) and (orientation: landscape),
+  (pointer: coarse) and (max-height: 520px) and (orientation: landscape) {
   body.visual-mobile .game-hud {
     top: calc(4px + env(safe-area-inset-top)) !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -440,13 +465,20 @@
     bottom: calc(98px + env(safe-area-inset-bottom)) !important;
     width: min(390px, 48vw) !important;
   }
-  body.visual-mobile .canvas-hint { display: none !important; }
+  body.visual-mobile .canvas-hint {
+    display: none !important;
+  }
 }
 
 /* Very narrow devices keep a scrollable dock rather than shrinking tower art. */
 @media (max-width: 360px) {
-  body.visual-mobile .battle-controls { gap: 4px !important; }
-  body.visual-mobile .battle-controls .control-group { gap: 3px !important; padding: 4px !important; }
+  body.visual-mobile .battle-controls {
+    gap: 4px !important;
+  }
+  body.visual-mobile .battle-controls .control-group {
+    gap: 3px !important;
+    padding: 4px !important;
+  }
   body.visual-mobile .battle-controls .button,
   body.visual-mobile .battle-controls .speed-select button {
     min-width: 32px !important;
@@ -460,5 +492,7 @@
   }
 }
 @media (min-width: 761px) and (max-width: 1100px) and (pointer: coarse) {
-  body.visual-mobile .command-panel { max-width: 560px !important; }
+  body.visual-mobile .command-panel {
+    max-width: 560px !important;
+  }
 }
