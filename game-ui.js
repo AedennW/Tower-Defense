@@ -65,6 +65,15 @@ function renderCommandPanel() {
   if (tower) {
     const def = getTower(tower.type),
       stats = getTowerStats(tower);
+
+    // Add up the tower's normal upgrade levels.
+    const upgradeValues = Object.values(tower.upgrades);
+    let branchTotal = 0;
+
+    for (let i = 0; i < upgradeValues.length; i++) {
+      branchTotal += upgradeValues[i];
+    }
+
     body.innerHTML = `<div>
       <div class="selected-title"><span class="tower-badge" style="color:${def.color}">${def.icon}</span><span><strong>${def.name}</strong><small>Level ${tower.level} · ${def.category}</small></span></div>
       <div class="selected-stats"><div class="selected-stat"><span>Damage</span><b>${Math.round(stats.damage)}</b></div><div class="selected-stat"><span>Rate</span><b>${stats.rate.toFixed(2)}/s</b></div><div class="selected-stat"><span>Range</span><b>${Math.round(stats.range)}</b></div><div class="selected-stat"><span>Sale value</span><b>${Math.floor(tower.invested * getRefundRate())}</b></div></div>
@@ -78,7 +87,7 @@ function renderCommandPanel() {
         })
         .join('')}</div>
       <div class="command-actions"><button class="button secondary" data-action="evolve" ${tower.level < 4 || tower.evolved ? 'disabled' : ''}>${tower.evolved ? 'Evolved' : tower.level < 4 ? 'Evolution (Lv. 4)' : 'Evolve · 250+'}</button><button class="button danger" data-action="sell-tower">Sell tower</button></div>
-    </div><div><div class="command-section-title">Platform intel</div><p style="color:var(--muted);font-size:.68rem;line-height:1.55;margin:0">${def.description}</p><div class="stat-row"><span>Special trait</span><b>${def.special}</b></div><div class="stat-row"><span>Invested</span><b>${money(tower.invested)}</b></div><div class="stat-row"><span>Branch total</span><b>${Object.values(tower.upgrades).reduce((a, b) => a + b, 0)} / 9</b></div></div>`;
+    </div><div><div class="command-section-title">Platform intel</div><p style="color:var(--muted);font-size:.68rem;line-height:1.55;margin:0">${def.description}</p><div class="stat-row"><span>Special trait</span><b>${def.special}</b></div><div class="stat-row"><span>Invested</span><b>${money(tower.invested)}</b></div><div class="stat-row"><span>Branch total</span><b>${branchTotal} / 9</b></div></div>`;
   } else if (enemy) {
     const def = ENEMIES[enemy.type];
     body.innerHTML = `<div class="enemy-info"><div class="selected-title"><span class="tower-badge" style="color:${def.color}">●</span><span><strong>${def.name}</strong><small>${def.boss ? 'Boss threat' : 'Hostile unit'}</small></span></div><div class="stat-row"><span>Health</span><b>${Math.ceil(enemy.hp)} / ${enemy.maxHp}</b></div><div class="stat-row"><span>Armor</span><b>${enemy.armor}</b></div><div class="stat-row"><span>Shield</span><b>${Math.ceil(enemy.shield || 0)}</b></div><div class="stat-row"><span>Speed</span><b>${def.speed}</b></div><p>${def.description}</p></div><button class="button secondary full" data-action="deselect">Close intel</button>`;

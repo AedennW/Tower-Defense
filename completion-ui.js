@@ -334,6 +334,27 @@ ULT.editorFreeCells = function () {
     }
   return free;
 };
+// Work out the full length of every path in the map editor.
+function getTotalPathLength(paths) {
+  let totalLength = 0;
+
+  for (let pathIndex = 0; pathIndex < paths.length; pathIndex++) {
+    const path = paths[pathIndex];
+
+    for (let pointIndex = 1; pointIndex < path.length; pointIndex++) {
+      const previousPoint = path[pointIndex - 1];
+      const currentPoint = path[pointIndex];
+
+      totalLength += Math.hypot(
+        currentPoint[0] - previousPoint[0],
+        currentPoint[1] - previousPoint[1]
+      );
+    }
+  }
+
+  return totalLength;
+}
+
 ULT.drawEditor = function () {
   const cv = document.getElementById('ultimate-editor-canvas');
   if (!cv) return;
@@ -396,11 +417,7 @@ ULT.drawEditor = function () {
   c.fillText('ENTRANCE', 12, 20);
   c.fillText('OBJECTIVE', 800, 20);
   const free = ULT.editorFreeCells();
-  const length = ULT.editor.paths.reduce(
-    (sum, p) =>
-      sum + p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0),
-    0
-  );
+  const length = getTotalPathLength(ULT.editor.paths);
   const difficulty = Math.max(
     1,
     Math.min(10, Math.round(length / 400 + Math.max(0, 16 - free.length / 8)))
@@ -562,11 +579,7 @@ ULT.saveMap = function (test) {
     Math.min(
       10,
       Math.round(
-        map.paths.reduce(
-          (s, p) =>
-            s + p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0),
-          0
-        ) /
+        getTotalPathLength(map.paths) /
           400 +
           Math.max(0, 16 - buildAllowed.length / 8)
       )

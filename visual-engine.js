@@ -116,11 +116,14 @@ const VFX = {
     g.addColorStop(1, p[2]);
     c.fillStyle = g;
     c.fillRect(0, 0, 900, 560);
-    const rand = this.seeded(
-      String(map.id || 'custom')
-        .split('')
-        .reduce((a, b) => a + b.charCodeAt(0), 0) + 71
-    );
+    const mapId = String(map.id || 'custom');
+    let mapSeed = 0;
+
+    for (let i = 0; i < mapId.length; i++) {
+      mapSeed += mapId.charCodeAt(i);
+    }
+
+    const rand = this.seeded(mapSeed + 71);
     if (this.settings.background !== false) {
       for (let i = 0; i < 460; i++) {
         const x = rand() * 900,
