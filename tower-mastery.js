@@ -1,6 +1,18 @@
 /* Tower Defense Ultimate — individual tower mastery trees and mobile floating HUD. */
 (function () {
   'use strict';
+
+  // Add together the upgrade ranks for a tower.
+  function getTotalTreeRanks(ranks) {
+    const rankNames = Object.keys(ranks);
+    let total = 0;
+
+    for (let i = 0; i < rankNames.length; i++) {
+      total += ranks[rankNames[i]];
+    }
+
+    return total;
+  }
   const TREE_PROFILES = {
     scout: [
       ['Recon Optics', 'Ballistic Pinpoint', 'crit'],
@@ -356,7 +368,15 @@
     s.customTree = e;
     const allies =
       game?.towers?.filter((o) => o.uid !== t.uid && Math.hypot(o.x - t.x, o.y - t.y) < 165) || [];
-    const aura = allies.reduce((best, o) => Math.max(best, treeEffects(o).aura || 0), 0);
+    let aura = 0;
+
+    for (let i = 0; i < allies.length; i++) {
+      const allyAura = treeEffects(allies[i]).aura || 0;
+
+      if (allyAura > aura) {
+        aura = allyAura;
+      }
+    }
     if (aura) {
       s.damage *= 1 + aura;
       s.rate *= 1 + aura;
@@ -410,7 +430,7 @@
     const legacyBranch = branch === 'path0' ? 'damage' : branch === 'path1' ? 'speed' : 'special';
     t.upgrades[legacyBranch] = Math.min(3, (t.upgrades[legacyBranch] || 0) + 1);
     t.advancedUpgrades = { ...t.upgrades };
-    if (t.level >= 7 && Object.values(ranks).reduce((a, b) => a + b, 0) >= 5 && !t.evolved)
+    if (t.level >= 7 && getTotalTreeRanks(ranks) >= 5 && !t.evolved)
       t.masteryReady = true;
     game.effects.push({
       type: 'upgrade',
@@ -430,7 +450,7 @@
   function buyEvolution() {
     const t = game?.towers.find((x) => x.uid === game.selectedTowerUid);
     if (!t || t.evolved) return;
-    const total = Object.values(treeRank(t)).reduce((a, b) => a + b, 0),
+    const total = getTotalTreeRanks(treeRank(t)),
       cost = Math.round(getTower(t.type).cost * 3.2);
     if (total < 5) {
       toast('Mastery evolution requires five unique tree ranks.', 'bad');
@@ -582,7 +602,7 @@
       stats = getTowerStats(t),
       paths = TREE_DATA[t.type] || [],
       ranks = treeRank(t);
-    const total = Object.values(ranks).reduce((sum, value) => sum + value, 0),
+    const total = getTotalTreeRanks(ranks),
       evolutionCost = Math.round(def.cost * 3.2);
     const branches = paths
       .map((path) => {
@@ -950,9 +970,12 @@
         c.fill();
       }
       /* Per-type animated silhouette details: each enemy ID produces its own crest and appendage layout. */
-      const signature = String(e.type || 'grunt')
-        .split('')
-        .reduce((n, ch) => n + ch.charCodeAt(0), 0);
+      const enemyTypeName = String(e.type || 'grunt');
+      let signature = 0;
+
+      for (let i = 0; i < enemyTypeName.length; i++) {
+        signature += enemyTypeName.charCodeAt(i);
+      }
       const count = 2 + (signature % 4),
         spin = phase * 0.12 + (signature % 9) * 0.2;
       c.strokeStyle = color;
@@ -1014,7 +1037,7 @@
     VFX.drawTower = function (c, t) {
       drawTowerBase(c, t);
       const ranks = treeRank(t),
-        total = Object.values(ranks).reduce((a, b) => a + b, 0),
+        total = getTotalTreeRanks(ranks),
         d = getTower(t.type);
       c.save();
       c.translate(t.x, t.y);
