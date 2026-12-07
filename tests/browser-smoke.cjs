@@ -283,6 +283,7 @@ async function startMission(page, mode, mapId) {
       const savedMapId=selectedMapId;
       const savedCampaign=meta.campaignCleared.slice();
       const savedChallengeCleared=meta.challengeCleared.slice();
+      const savedMeta=JSON.parse(JSON.stringify(meta));
       const campaignTarget=20;
       const official=MAPS.filter(map=>!map.custom);
       const missionAudit=[];
@@ -516,7 +517,6 @@ async function startMission(page, mode, mapId) {
       selectedMode=savedMode;
       selectedMapId=savedMapId;
 
-      const savedMeta=JSON.parse(JSON.stringify(meta));
       const towerTypes=['sniper','cannon','rapid','missile'];
       const projectileAudit=[];
       game=createGame('campaign','meadow');
