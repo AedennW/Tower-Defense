@@ -710,10 +710,19 @@ async function startMission(page, mode, mapId) {
       game.status = 'playing';
       game.spawnQueue = [];
       game.enemies = [];
-      endGame(true);
+      game.coins = 500;
+      game.energy = 80;
+      updateGame(0.016);
 
       if (game.status !== 'won') {
-        errors.push('Completing wave 20 did not show the victory state.');
+        errors.push('Clearing the final wave did not show the victory state.');
+      }
+      if (game.waveActive || game.lastWaveReward !== 168 || game.coins < 668) {
+        errors.push('The final wave did not clear and grant its expected wave reward.');
+      }
+      const victoryTitle = document.querySelector('.overlay-card h2')?.textContent;
+      if (victoryTitle !== 'Victory!') {
+        errors.push('The final wave did not display the victory screen.');
       }
       if (!meta.campaignCleared.includes(firstMission.id)) {
         errors.push('Winning the first mission did not save campaign completion.');
